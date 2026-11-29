@@ -1,15 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --cosmic-blue-1: #09c4e1;
-  --cosmic-blue-2: #011982;
+  --cosmic-blue-1: #18e3ff;
+  --cosmic-blue-2: #09c4e1;
+  --cosmic-blue-3: #011982;
   --cosmic-blue-3: #110d29;
   --cosmic-purple-1: #9a3ae0;
   --cosmic-white-1: #ebebeb;
   --cosmic-white-2: #dfdfdf;
-  --cosmic-white-3: #b5b5b5;
+  --cosmic-white-3: #a6a6a6;
 }
 
 @theme inline {
@@ -34,16 +33,154 @@
 
 @layer components {
   .container-site {
-    @apply w-full max-w-7xl;
+    @apply w-full max-w-7xl md:px-14 px-5;
+  }
+
+  .full-bleed-bg {
+    @apply absolute inset-y-0 left-1/2 w-screen -translate-x-1/2;
+  }
+
+  .h1,
+  .h1-heavy {
+    @apply font-sans tracking-wider leading-[106%] text-[52px] sm:text-7xl md:text-[80px];
+  }
+
+  .h1 {
+    @apply font-semibold;
+  }
+
+  .h1-heavy {
+    @apply font-extrabold;
+  }
+
+  .h2,
+  .h2-semibold {
+    @apply font-sans md:text-[56px] leading-[110%] sm:text-5xl text-4xl;
+  }
+
+  .h2 {
+    @apply font-medium;
+  }
+  .h2-semibold {
+    @apply font-semibold;
+  }
+
+  .h3 {
+    @apply font-sans md:text-4xl sm:text-3xl text-2xl font-normal;
+  }
+
+  .h4,
+  .h4-medium {
+    @apply sm:text-2xl text-xl font-sans;
+  }
+  .h4 {
+    @apply font-sans font-normal;
+  }
+
+  .h4-medium {
+    @apply font-sans font-medium;
+  }
+
+  .body {
+    @apply font-sans font-normal leading-4 text-xs sm:text-sm tracking-[4%];
+  }
+
+  .sub-heading,
+  .sub-heading-expletus {
+    @apply md:text-[28px] font-normal leading-normal sm:text-2xl text-xl tracking-[4%];
+  }
+
+  .sub-heading {
+    @apply font-sans;
+  }
+
+  .sub-heading-expletus {
+    @apply font-expletus;
+  }
+
+  .pre-heading,
+  .pre-heading-lg {
+    @apply font-medium text-cosmic-white-2;
+  }
+
+  .pre-heading-product {
+    @apply text-xs;
+  }
+  .pre-heading-lg {
+    @apply md:text-[22px] sm:text-lg text-[16px];
+  }
+
+  .eyebrow,
+  .eyebrow-lg {
+    @apply font-sans font-medium uppercase text-cosmic-white-3;
+  }
+  .eyebrow {
+    @apply text-xs;
+  }
+  .eyebrow-lg {
+    @apply text-lg;
+  }
+
+  .list,
+  .list-lg {
+    @apply font-sans font-normal;
+  }
+
+  .list {
+    @apply text-[10px];
+  }
+
+  .list-lg {
+    @apply text-sm;
+  }
+
+  .link {
+    @apply font-sans text-cosmic-white-1 focus-visible:text-cosmic-blue-1 hover:text-cosmic-blue-1 duration-300 transition-all group-hover:text-cosmic-blue-1 group-focus-visible:text-cosmic-blue-1;
+  }
+
+  .breadcrumb,
+  .breadcrumb-lg {
+    @apply font-sans font-semibold text-cosmic-white-3;
+  }
+  .breadcrumb {
+    @apply text-sm;
+  }
+
+  .breadcrumb-lg {
+    @apply text-sm sm:text-[16px];
+  }
+
+  .btn-primary,
+  .btn-cta-primary {
+    @apply bg-cosmic-white-1 text-cosmic-blue-3 font-sans;
+  }
+
+  .btn-primary {
+    @apply p-2 tracking-[2%] text-sm;
+  }
+  .btn-primary-cta {
+    @apply tracking-[4%] p-4 text-sm uppercase;
+  }
+
+  .btn-secondary,
+  .btn-cta-secondary {
+    @apply font-sans text-cosmic-white-1 bg-cosmic-gradient-1;
+  }
+
+  .btn-secondary {
+    @apply p-2 tracking-[2%] text-sm;
+  }
+  .btn-secondary-cta {
+    @apply tracking-[4%] p-4 text-sm uppercase;
   }
 }
-
+/* 
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
     --foreground: #ededed;
   }
-}
+} */
 
 body {
   background: var(--background);
