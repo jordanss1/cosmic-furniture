@@ -39,6 +39,8 @@ jobs:
         run: npm test --if-present
 
       - name: Production build
+        env:
+          MEDIA_URL: ${{ secrets.MEDIA_URL }}
         run: npm run build
 
   codeql:

@@ -1,5 +1,11 @@
 import type { NextConfig } from "next";
 
+const mediaUrlValue = process.env.MEDIA_URL;
+
+if (!mediaUrlValue) {
+  throw new Error("MEDIA_URL environment variable is required");
+}
+
 const mediaUrl = new URL(process.env.MEDIA_URL || "");
 
 const nextConfig: NextConfig = {
