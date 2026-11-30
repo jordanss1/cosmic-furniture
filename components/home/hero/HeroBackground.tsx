@@ -23,13 +23,13 @@ const HeroBackground = () => {
         className="h-full w-full relative z-20 mb-10"
         style={{
           background:
-            "linear-gradient(to bottom,rgba(10, 204, 230, 0.15) 0%,rgba(0, 0, 0, 0.29) 60%,rgba(0, 0, 0, 0.29) 60%,rgb(9, 202, 229,.1) 95%,rgba(0,0,0,.0));",
+            "linear-gradient(to bottom,rgba(10, 204, 230, 0.15) 0%,rgba(0, 0, 0, 0.5) 52%,rgba(0, 0, 0, 0.29) 62%,rgb(9, 202, 229,.15) 69%,rgba(0,0,0,.0));",
         }}
       />
 
       <Svg
         name="ellipse"
-        className="absolute z-10 -bottom-5 left-1/2
+        className="absolute z-10 lg:-bottom-5 bottom-4  left-1/2
       lg:w-[120vw] sm:w-[200vw] w-[180vw] md:w-[135vw] max-w-none
       lg:h-[50vh] lg:max-h-190 lg:min-h-0 md:h-[47vh] sm:h-[52vh] h-[46vh]
       -translate-x-1/2 [--ellipse-stroke-width:55]

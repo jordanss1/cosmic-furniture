@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+const mediaUrl = new URL(process.env.MEDIA_URL || "");
+
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
@@ -13,19 +15,12 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
-    dangerouslyAllowLocalIP: true,
-
+    dangerouslyAllowLocalIP: process.env.NODE_ENV === "development",
     remotePatterns: [
       {
-        protocol: "http",
-        hostname: "media-nginx",
-        port: "8080",
-        pathname: "/**",
-      },
-      {
-        protocol: "http",
-        hostname: "localhost",
-        port: "8080",
+        protocol: mediaUrl.protocol.replace(":", "") as "http" | "https",
+        hostname: mediaUrl.hostname,
+        port: mediaUrl.port,
         pathname: "/**",
       },
     ],
