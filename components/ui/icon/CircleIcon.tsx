@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
-import Icon from "./Icon";
+import Icon from "./index";
 
 export type CircleIconProps = ComponentProps<"button"> & {
   children: ReactNode;

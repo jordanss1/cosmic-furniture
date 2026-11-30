@@ -1,7 +1,7 @@
-import Image from "next/image";
-import Icon from "../ui/Icon";
-import AppLink from "../AppLink";
-import CircleIcon from "../ui/CircleIcon";
+import Icon from "../../ui/icon";
+import AppLink from "@/components/ui/AppLink";
+import CircleIcon from "../../ui/icon/CircleIcon";
+import CompanyLogo from "../../ui/CompanyLogo";
 
 const Header = () => {
   return (
@@ -15,16 +15,7 @@ const Header = () => {
             size={22}
           />
         </CircleIcon>
-        <AppLink href="/">
-          <Image
-            className="h-8 w-auto cursor-pointer"
-            src={`${process.env.MEDIA_PUBLIC_URL}/logos/company-logo.svg`}
-            alt="Cosmic Furniture - home"
-            width={111}
-            height={31}
-            loading="eager"
-          />
-        </AppLink>
+        <CompanyLogo />
         <NavLinks />
         <CircleIcon className="p-2 hover:scale-105 focus-visible:scale-105 duration-200 ease-in-out group">
           <Icon
@@ -46,9 +37,9 @@ const NavLinks = () => {
         <li className="flex items-end-safe gap-0.5 group">
           <AppLink
             className="group-hover:*:text-cosmic-blue-1 group-focus-visible:text-cosmic-blue-1 flex gap-0.5 items-end"
-            text="All furniture"
             href="/all-furniture"
           >
+            All furniture
             <Icon
               className="relative bottom-0.5 link"
               name="chevron-down"
@@ -58,13 +49,13 @@ const NavLinks = () => {
           </AppLink>
         </li>
         <li>
-          <AppLink href="/chairs" text="Chairs" />
+          <AppLink href="/chairs">Chairs</AppLink>
         </li>
         <li>
-          <AppLink href="/sofas" text="Sofas" />
+          <AppLink href="/sofas">Sofas</AppLink>
         </li>
         <li>
-          <AppLink href="/beds" text="Beds" />
+          <AppLink href="/beds">Beds</AppLink>
         </li>
       </ul>
     </nav>

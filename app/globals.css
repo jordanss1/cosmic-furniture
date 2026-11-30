@@ -9,9 +9,12 @@
   --cosmic-white-1: #ebebeb;
   --cosmic-white-2: #dfdfdf;
   --cosmic-white-3: #a6a6a6;
+  --cosmic-black-1: #151515;
 }
 
 @theme inline {
+  --breakpoint-xs: 480px;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-cosmic-blue-1: var(--cosmic-blue-1);
@@ -20,6 +23,7 @@
   --color-cosmic-white-1: var(--cosmic-white-1);
   --color-cosmic-white-2: var(--cosmic-white-2);
   --color-cosmic-white-3: var(--cosmic-white-3);
+  --color-cosmic-black-1: var(--cosmic-black-1);
 
   --background-image-cosmic-gradient-1: linear-gradient(
     to right,
@@ -33,7 +37,7 @@
 
 @layer components {
   .container-site {
-    @apply w-full max-w-7xl md:px-14 px-5;
+    @apply w-full max-w-360 2xl:px-0 md:px-14 px-5;
   }
 
   .full-bleed-bg {
@@ -82,7 +86,7 @@
   }
 
   .body {
-    @apply font-sans font-normal leading-4 text-xs sm:text-sm tracking-[4%];
+    @apply font-sans font-normal leading-4 text-xs sm:text-sm tracking-[4%] text-cosmic-white-1;
   }
 
   .sub-heading,
@@ -115,27 +119,24 @@
     @apply font-sans font-medium uppercase text-cosmic-white-3;
   }
   .eyebrow {
-    @apply text-xs;
+    @apply text-sm;
   }
   .eyebrow-lg {
     @apply text-lg;
   }
 
-  .list,
-  .list-lg {
-    @apply font-sans font-normal;
+  .list-item {
+    @apply text-xs;
   }
 
-  .list {
-    @apply text-[10px];
-  }
-
-  .list-lg {
+  .list-item-lg {
     @apply text-sm;
   }
 
-  .link {
-    @apply font-sans text-cosmic-white-1 focus-visible:text-cosmic-blue-1 hover:text-cosmic-blue-1 duration-300 transition-all group-hover:text-cosmic-blue-1 group-focus-visible:text-cosmic-blue-1;
+  .link,
+  .list-item,
+  .list-item-lg {
+    @apply font-sans text-cosmic-white-1 focus-visible:text-cosmic-blue-1 hover:text-cosmic-blue-1 duration-300 transition-all group-hover:text-cosmic-blue-1 group-focus-visible:text-cosmic-blue-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cosmic-blue-1;
   }
 
   .breadcrumb,
@@ -148,6 +149,10 @@
 
   .breadcrumb-lg {
     @apply text-sm sm:text-[16px];
+  }
+
+  .error-text {
+    @apply text-red-500 font-sans text-xs;
   }
 
   .btn-primary,
@@ -172,6 +177,10 @@
   }
   .btn-secondary-cta {
     @apply tracking-[4%] p-4 text-sm uppercase;
+  }
+
+  .btn-tertiary {
+    @apply py-2 px-4 font-expletus text-xs font-medium rounded-lg text-cosmic-black-1  cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cosmic-blue-1;
   }
 }
 /* 

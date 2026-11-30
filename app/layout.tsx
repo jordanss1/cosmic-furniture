@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { exo2, expletusSans } from "./fonts";
-import Header from "@/components/layout/Header";
+import Header from "@/components/layout/header";
+import Footer from "@/components/layout/footer";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
@@ -51,9 +52,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`h-full antialiased ${exo2.variable} ${expletusSans.variable}`}
     >
-      <body className="min-h-full flex flex-col overflow-hidden">
+      <body className="min-h-full flex flex-col overflow-x-hidden">
         <Header />
         {children}
+        <Footer />
       </body>
     </html>
   );
