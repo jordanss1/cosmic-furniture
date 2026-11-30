@@ -31,6 +31,8 @@ jobs:
         run: npm audit --audit-level=high
 
       - name: TypeScript checks
+        env:
+          MEDIA_URL: ${{ secrets.MEDIA_URL }}
         run: npx next typegen && npx tsc --noEmit
 
       - name: Run tests
