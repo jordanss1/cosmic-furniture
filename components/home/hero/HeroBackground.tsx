@@ -4,7 +4,7 @@ import Image from "next/image";
 
 const HeroBackground = () => {
   return (
-    <div className="full-bleed-bg">
+    <div className="full-bleed-bg bg-black">
       <div
         className="absolute left-0 top-0 w-full h-[120%]"
         style={{ transform: "translateY(-20.6667%)" }}
@@ -31,7 +31,7 @@ const HeroBackground = () => {
         name="ellipse"
         className="absolute z-10 lg:-bottom-5 bottom-4  left-1/2
       lg:w-[120vw] sm:w-[200vw] w-[180vw] md:w-[135vw] max-w-none
-      lg:h-[50vh] lg:max-h-190 lg:min-h-0 md:h-[47vh] sm:h-[52vh] h-[46vh]
+      lg:h-[50vh] lg:max-h-190 lg:min-h-0 md:h-[47vh] sm:h-[52vh] h-[48vh]
       -translate-x-1/2 [--ellipse-stroke-width:55]
       lg:[--ellipse-stroke-width:90] xl:[--ellipse-stroke-width:110]"
       />
