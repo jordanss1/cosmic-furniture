@@ -2,14 +2,15 @@ import Icon from "../../ui/icon";
 import AppLink from "@/components/ui/AppLink";
 import CircleIcon from "../../ui/icon/CircleIcon";
 import CompanyLogo from "../../ui/CompanyLogo";
+import CartButton from "@/components/cart/CartButton";
 
 const Header = () => {
   return (
-    <header className="h-32 flex items-center w-full bg-transparent fixed top-0 left-0 z-50 justify-center">
-      <div className="container-site flex justify-between items-center">
-        <CircleIcon className="md:hidden p-2 hover:scale-105 focus-visible:scale-105 duration-200 ease-in-out group">
+    <header className="fixed top-0 left-0 z-50 flex h-32 w-full items-center justify-center bg-transparent">
+      <div className="container-site flex items-center justify-between">
+        <CircleIcon className="group p-2 duration-200 ease-in-out hover:scale-105 focus-visible:scale-105 md:hidden">
           <Icon
-            className="text-cosmic-white-1/80 group-hover:text-cosmic-white-1 group-focus-visible:text-cosmic-white-1 transition-colors  duration-300"
+            className="text-cosmic-white-1/80 transition-colors duration-300 group-hover:text-cosmic-white-1 group-focus-visible:text-cosmic-white-1"
             name="hamburger"
             alt="Mobile menu button"
             size={22}
@@ -17,14 +18,7 @@ const Header = () => {
         </CircleIcon>
         <CompanyLogo />
         <NavLinks />
-        <CircleIcon className="p-2 hover:scale-105 focus-visible:scale-105 duration-200 ease-in-out group">
-          <Icon
-            className="text-cosmic-white-1/80 group-hover:text-cosmic-white-1 group-focus-visible:text-cosmic-white-1 transition-colors  duration-300"
-            name="basket"
-            alt="Open shopping cart"
-            size={22}
-          />
-        </CircleIcon>
+        <CartButton />
       </div>
     </header>
   );
@@ -32,16 +26,16 @@ const Header = () => {
 
 const NavLinks = () => {
   return (
-    <nav className="md:block hidden" aria-label="Primary navigation">
-      <ul className="flex gap-12 font-sans  *:cursor-pointer">
-        <li className="flex items-end-safe gap-0.5 group">
+    <nav className="hidden md:block" aria-label="Primary navigation">
+      <ul className="flex gap-12 font-sans *:cursor-pointer">
+        <li className="group flex items-end-safe gap-0.5">
           <AppLink
-            className="group-hover:*:text-cosmic-blue-1 group-focus-visible:text-cosmic-blue-1 flex gap-0.5 items-end"
+            className="flex items-end gap-0.5 group-hover:*:text-cosmic-blue-1 group-focus-visible:text-cosmic-blue-1"
             href="/all-furniture"
           >
             All furniture
             <Icon
-              className="relative bottom-0.5 link"
+              className="link relative bottom-0.5"
               name="chevron-down"
               alt=""
               size={12}
