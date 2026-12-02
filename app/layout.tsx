@@ -4,9 +4,11 @@ import { exo2, expletusSans } from "./fonts";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import CartProvider from "@/components/context/CartProvider";
+import ErrorProvider from "@/components/context/ErrorProvider";
 import OverlayProvider from "@/components/context/OverlayProvider";
 import CartDrawer from "@/components/cart/CartDrawer";
 import GlobalOverlay from "@/components/layout/GlobalOverlay";
+import ErrorToast from "@/components/layout/ErrorToast";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
@@ -57,15 +59,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`h-full antialiased ${exo2.variable} ${expletusSans.variable}`}
     >
       <body className="flex min-h-full flex-col overflow-x-hidden">
-        <OverlayProvider>
-          <CartProvider>
-            <CartDrawer />
-            <GlobalOverlay />
-            <Header />
-            {children}
-            <Footer />
-          </CartProvider>
-        </OverlayProvider>
+        <ErrorProvider>
+          <OverlayProvider>
+            <CartProvider>
+              <CartDrawer />
+              <GlobalOverlay />
+              <Header />
+              {children}
+              <Footer />
+            </CartProvider>
+          </OverlayProvider>
+          <ErrorToast />
+        </ErrorProvider>
       </body>
     </html>
   );

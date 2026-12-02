@@ -1,12 +1,56 @@
 "use client";
 
-import { createContext, useContext, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useState,
+  type ReactNode,
+} from "react";
+import { removeCartItem } from "@/actions/cart/remove-item";
+import { useError } from "./ErrorProvider";
 import { useOverlay } from "./OverlayProvider";
+
+export type CartItem = {
+  id: string;
+  name: string;
+  price: string;
+  quantity: number;
+  image: string;
+  href: string;
+  max?: number;
+};
+
+export type RemoveItemInput = {
+  id: string;
+  name: string;
+};
 
 type CartContextType = {
   isCartOpen: boolean;
   toggleCart: () => void;
+  items: CartItem[];
+  removeItem: (item: RemoveItemInput) => Promise<void>;
 };
+
+const initialCartItems: CartItem[] = [
+  {
+    id: "2",
+    name: "StarThrone Elite",
+    price: "9800",
+    quantity: 1,
+    image: "/chairs/starthrone-elite/1.webp",
+    href: "",
+  },
+  {
+    id: "3",
+    name: "StarThrone Elite",
+    price: "9800",
+    quantity: 1,
+    image: "/chairs/starthrone-elite/1.webp",
+    href: "",
+  },
+];
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
@@ -20,21 +64,44 @@ export function useCart() {
   return context;
 }
 
-export default function CartProvider({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function CartProvider({ children }: { children: ReactNode }) {
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const { toggleOverlay } = useOverlay();
+  const [items, setItems] = useState<CartItem[]>(initialCartItems);
 
-  const toggleCart = () => {
+  const { toggleOverlay } = useOverlay();
+  const { showError } = useError();
+
+  const toggleCart = useCallback(() => {
     setIsCartOpen((prev) => !prev);
     toggleOverlay();
-  };
+  }, [toggleOverlay]);
+
+  const removeItem = useCallback(
+    async ({ id, name }: RemoveItemInput) => {
+      try {
+        const result = await removeCartItem({ itemId: id });
+
+        if (!result.ok) {
+          showError({
+            title: `Couldn't remove ${name}`,
+            details: result.error,
+          });
+          return;
+        }
+
+        setItems((prev) => prev.filter((item) => item.id !== id));
+      } catch {
+        showError({
+          title: `Couldn't remove ${name}`,
+          details: "Please try again.",
+        });
+      }
+    },
+    [showError],
+  );
 
   return (
-    <CartContext.Provider value={{ isCartOpen, toggleCart }}>
+    <CartContext.Provider value={{ isCartOpen, toggleCart, items, removeItem }}>
       {children}
     </CartContext.Provider>
   );

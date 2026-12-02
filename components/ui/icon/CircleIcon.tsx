@@ -24,8 +24,8 @@ const CircleIcon = (props: CircleIconProps) => {
   const { className, children, isButton = true, ...rest } = props;
 
   const classes = cn(
-    "bg-white/15 rounded-full",
-    isButton && "cursor-pointer",
+    "icon-container group",
+    isButton && "icon-container-btn cursor-pointer",
     className,
   );
 

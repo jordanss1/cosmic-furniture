@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useState } from "react";
 
 type OverlayContextType = {
   isOverlayVisible: boolean;
@@ -26,9 +26,9 @@ export default function OverlayProvider({
 }) {
   const [isOverlayVisible, setIsOverlayVisible] = useState(false);
 
-  const toggleOverlay = () => {
+  const toggleOverlay = useCallback(() => {
     setIsOverlayVisible((prev) => !prev);
-  };
+  }, []);
 
   return (
     <OverlayContext.Provider value={{ isOverlayVisible, toggleOverlay }}>
