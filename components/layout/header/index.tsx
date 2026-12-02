@@ -8,9 +8,9 @@ const Header = () => {
   return (
     <header className="fixed top-0 left-0 z-50 flex h-32 w-full items-center justify-center bg-transparent">
       <div className="container-site flex items-center justify-between">
-        <CircleIcon className="group p-2 duration-200 ease-in-out hover:scale-105 focus-visible:scale-105 md:hidden">
+        <CircleIcon className="p-2 md:hidden">
           <Icon
-            className="text-cosmic-white-1/80 transition-colors duration-300 group-hover:text-cosmic-white-1 group-focus-visible:text-cosmic-white-1"
+            className="icon"
             name="hamburger"
             alt="Mobile menu button"
             size={22}

@@ -1,7 +1,7 @@
 import {
   formErrorTextTransition,
   formErrorTextVariants,
-} from "@/lib/animations/inputs";
+} from "@/lib/animations/error";
 import AnimatedBorder, { BorderRing } from "@/components/ui/AnimatedBorder";
 import { cn } from "@/lib/utils";
 import { AnimatePresence } from "motion/react";
@@ -41,10 +41,10 @@ const TextInput = ({
         animateOnSuccess={isSuccess}
         className="rounded-lg"
       >
-        <div className="relative outline overflow-hidden rounded-lg outline-cosmic-white-1/50 border-b focus-within:border-b p-1 focus-within:border-cosmic-blue-1 transition-colors ease-in-out  duration-500 ">
+        <div className="relative overflow-hidden rounded-lg border-b p-1 outline outline-cosmic-white-1/50 transition-colors duration-500 ease-in-out focus-within:border-b focus-within:border-cosmic-blue-1">
           <input
             placeholder={placeholder}
-            className={`w-full text-cosmic-white-1 font-sans outline-0 placeholder:text-cosmic-white-1 ${showButton ? "pr-24" : ""} ${className ?? ""}`}
+            className={`w-full font-sans text-cosmic-white-1 outline-0 placeholder:text-cosmic-white-1 ${showButton ? "pr-24" : ""} ${className ?? ""}`}
             {...inputProps}
           />
           <AnimatePresence mode="wait">
@@ -53,7 +53,7 @@ const TextInput = ({
                 key={1}
                 type={type}
                 className={cn(
-                  "btn-tertiary absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg",
+                  "btn-tertiary absolute top-1/2 right-1.5 -translate-y-1/2 rounded-lg",
                   buttonClassName,
                 )}
                 {...restButtonProps}

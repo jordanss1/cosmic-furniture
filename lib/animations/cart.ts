@@ -7,13 +7,12 @@ export const cartDrawerVariants: Variants = {
     transition: {
       x: {
         type: "tween",
-        duration: open ? 0.4 : 0.2,
+        duration: open ? 0.4 : 0.3,
       },
     },
   }),
 };
 
 export const cartDrawerTransition: Transition = {
-  duration: 0.4,
   type: "tween",
 };

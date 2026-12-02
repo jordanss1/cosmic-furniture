@@ -19,7 +19,7 @@ export default function GlobalOverlay() {
   return (
     <div
       onClick={toggleCart}
-      className={`fixed inset-0 z-100 bg-black/30 transition-opacity duration-300 ${
+      className={`fixed inset-0 z-100 bg-black/50 transition-opacity duration-300 ease-in-out ${
         isOverlayVisible
           ? "pointer-events-auto opacity-100"
           : "pointer-events-none opacity-0"
