@@ -1,27 +1,57 @@
-import type { ComponentProps, ReactNode } from "react";
-import Icon from "./index";
+import { cn } from "@/lib/utils";
+import type { HTMLMotionProps } from "motion/react";
+import * as motion from "motion/react-client";
+import type { ReactNode } from "react";
 
-export type CircleIconProps = ComponentProps<"button"> & {
+type BaseProps = {
   children: ReactNode;
+  className?: string;
 };
 
-const CircleIcon = ({
-  className,
-  type = "button",
-  "aria-label": ariaLabel = "Open shopping cart",
-  children,
-  ...props
-}: CircleIconProps) => {
+type ButtonProps = BaseProps &
+  HTMLMotionProps<"button"> & {
+    isButton?: true;
+  };
+
+type DivProps = BaseProps &
+  HTMLMotionProps<"div"> & {
+    isButton: false;
+  };
+
+type CircleIconProps = ButtonProps | DivProps;
+
+const CircleIcon = (props: CircleIconProps) => {
+  const { className, children, isButton = true, ...rest } = props;
+
+  const classes = cn(
+    "bg-white/15 rounded-full",
+    isButton && "cursor-pointer",
+    className,
+  );
+
+  if (isButton) {
+    const {
+      type = "button",
+      "aria-label": ariaLabel = "Open shopping cart",
+      ...buttonProps
+    } = rest as HTMLMotionProps<"button">;
+
+    return (
+      <motion.button
+        type={type}
+        aria-label={ariaLabel}
+        className={classes}
+        {...buttonProps}
+      >
+        {children}
+      </motion.button>
+    );
+  }
+
   return (
-    <button
-      type={type}
-      aria-label={ariaLabel}
-      className={`bg-white/15 rounded-full                                               
-      cursor-pointer ${className ?? ""}`}
-      {...props}
-    >
+    <motion.div className={classes} {...(rest as HTMLMotionProps<"div">)}>
       {children}
-    </button>
+    </motion.div>
   );
 };
 

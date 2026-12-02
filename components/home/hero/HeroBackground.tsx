@@ -6,7 +6,7 @@ const HeroBackground = () => {
   return (
     <div className="full-bleed-bg bg-black">
       <div
-        className="absolute left-0 top-0 w-full h-[120%]"
+        className="absolute top-0 left-0 h-[120%] w-full"
         style={{ transform: "translateY(-20.6667%)" }}
       >
         <Image
@@ -20,7 +20,7 @@ const HeroBackground = () => {
       </div>
 
       <motion.div
-        className="h-full w-full relative z-20 mb-10"
+        className="relative z-20 mb-10 h-full w-full"
         style={{
           background:
             "linear-gradient(to bottom,rgba(10, 204, 230, 0.15) 0%,rgba(0, 0, 0, 0.5) 52%,rgba(0, 0, 0, 0.29) 62%,rgb(9, 202, 229,.15) 69%,rgba(0,0,0,.0));",
@@ -28,12 +28,20 @@ const HeroBackground = () => {
       />
 
       <Svg
+        svgProps={{
+          style: {
+            transformPerspective: 700,
+            rotateX: 40,
+            scale: 1.1,
+            transformOrigin: "center",
+            maskImage:
+              "linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.72) 18%, rgba(0,0,0,0.86) 45%, #000 70%)",
+            WebkitMaskImage:
+              "linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.72) 18%, rgba(0,0,0,0.86) 45%, #000 70%)",
+          },
+        }}
         name="ellipse"
-        className="absolute z-10 lg:-bottom-5 bottom-4  left-1/2
-      lg:w-[120vw] sm:w-[200vw] w-[180vw] md:w-[135vw] max-w-none
-      lg:h-[50vh] lg:max-h-190 lg:min-h-0 md:h-[47vh] sm:h-[52vh] h-[48vh]
-      -translate-x-1/2 [--ellipse-stroke-width:55]
-      lg:[--ellipse-stroke-width:90] xl:[--ellipse-stroke-width:110]"
+        className="absolute bottom-32 left-1/2 z-10 h-[50vh] w-[180vw] max-w-none -translate-x-1/2 transform [--ellipse-stroke-width:55] perspective-distant sm:w-[200vw] md:bottom-20 md:h-[52vh] md:w-[135vw] lg:h-[90vh] lg:max-h-190 lg:min-h-0 lg:w-[120vw] lg:[--ellipse-stroke-width:90] xl:[--ellipse-stroke-width:110]"
       />
     </div>
   );

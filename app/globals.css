@@ -31,6 +31,13 @@
     var(--cosmic-blue-1) 84%
   );
 
+  --background-image-cosmic-gradient-conic: conic-gradient(
+    from var(--border-angle, 0deg),
+    var(--cosmic-purple-1) 17%,
+    var(--cosmic-blue-1) 84%,
+    var(--cosmic-purple-1)
+  );
+
   --font-sans: var(--font-exo-2);
   --font-expletus: var(--font-expletus-sans);
 }
@@ -42,6 +49,10 @@
 
   .full-bleed-bg {
     @apply absolute inset-y-0 left-1/2 w-screen -translate-x-1/2;
+  }
+
+  .black-gradient-1 {
+    @apply bg-linear-to-b from-black to-[#0b0b0b];
   }
 
   .h1,
@@ -180,7 +191,7 @@
   }
 
   .btn-tertiary {
-    @apply py-2 px-4 font-expletus text-xs font-medium rounded-lg text-cosmic-black-1  cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cosmic-blue-1;
+    @apply py-2 px-4 font-expletus text-sm font-medium rounded-lg text-cosmic-black-1  cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cosmic-blue-1;
   }
 }
 /* 

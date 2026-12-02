@@ -6,21 +6,21 @@ import LinkGroup from "@/components/ui/LinkGroup";
 
 const Footer = () => {
   return (
-    <footer className="bg-linear-to-r from-black to-[#0b0b0b] w-full">
-      <div className="container-site mx-auto md:py-14 py-10 grid lg:gap-20 gap-14 xl:gap-32 grid-cols-1 lg:grid-cols-[320px_minmax(0,1fr)] w-full">
+    <footer className="black-gradient-1 w-full">
+      <div className="container-site mx-auto grid w-full grid-cols-1 gap-14 py-10 md:py-14 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-20 xl:gap-32 ">
         <div className="">
-          <div className="lg:max-w-md w-full flex-col flex gap-8">
+          <div className="flex w-full flex-col gap-8 lg:max-w-md">
             <CompanyLogo className="h-12" loading="lazy" />
             <p className="body">
               Cosmic Furniture is a fictional brand created for demonstration
               and design purposes. All products, names, trademarks and company
               information shown are fictional.
             </p>
-            <div className="lg:max-w-sm flex flex-col gap-8 w-full justify-center">
+            <div className="flex w-full flex-col justify-center gap-8 lg:max-w-sm">
               <NewsLetterForm />
               <Separator />
             </div>
-            <div className="lg:flex flex-col gap-3 w-full justify-center hidden">
+            <div className="hidden w-full flex-col justify-center gap-3 lg:flex">
               <span className="eyebrow">Follow us:</span>
               <Socials />
             </div>
@@ -30,11 +30,11 @@ const Footer = () => {
         {/* 2nd col */}
         <nav
           aria-label="Footer navigation"
-          className="grid xl:grid-cols-4 lg:grid-cols-2 md:grid-cols-4 grid-cols-2 md:gap-14 sm:gap-10 gap-14  lg:justify-self-center lg:justify-items-end w-full "
+          className="grid w-full grid-cols-2 gap-14 sm:gap-10 md:grid-cols-4 md:gap-14 lg:grid-cols-2 lg:justify-items-end lg:justify-self-center xl:grid-cols-4"
         >
           {footerLinks.slice(0, 2).map(({ title, links }) => (
             <LinkGroup
-              className="w-full lg:max-w-40 md:max-w-none sm:max-w-40 max-w-28 xs:even:justify-self-auto even:justify-self-end"
+              className="w-full max-w-28 even:justify-self-end xs:even:justify-self-auto sm:max-w-40 md:max-w-none lg:max-w-40"
               key={title}
               title={title}
               links={links}
@@ -43,14 +43,14 @@ const Footer = () => {
 
           {footerLinks.slice(2, 4).map(({ title, links }) => (
             <LinkGroup
-              className="w-full lg:max-w-40 md:max-w-none sm:max-w-40 max-w-28 xs:even:justify-self-auto even:justify-self-end"
+              className="w-full max-w-28 even:justify-self-end xs:even:justify-self-auto sm:max-w-40 md:max-w-none lg:max-w-40"
               key={title}
               title={title}
               links={links}
             />
           ))}
         </nav>
-        <div className="lg:hidden flex-col gap-3 w-full justify-center flex">
+        <div className="flex w-full flex-col justify-center gap-3 lg:hidden">
           <span className="eyebrow">Follow us:</span>
           <Socials />
         </div>

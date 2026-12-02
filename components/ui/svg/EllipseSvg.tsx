@@ -1,27 +1,31 @@
+import { cn } from "@/lib/utils";
 import * as motion from "motion/react-client";
-import type { CSSProperties } from "react";
-import type { SvgProps } from "./index";
+import type { EllipseSvgProps } from "./index";
 
-type EllipseSvgProps = SvgProps & {
-  name: "ellipse";
-  styles?: {
-    svg?: CSSProperties;
-    fill?: CSSProperties;
-    border?: CSSProperties;
-  };
-};
+const EllipseSvg = ({
+  className,
+  alt = "",
+  svgProps,
+  fillProps,
+  borderProps,
+}: EllipseSvgProps) => {
+  const {
+    className: svgClassName,
+    style: svgStyle,
+    ...restSvgProps
+  } = svgProps ?? {};
 
-const EllipseSvg = ({ className, alt = "", styles }: EllipseSvgProps) => {
   return (
     <motion.svg
       viewBox="0 0 1440 438"
-      className={className}
       preserveAspectRatio="none"
       fill="none"
       role={alt ? "img" : undefined}
       aria-label={alt || undefined}
       aria-hidden={alt ? undefined : true}
-      style={styles?.svg}
+      {...restSvgProps}
+      className={cn(className, svgClassName)}
+      style={svgStyle}
     >
       <motion.ellipse
         cx="720"
@@ -30,7 +34,7 @@ const EllipseSvg = ({ className, alt = "", styles }: EllipseSvgProps) => {
         ry="219"
         fill="url(#paint0_linear_39_72)"
         fillOpacity="0.39"
-        style={styles?.fill}
+        {...fillProps}
       />
 
       <mask id="stroke0_39_72" fill="white">
@@ -45,7 +49,7 @@ const EllipseSvg = ({ className, alt = "", styles }: EllipseSvgProps) => {
         strokeWidth="var(--ellipse-stroke-width, 134)"
         stroke="url(#paint1_linear_39_72)"
         mask="url(#stroke0_39_72)"
-        style={styles?.border}
+        {...borderProps}
       />
 
       <defs>

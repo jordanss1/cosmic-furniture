@@ -1,0 +1,132 @@
+"use client";
+
+import { cn } from "@/lib/utils";
+import { useAnimationFrame, useMotionValue, useTransform } from "motion/react";
+import type { MotionStyle } from "motion/react";
+import * as motion from "motion/react-client";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+
+const ringClassName =
+  "pointer-events-none absolute inset-0 z-10 rounded-[inherit] bg-cosmic-gradient-conic";
+
+const maskStyles = {
+  WebkitMask:
+    "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+  WebkitMaskComposite: "xor",
+  mask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+  maskComposite: "exclude",
+} as const;
+
+type BorderRingProps = {
+  className?: string;
+  /** Force the border on or off. */
+  visible?: boolean;
+  /** Animate the gradient continuously. */
+  active?: boolean;
+  /** Keep the border visible and animate it while its parent is hovered. */
+  animateOnHover?: boolean;
+  /** Border thickness in pixels. */
+  borderWidth?: number;
+  /** Seconds for one full revolution. */
+  duration?: number;
+};
+
+export const BorderRing = ({
+  className,
+  visible,
+  active = false,
+  animateOnHover = false,
+  borderWidth = 1,
+  duration = 3,
+}: BorderRingProps) => {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [hovered, setHovered] = useState(false);
+  const angle = useMotionValue(0);
+  const borderAngle = useTransform(angle, (value) => `${value}deg`);
+
+  const isVisible = visible ?? (active || animateOnHover);
+  const isAnimating = isVisible && (active || (animateOnHover && hovered));
+
+  useEffect(() => {
+    if (!animateOnHover) return;
+
+    const parent = ref.current?.parentElement;
+    if (!parent) return;
+
+    const onEnter = () => setHovered(true);
+    const onLeave = () => setHovered(false);
+
+    parent.addEventListener("pointerenter", onEnter);
+    parent.addEventListener("pointerleave", onLeave);
+
+    return () => {
+      parent.removeEventListener("pointerenter", onEnter);
+      parent.removeEventListener("pointerleave", onLeave);
+    };
+  }, [animateOnHover]);
+
+  useAnimationFrame((_, delta) => {
+    if (!isAnimating) return;
+
+    angle.set((angle.get() + (delta / 1000) * (360 / duration)) % 360);
+  });
+
+  return (
+    <motion.span
+      ref={ref}
+      aria-hidden
+      className={cn(ringClassName, className)}
+      style={
+        {
+          "--border-angle": borderAngle,
+          padding: borderWidth,
+          opacity: isVisible ? 1 : 0,
+          transition: "opacity 200ms ease",
+          ...maskStyles,
+        } as MotionStyle
+      }
+    />
+  );
+};
+
+type AnimatedBorderProps = {
+  children?: ReactNode;
+  className?: string;
+  /** Force the border on or off. */
+  visible?: boolean;
+  /** Show and animate the border while the success state is active. */
+  animateOnSuccess?: boolean;
+  /** Keep the border visible and animate it while hovered. */
+  animateOnHover?: boolean;
+  /** Border thickness in pixels. */
+  borderWidth?: number;
+  /** Seconds for one full revolution. */
+  duration?: number;
+};
+
+const AnimatedBorder = ({
+  children,
+  className,
+  visible,
+  animateOnSuccess = false,
+  animateOnHover = false,
+  borderWidth = 1,
+  duration = 3,
+}: AnimatedBorderProps) => {
+  const isVisible = visible ?? (animateOnSuccess || animateOnHover);
+
+  return (
+    <div className={cn("relative", className)}>
+      {children}
+      <BorderRing
+        visible={isVisible}
+        active={animateOnSuccess}
+        animateOnHover={animateOnHover}
+        borderWidth={borderWidth}
+        duration={duration}
+      />
+    </div>
+  );
+};
+
+export default AnimatedBorder;
