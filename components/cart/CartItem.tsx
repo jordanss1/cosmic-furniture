@@ -3,26 +3,38 @@
 import Image from "next/image";
 import { useOptimistic, useTransition } from "react";
 import QuantityStepper from "@/components/ui/QuantityStepper";
-import type { CartItem as CartItemType } from "@/components/context/CartProvider";
+import {
+  useCart,
+  type CartItem as CartItemType,
+} from "@/components/context/CartProvider";
 import Price from "../ui/Price";
 import AppLink from "../ui/AppLink";
 import CartItemRemove from "./CartItemRemove";
 import { motion } from "motion/react";
+import { cartItemTransition, cartItemVariants } from "@/lib/animations/cart";
 
 type CartItemProps = {
   item: CartItemType;
 };
 
 const CartItem = ({ item }: CartItemProps) => {
+  const headingId = `cart-item-${item.id}`;
+  const headingClasses =
+    "body w-full max-w-24 text-sm leading-6 sm:max-w-none sm:text-[16px]";
+
   return (
-    <motion.div
-      initial={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="py-14"
+    <motion.article
+      aria-labelledby={headingId}
+      variants={cartItemVariants}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      transition={cartItemTransition}
+      className="overflow-hidden"
     >
-      <div className="grid grid-cols-[1fr_auto] gap-6">
-        <div className="flex gap-4">
-          <AppLink href={item.href} className="w-full max-w-32">
+      <div className="grid grid-cols-[1fr_auto] gap-2 py-9 sm:gap-6">
+        <div className="flex gap-2.5 xs:gap-4">
+          <div className="my-auto w-full max-w-48 sm:max-w-32">
             <Image
               width={88}
               height={66}
@@ -30,13 +42,19 @@ const CartItem = ({ item }: CartItemProps) => {
               className="h-auto w-full rounded-md"
               src={`${process.env.NEXT_PUBLIC_MEDIA_URL}${item.image}`}
             />
-          </AppLink>
-          <div className="flex w-full flex-col justify-between">
-            <AppLink href={item.href}>
-              <h4 className="body link w-full text-[16px] leading-6">
+          </div>
+          <div className="flex w-full flex-col justify-between gap-6">
+            {item.href ? (
+              <AppLink href={item.href}>
+                <h4 id={headingId} className={headingClasses}>
+                  {item.name}
+                </h4>
+              </AppLink>
+            ) : (
+              <h4 id={headingId} className={headingClasses}>
                 {item.name}
               </h4>
-            </AppLink>
+            )}
             <CartItemQuantity
               itemId={item.id}
               quantity={item.quantity}
@@ -50,7 +68,7 @@ const CartItem = ({ item }: CartItemProps) => {
           <CartItemRemove itemId={item.id} itemName={item.name} />
         </div>
       </div>
-    </motion.div>
+    </motion.article>
   );
 };
 
@@ -69,6 +87,7 @@ function CartItemQuantity({
   max,
   label,
 }: CartItemQuantityProps) {
+  const { updateQuantity } = useCart();
   const [optimisticQuantity, setOptimisticQuantity] = useOptimistic(quantity);
   const [isPending, startTransition] = useTransition();
 
@@ -77,6 +96,8 @@ function CartItemQuantity({
       setOptimisticQuantity(next);
       // future server action
       await new Promise((resolve) => setTimeout(() => resolve(""), 750));
+
+      updateQuantity(itemId, next);
     });
   };
 

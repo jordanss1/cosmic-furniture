@@ -26,7 +26,6 @@ export default function QuantityStepper({
   step = 1,
   disabled = false,
   pending = false,
-  size = "md",
   label,
   className,
 }: QuantityStepperProps) {
@@ -45,6 +44,7 @@ export default function QuantityStepper({
     <div
       role="group"
       aria-label={label ? `Quantity for ${label}` : "Quantity"}
+      aria-busy={busy || undefined}
       className={cn(
         "flex w-fit items-center gap-2 rounded-md p-1 px-3 text-cosmic-white-1 outline-1 outline-white/20 *:p-1",
         className,

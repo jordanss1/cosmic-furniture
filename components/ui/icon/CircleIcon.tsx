@@ -30,19 +30,11 @@ const CircleIcon = (props: CircleIconProps) => {
   );
 
   if (isButton) {
-    const {
-      type = "button",
-      "aria-label": ariaLabel = "Open shopping cart",
-      ...buttonProps
-    } = rest as HTMLMotionProps<"button">;
+    const { type = "button", ...buttonProps } =
+      rest as HTMLMotionProps<"button">;
 
     return (
-      <motion.button
-        type={type}
-        aria-label={ariaLabel}
-        className={classes}
-        {...buttonProps}
-      >
+      <motion.button type={type} className={classes} {...buttonProps}>
         {children}
       </motion.button>
     );
