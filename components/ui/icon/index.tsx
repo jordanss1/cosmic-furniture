@@ -18,7 +18,8 @@ export type IconName =
   | "trash"
   | "verified"
   | "x"
-  | "hamburger";
+  | "hamburger"
+  | "home";
 
 export type IconProps = {
   name: IconName;
@@ -441,6 +442,94 @@ const Icon = ({
           <path
             d="M0 10H15V8.3332H0V10ZM0 5.8332H15V4.1668H0V5.8332ZM0 0V1.6668H15V0H0Z"
             fill="currentColor"
+          />
+        </svg>
+      );
+    case "home":
+      return (
+        <svg
+          {...svgProps("Home", "0 0 1024 1024")}
+          version="1.1"
+          xmlns="http://www.w3.org/2000/svg"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path
+            d="M512 92L992 400L944 480L864 432V920H160V432L80 480L32 400Z M432 920V672A80 80 0 0 1 592 672V920Z M320 512A64 64 0 1 0 320 640A64 64 0 1 0 320 512Z M736 512L756 560L804 580L756 600L736 648L716 600L668 580L716 560Z"
+            fill="currentColor"
+            fillOpacity="0.22"
+            fillRule="evenodd"
+            clipRule="evenodd"
+          />
+
+          <path
+            d="M512 92L992 400L944 480L864 432V920H160V432L80 480L32 400Z"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="22"
+          />
+
+          <path
+            d="M512 116V432M160 432H864"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="12"
+            opacity="0.4"
+          />
+
+          <path
+            d="M432 920V672A80 80 0 0 1 592 672V920"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="18"
+          />
+          <path
+            d="M448 920V680A64 64 0 0 1 576 680V920"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="11"
+            opacity="0.55"
+          />
+          <path
+            d="M552 791A11 11 0 1 0 552 813A11 11 0 1 0 552 791Z"
+            fill="currentColor"
+          />
+
+          <path
+            d="M320 512A64 64 0 1 0 320 640A64 64 0 1 0 320 512Z"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="18"
+          />
+          <path
+            d="M320 528A48 48 0 1 0 320 624A48 48 0 1 0 320 528Z"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="10"
+            opacity="0.5"
+          />
+          <path
+            d="M320 512V640M256 576H384"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="10"
+            opacity="0.6"
+          />
+
+          <path
+            d="M736 512L756 560L804 580L756 600L736 648L716 600L668 580L716 560Z"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="12"
+            opacity="0.85"
+          />
+
+          <path
+            d="M128 920H896V960H128Z"
+            fill="currentColor"
+            fillOpacity="0.22"
+            stroke="currentColor"
+            strokeWidth="10"
           />
         </svg>
       );

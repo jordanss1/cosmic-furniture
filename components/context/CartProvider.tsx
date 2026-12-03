@@ -31,6 +31,7 @@ type CartContextType = {
   toggleCart: () => void;
   items: CartItem[];
   removeItem: (item: RemoveItemInput) => Promise<void>;
+  updateQuantity: (itemId: string, quantity: number) => void;
 };
 
 const initialCartItems: CartItem[] = [
@@ -76,6 +77,12 @@ export default function CartProvider({ children }: { children: ReactNode }) {
     toggleOverlay();
   }, [toggleOverlay]);
 
+  const updateQuantity = useCallback((id: string, quantity: number) => {
+    setItems((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, quantity } : item)),
+    );
+  }, []);
+
   const removeItem = useCallback(
     async ({ id, name }: RemoveItemInput) => {
       try {
@@ -101,7 +108,9 @@ export default function CartProvider({ children }: { children: ReactNode }) {
   );
 
   return (
-    <CartContext.Provider value={{ isCartOpen, toggleCart, items, removeItem }}>
+    <CartContext.Provider
+      value={{ isCartOpen, toggleCart, items, removeItem, updateQuantity }}
+    >
       {children}
     </CartContext.Provider>
   );

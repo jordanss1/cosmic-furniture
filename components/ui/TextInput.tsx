@@ -2,7 +2,8 @@ import {
   formErrorTextTransition,
   formErrorTextVariants,
 } from "@/lib/animations/error";
-import AnimatedBorder, { BorderRing } from "@/components/ui/AnimatedBorder";
+import AnimatedBorder from "@/components/ui/AnimatedBorder";
+import Button from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import { AnimatePresence } from "motion/react";
 import * as motion from "motion/react-client";
@@ -49,17 +50,18 @@ const TextInput = ({
           />
           <AnimatePresence mode="wait">
             {showButton ? (
-              <motion.button
+              <Button
                 key={1}
                 type={type}
+                variant="tertiary"
                 className={cn(
-                  "btn-tertiary absolute top-1/2 right-1.5 -translate-y-1/2 rounded-lg",
+                  "absolute top-1/2 right-1.5 -translate-y-1/2",
                   buttonClassName,
                 )}
                 {...restButtonProps}
               >
                 {children ?? "Subscribe"}
-              </motion.button>
+              </Button>
             ) : (
               success
             )}

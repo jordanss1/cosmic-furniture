@@ -48,13 +48,24 @@ export const BorderRing = ({
   const isAnimating = isVisible && (active || (animateOnHover && hovered));
 
   useEffect(() => {
-    if (!animateOnHover) return;
+    if (!animateOnHover || !isVisible) return;
 
     const parent = ref.current?.parentElement;
     if (!parent) return;
 
-    const onEnter = () => setHovered(true);
-    const onLeave = () => setHovered(false);
+    const previousScale = parent.style.scale;
+    const previousTransition = parent.style.transition;
+    const baseScale = previousScale || "1";
+
+    parent.style.transition = "scale 250ms ease-out";
+
+    const onEnter = () => {
+      setHovered(true);
+    };
+
+    const onLeave = () => {
+      setHovered(false);
+    };
 
     parent.addEventListener("pointerenter", onEnter);
     parent.addEventListener("pointerleave", onLeave);
@@ -63,7 +74,7 @@ export const BorderRing = ({
       parent.removeEventListener("pointerenter", onEnter);
       parent.removeEventListener("pointerleave", onLeave);
     };
-  }, [animateOnHover]);
+  }, [animateOnHover, isVisible]);
 
   useAnimationFrame((_, delta) => {
     if (!isAnimating) return;
@@ -76,10 +87,24 @@ export const BorderRing = ({
       ref={ref}
       aria-hidden
       className={cn(ringClassName, className)}
+      animate={{
+        padding: hovered
+          ? [borderWidth, borderWidth + 3, borderWidth + 2]
+          : borderWidth,
+
+        scaleY: hovered ? [1, 1.15, 1] : 1,
+        translateY: hovered ? [0, 1, -1, 0] : 0,
+        transition: {
+          padding: {
+            duration: hovered ? 0.4 : 0.2,
+            type: "tween",
+            ease: hovered ? "backIn" : "easeIn",
+          },
+        },
+      }}
       style={
         {
           "--border-angle": borderAngle,
-          padding: borderWidth,
           opacity: isVisible ? 1 : 0,
           transition: "opacity 200ms ease",
           ...maskStyles,
@@ -89,7 +114,7 @@ export const BorderRing = ({
   );
 };
 
-type AnimatedBorderProps = {
+export type AnimatedBorderProps = {
   children?: ReactNode;
   className?: string;
   /** Force the border on or off. */
@@ -102,6 +127,8 @@ type AnimatedBorderProps = {
   borderWidth?: number;
   /** Seconds for one full revolution. */
   duration?: number;
+  /** Uniform scale applied to the wrapper while hovered. */
+  hoverScale?: number;
 };
 
 const AnimatedBorder = ({

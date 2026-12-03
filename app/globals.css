@@ -100,12 +100,12 @@
   }
 
   .body {
-    @apply font-sans text-xs leading-4 font-normal tracking-[4%] text-cosmic-white-1 sm:text-sm;
+    @apply font-sans leading-4 font-normal tracking-[4%] text-cosmic-white-1 xs:text-xs sm:text-sm;
   }
 
   .sub-heading,
   .sub-heading-expletus {
-    @apply text-xl leading-normal font-normal tracking-[4%] sm:text-2xl md:text-[28px];
+    @apply text-xl leading-normal font-normal tracking-[4%] text-cosmic-white-1 sm:text-2xl md:text-[28px];
   }
 
   .sub-heading {
@@ -182,18 +182,21 @@
   }
 
   .btn-primary,
+  .btn-primary-cta,
   .btn-cta-primary {
     @apply bg-cosmic-white-1 font-sans text-cosmic-blue-3;
   }
 
   .btn-primary {
-    @apply p-2 text-sm tracking-[2%];
+    @apply p-2 text-lg tracking-[2%];
   }
-  .btn-primary-cta {
-    @apply p-4 text-sm tracking-[4%] uppercase;
+  .btn-primary-cta,
+  .btn-cta-primary {
+    @apply p-4 text-xl font-semibold tracking-[4%] uppercase;
   }
 
   .btn-secondary,
+  .btn-secondary-cta,
   .btn-cta-secondary {
     @apply bg-cosmic-gradient-1 font-sans text-cosmic-white-1;
   }
@@ -201,7 +204,8 @@
   .btn-secondary {
     @apply p-2 text-sm tracking-[2%];
   }
-  .btn-secondary-cta {
+  .btn-secondary-cta,
+  .btn-cta-secondary {
     @apply p-4 text-sm tracking-[4%] uppercase;
   }
 
@@ -219,6 +223,16 @@
   }
   .icon {
     @apply text-cosmic-white-1/80 transition-colors duration-300 group-hover:text-cosmic-white-1 group-focus-visible:text-cosmic-white-1;
+  }
+
+  .home-icon-glow {
+    box-shadow:
+      0 0 0 1px rgb(24 227 255 / 0.16),
+      0 0 55px -10px rgb(24 227 255 / 0.45),
+      0 30px 80px -28px rgb(0 0 0 / 0.95),
+      inset 0 1px 0 rgb(255 255 255 / 0.22),
+      inset 0 -30px 60px rgb(1 25 130 / 0.6),
+      inset 0 0 40px rgb(9 196 225 / 0.12);
   }
 }
 /* 

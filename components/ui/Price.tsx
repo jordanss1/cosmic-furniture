@@ -4,7 +4,7 @@ import { formatPrice } from "@/lib/price";
 type PriceSize = "sm" | "lg";
 
 type PriceProps = {
-  price: string;
+  price: string | number;
   size?: PriceSize;
 };
 
@@ -13,7 +13,7 @@ const Price = ({ price = "lg", size }: PriceProps) => {
 
   const formattedPrice = formatPrice(price);
   return (
-    <div role="group" className="flex items-center gap-1.5">
+    <div role="group" className="flex items-center gap-1">
       <Image
         className={isSmall ? "size-4" : "size-5"}
         width={408}
