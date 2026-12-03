@@ -100,7 +100,7 @@
   }
 
   .body {
-    @apply font-sans leading-4 font-normal tracking-[4%] text-cosmic-white-1 xs:text-xs sm:text-sm;
+    @apply font-sans text-xs leading-5 font-normal tracking-[4%] text-cosmic-white-1 sm:text-sm;
   }
 
   .sub-heading,

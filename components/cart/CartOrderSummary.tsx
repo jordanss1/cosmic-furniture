@@ -3,7 +3,7 @@
 import { useId } from "react";
 import { useCart } from "@/components/context/CartProvider";
 import Separator from "@/components/ui/Separator";
-import { formatPrice, parsePrice } from "@/lib/price";
+import { parsePrice } from "@/lib/price";
 import { cn } from "@/lib/utils";
 import Price from "../ui/Price";
 
@@ -60,7 +60,11 @@ const CartOrderSummary = ({ className }: CartOrderSummaryProps) => {
 
         <div className="flex items-center justify-between gap-4 py-1">
           <dt className="body font-medium text-cosmic-white-1">Total</dt>
-          <dd className="body font-medium text-cosmic-white-1">
+          <dd
+            className="body font-medium text-cosmic-white-1"
+            aria-live="polite"
+            aria-atomic="true"
+          >
             {<Price size="sm" price={total} />}
           </dd>
         </div>

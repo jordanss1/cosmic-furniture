@@ -18,8 +18,13 @@ type CartItemProps = {
 };
 
 const CartItem = ({ item }: CartItemProps) => {
+  const headingId = `cart-item-${item.id}`;
+  const headingClasses =
+    "body w-full max-w-24 text-sm leading-6 sm:max-w-none sm:text-[16px]";
+
   return (
-    <motion.div
+    <motion.article
+      aria-labelledby={headingId}
       variants={cartItemVariants}
       initial="initial"
       animate="animate"
@@ -29,10 +34,7 @@ const CartItem = ({ item }: CartItemProps) => {
     >
       <div className="grid grid-cols-[1fr_auto] gap-2 py-9 sm:gap-6">
         <div className="flex gap-2.5 xs:gap-4">
-          <AppLink
-            href={item.href}
-            className="my-auto w-full max-w-48 sm:max-w-32"
-          >
+          <div className="my-auto w-full max-w-48 sm:max-w-32">
             <Image
               width={88}
               height={66}
@@ -40,13 +42,19 @@ const CartItem = ({ item }: CartItemProps) => {
               className="h-auto w-full rounded-md"
               src={`${process.env.NEXT_PUBLIC_MEDIA_URL}${item.image}`}
             />
-          </AppLink>
+          </div>
           <div className="flex w-full flex-col justify-between gap-6">
-            <AppLink href={item.href}>
-              <h4 className="body w-full max-w-24 text-sm leading-6 sm:max-w-none sm:text-[16px]">
+            {item.href ? (
+              <AppLink href={item.href}>
+                <h4 id={headingId} className={headingClasses}>
+                  {item.name}
+                </h4>
+              </AppLink>
+            ) : (
+              <h4 id={headingId} className={headingClasses}>
                 {item.name}
               </h4>
-            </AppLink>
+            )}
             <CartItemQuantity
               itemId={item.id}
               quantity={item.quantity}
@@ -60,7 +68,7 @@ const CartItem = ({ item }: CartItemProps) => {
           <CartItemRemove itemId={item.id} itemName={item.name} />
         </div>
       </div>
-    </motion.div>
+    </motion.article>
   );
 };
 
