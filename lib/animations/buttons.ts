@@ -1,4 +1,4 @@
-import type { Transition, Variants } from "motion/react";
+import type { Transition, Variant, Variants } from "motion/react";
 
 export const tertiaryButtonVariants: Variants = {
   initial: {
@@ -28,6 +28,22 @@ export const tertiaryButtonTransition: Transition = {
     delay: 0.1,
   },
   type: "spring",
+};
+
+export const newsletterSuccessVariant: Variant = {
+  x: "110%",
+  background: "var(--cosmic-white-1)",
+  transformOrigin: "right",
+  transition: {
+    duration: 0.3,
+    type: "tween",
+    ease: "easeIn",
+  },
+};
+
+export const newsletterButtonVariants: Variants = {
+  ...tertiaryButtonVariants,
+  success: newsletterSuccessVariant,
 };
 
 export const successCheckBgVariants: Variants = {

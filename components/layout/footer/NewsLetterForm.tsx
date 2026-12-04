@@ -6,32 +6,15 @@ import Spinner from "@/components/ui/Spinner";
 import Svg from "@/components/ui/svg";
 import TextInput from "@/components/ui/TextInput";
 import {
+  newsletterButtonVariants,
   successCheckBgVariants,
-  tertiaryButtonVariants,
 } from "@/lib/animations/buttons";
 import {
   successCheckSvgTransition,
   successCheckSvgVariants,
 } from "@/lib/animations/svg";
 import { initialNewsletterState } from "@/lib/newsletter";
-import { Variant, Variants } from "motion";
 import { useActionState } from "react";
-
-const newsletterSuccessVariant: Variant = {
-  x: "110%",
-  background: "var(--cosmic-white-1)",
-  transformOrigin: "right",
-  transition: {
-    duration: 0.3,
-    type: "tween",
-    ease: "easeIn",
-  },
-};
-
-const newsletterButtonVariants: Variants = {
-  ...tertiaryButtonVariants,
-  success: newsletterSuccessVariant,
-};
 
 const NewsLetterForm = () => {
   const [state, formAction, pending] = useActionState(
@@ -49,7 +32,7 @@ const NewsLetterForm = () => {
       <TextInput
         error={state.status === "error" ? state.message : ""}
         aria-labelledby="newsletter-heading"
-        className="p-2 w-full text-sm overflow-hidden"
+        className="w-full overflow-hidden p-2 text-sm"
         name="email"
         id="email"
         type="email"
@@ -92,7 +75,7 @@ const SuccessCheck = () => {
       animate="animate"
       exit="exit"
       isButton={false}
-      className="absolute right-2 top-1/2 p-1 flex justify-center items-center -translate-y-1/2"
+      className="absolute top-1/2 right-2 flex -translate-y-1/2 items-center justify-center p-1"
     >
       <Svg
         svgProps={{ style: { translateY: 1 } }}

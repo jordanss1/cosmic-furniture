@@ -10,6 +10,8 @@
   --cosmic-white-2: #dfdfdf;
   --cosmic-white-3: #a6a6a6;
   --cosmic-black-1: #151515;
+  --cosmic-black-2: #0a0a0a;
+  --cosmic-black-3: #0b0b0b;
 }
 
 @theme inline {
@@ -24,6 +26,8 @@
   --color-cosmic-white-2: var(--cosmic-white-2);
   --color-cosmic-white-3: var(--cosmic-white-3);
   --color-cosmic-black-1: var(--cosmic-black-1);
+  --color-cosmic-black-2: var(--cosmic-black-2);
+  --color-cosmic-black-3: var(--cosmic-black-3);
 
   --background-image-cosmic-gradient-1: linear-gradient(
     to right,
@@ -52,7 +56,7 @@
   }
 
   .black-gradient-1 {
-    @apply bg-linear-to-b from-black to-[#0b0b0b];
+    @apply bg-linear-to-b from-cosmic-black-2 to-cosmic-black-3;
   }
 
   .h1,
@@ -130,7 +134,7 @@
 
   .eyebrow,
   .eyebrow-lg {
-    @apply font-sans font-medium text-cosmic-white-3 uppercase;
+    @apply font-sans font-medium tracking-wider text-cosmic-white-3 uppercase;
   }
   .eyebrow {
     @apply text-sm;

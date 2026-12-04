@@ -4,12 +4,14 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useState,
   type ReactNode,
 } from "react";
 import { removeCartItem } from "@/actions/cart/remove-item";
 import { useError } from "./ErrorProvider";
 import { useOverlay } from "./OverlayProvider";
+import { useMenu } from "./MenuProvider";
 
 export type CartItem = {
   id: string;
@@ -29,6 +31,7 @@ export type RemoveItemInput = {
 type CartContextType = {
   isCartOpen: boolean;
   toggleCart: () => void;
+  closeCart: () => void;
   items: CartItem[];
   removeItem: (item: RemoveItemInput) => Promise<void>;
   updateQuantity: (itemId: string, quantity: number) => void;
@@ -68,14 +71,21 @@ export function useCart() {
 export default function CartProvider({ children }: { children: ReactNode }) {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [items, setItems] = useState<CartItem[]>(initialCartItems);
+  const { closeMenu } = useMenu();
 
-  const { toggleOverlay } = useOverlay();
   const { showError } = useError();
 
   const toggleCart = useCallback(() => {
     setIsCartOpen((prev) => !prev);
-    toggleOverlay();
-  }, [toggleOverlay]);
+  }, []);
+
+  const closeCart = useCallback(() => {
+    setIsCartOpen(false);
+  }, []);
+
+  useEffect(() => {
+    if (isCartOpen) closeMenu();
+  }, [isCartOpen, closeMenu]);
 
   const updateQuantity = useCallback((id: string, quantity: number) => {
     setItems((prev) =>
@@ -109,7 +119,14 @@ export default function CartProvider({ children }: { children: ReactNode }) {
 
   return (
     <CartContext.Provider
-      value={{ isCartOpen, toggleCart, items, removeItem, updateQuantity }}
+      value={{
+        isCartOpen,
+        toggleCart,
+        items,
+        removeItem,
+        updateQuantity,
+        closeCart,
+      }}
     >
       {children}
     </CartContext.Provider>

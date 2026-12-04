@@ -1,22 +1,22 @@
 "use client";
 
-import { useCart } from "../../context/CartProvider";
-import { useHeaderMotion } from "../../layout/header/HeaderMotionContext";
+import { useHeader } from "../../context/HeaderContext";
+import { useMenu } from "../../context/MenuProvider";
 import Icon from "../../ui/icon";
 import CircleIcon from "../../ui/icon/CircleIcon";
 
-const CartButton = () => {
-  const { btnLogoSize, btnPadding } = useHeaderMotion();
+const MenuButton = () => {
+  const { btnLogoSize, btnPadding } = useHeader();
+  const { isMenuOpen, toggleMenu } = useMenu();
 
   return (
     <CircleIcon
+      onClick={toggleMenu}
       style={{ padding: btnPadding }}
-      //   aria-label={isCartOpen ? "Close menu" : "Open menu"}
-      //   aria-expanded={isCartOpen}
+      aria-label={isMenuOpen ? "Close furniture menu" : "Open furniture menu"}
+      aria-expanded={isMenuOpen}
       aria-controls="menu"
-      aria-haspopup="dialog"
-      className="group md:hidden"
-      aria-label="Open menu"
+      className="group lg:hidden"
     >
       <Icon
         className="icon"
@@ -27,4 +27,4 @@ const CartButton = () => {
   );
 };
 
-export default CartButton;
+export default MenuButton;

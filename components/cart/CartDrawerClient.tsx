@@ -2,6 +2,7 @@
 import * as motion from "motion/react-client";
 import { useCart } from "../context/CartProvider";
 import {
+  cartCheckoutButtonVariants,
   cartDrawerTransition,
   cartDrawerVariants,
   cartEmptyButtonTransition,
@@ -39,7 +40,7 @@ const CartDrawerClient = () => {
       style={{ x: "100%", scaleY: 0.97 }}
       inert={!isCartOpen}
       aria-hidden={!isCartOpen}
-      className="fixed top-1/2 right-0 z-150 h-full w-full max-w-none origin-right -translate-y-1/2 [--cart-x-open:0%] sm:h-[99%] sm:max-w-md sm:[--cart-x-open:-2%]"
+      className="fixed top-1/2 right-0 z-200 h-full w-full max-w-none origin-right -translate-y-1/2 [--cart-x-open:0%] sm:h-[99%] sm:max-w-md sm:[--cart-x-open:-2%]"
     >
       <motion.div
         ref={drawerRef}
@@ -108,8 +109,9 @@ const CartDrawerClient = () => {
                   animatedBorder={true}
                   borderWidth={3}
                   borderDuration={1.5}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 1 }}
+                  variants={cartCheckoutButtonVariants}
+                  whileHover="hover"
+                  whileTap="tap"
                 >
                   Instant galactic checkout
                 </Button>
@@ -162,10 +164,10 @@ const CartEmptyClientState = () => {
           variants={cartEmptyButtonVariants}
           transition={cartEmptyButtonTransition}
           animatedBorder={true}
-          borderWidth={3}
+          borderWidth={3.5}
           borderDuration={1.5}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 1 }}
+          whileHover="hover"
+          whileTap="tap"
           onClick={toggleCart}
         >
           Explore the collection

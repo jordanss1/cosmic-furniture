@@ -1,13 +1,13 @@
 "use client";
 
 import { useCart } from "../context/CartProvider";
-import { useHeaderMotion } from "../layout/header/HeaderMotionContext";
+import { useHeader } from "../context/HeaderContext";
 import Icon from "../ui/icon";
 import CircleIcon from "../ui/icon/CircleIcon";
 
 const CartButton = () => {
   const { isCartOpen, toggleCart } = useCart();
-  const { btnLogoSize, btnPadding } = useHeaderMotion();
+  const { btnLogoSize, btnPadding } = useHeader();
 
   return (
     <CircleIcon

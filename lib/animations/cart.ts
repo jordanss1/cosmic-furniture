@@ -72,7 +72,7 @@ export const cartEmptyTextTransition: Transition = {
 };
 export const cartEmptyButtonVariants: Variants = {
   initial: { scale: 0.9, opacity: 0 },
-  animate: { scale: 1, opacity: 1 },
+  animate: { scale: 1, opacity: 1, transition: { duration: 0.1 } },
   exit: {
     scale: 0.9,
     opacity: 0,
@@ -80,6 +80,19 @@ export const cartEmptyButtonVariants: Variants = {
       duration: (cartEmptyTransition.duration as number) / 2,
     },
   },
+  hover: {
+    scale: 1.02,
+    transition: { duration: 0.2, type: "tween", ease: "backIn" },
+  },
+  tap: {
+    scale: 0.96,
+    transition: { duration: 0.1 },
+  },
+};
+
+export const cartCheckoutButtonVariants: Variants = {
+  hover: { scale: 1.05 },
+  tap: { scale: 1 },
 };
 
 export const cartEmptyButtonTransition: Transition = {

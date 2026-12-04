@@ -3,70 +3,156 @@
 import useBoundedScroll from "@/hooks/useBoundedScroll";
 import { cn } from "@/lib/utils";
 import {
+  animate,
   useMotionTemplate,
+  useMotionValue,
   useTransform,
   type HTMLMotionProps,
+  type MotionValue,
 } from "motion/react";
 import * as motion from "motion/react-client";
-import { type ReactNode } from "react";
-import { HeaderMotionProvider } from "./HeaderMotionContext";
+import { useEffect, type ReactNode } from "react";
+import HeaderProvider from "../../context/HeaderContext";
+import { useMenu } from "@/components/context/MenuProvider";
+import {
+  headerSeparatorVariants,
+  menuProgressTransition,
+} from "@/lib/animations/header";
+import Separator from "@/components/ui/Separator";
 
 type HeaderClientProps = HTMLMotionProps<"div"> & {
   children: ReactNode;
+  menu?: ReactNode;
 };
 
-const HeaderClient = ({ children, className, ...props }: HeaderClientProps) => {
-  const scrollYBoundedProgress = useBoundedScroll(300);
+const useBlendTo = (
+  value: MotionValue<number>,
+  target: number,
+  progress: MotionValue<number>,
+) =>
+  useTransform<number, number>(
+    [value, progress],
+    ([latest, blend]) => latest + (target - latest) * blend,
+  );
 
-  const {
-    height,
-    opacity,
-    shadowOpacity,
-    fontSize,
-    logoScale,
-    iconSize,
-    btnPadding,
-    btnLogoSize,
-  } = useTransform(scrollYBoundedProgress, [0, 0, 1], {
-    height: [128, 128, 70],
-    opacity: [0, 0, 100],
-    shadowOpacity: [0, 0, 30],
-    fontSize: [16, 16, 14],
-    iconSize: [12, 12, 10],
-    logoScale: [1, 1, 0.8],
-    btnPadding: [8, 8, 6],
-    btnLogoSize: [22, 22, 18],
-  });
+const HeaderClient = ({
+  children,
+  menu,
+  className,
+  ...props
+}: HeaderClientProps) => {
+  const scrollYBoundedProgress = useBoundedScroll(300);
+  const { isMenuOpen } = useMenu();
+
+  const menuProgress = useMotionValue(0);
+
+  useEffect(() => {
+    const controls = animate(
+      menuProgress,
+      isMenuOpen ? 1 : 0,
+      menuProgressTransition,
+    );
+
+    return () => controls.stop();
+  }, [isMenuOpen, menuProgress]);
+
+  const scrollHeight = useTransform(
+    scrollYBoundedProgress,
+    [0, 0, 1],
+    [128, 128, 70],
+  );
+  const scrollOpacity = useTransform(
+    scrollYBoundedProgress,
+    [0, 0, 1],
+    [0, 0, 30],
+  );
+  const scrollShadowOpacity = useTransform(
+    scrollYBoundedProgress,
+    [0, 0, 1],
+    [0, 0, 30],
+  );
+  const scrollTextScale = useTransform(
+    scrollYBoundedProgress,
+    [0, 0, 1],
+    [1, 1, 0.875],
+  );
+  const scrollIconScale = useTransform(
+    scrollYBoundedProgress,
+    [0, 0, 1],
+    [1, 1, 10 / 12],
+  );
+  const scrollLogoScale = useTransform(
+    scrollYBoundedProgress,
+    [0, 0, 1],
+    [1, 1, 0.9],
+  );
+  const scrollBtnPadding = useTransform(
+    scrollYBoundedProgress,
+    [0, 0, 1],
+    [8, 8, 6],
+  );
+  const scrollBtnLogoSize = useTransform(
+    scrollYBoundedProgress,
+    [0, 0, 1],
+    [22, 22, 18],
+  );
+
+  const height = useBlendTo(scrollHeight, 128, menuProgress);
+  const opacity = useBlendTo(scrollOpacity, 100, menuProgress);
+  const shadowOpacity = useBlendTo(scrollShadowOpacity, 0, menuProgress);
+  const textScale = useBlendTo(scrollTextScale, 1, menuProgress);
+  const iconScale = useBlendTo(scrollIconScale, 1, menuProgress);
+  const logoScale = useBlendTo(scrollLogoScale, 1, menuProgress);
+  const btnPadding = useBlendTo(scrollBtnPadding, 8, menuProgress);
+  const btnLogoSize = useBlendTo(scrollBtnLogoSize, 22, menuProgress);
 
   return (
-    <motion.div
-      className={cn(
-        "container-site flex items-center justify-between bg-transparent backdrop-blur-md",
-        className,
-      )}
-      style={{
+    <HeaderProvider
+      value={{
+        scrollProgress: scrollYBoundedProgress,
         height,
-        background: useMotionTemplate`rgba(#505050, #FFFFFF, #616161, ${opacity}%)`,
-        boxShadow: useMotionTemplate`0 3px 20px rgba(0, 0, 0, ${shadowOpacity}%)`,
+        opacity,
+        shadowOpacity,
+        logoScale,
+        textScale,
+        iconScale,
+        btnPadding,
+        btnLogoSize,
       }}
-      {...props}
     >
-      <HeaderMotionProvider
-        value={{
-          scrollProgress: scrollYBoundedProgress,
-          height,
-          opacity,
-          shadowOpacity,
-          logoScale,
-          fontSize,
-          iconSize,
-          btnPadding,
-          btnLogoSize,
+      <motion.div
+        style={{
+          background: useMotionTemplate`linear-gradient(to bottom,rgb(from var(--cosmic-black-2) r g b / ${opacity}%),rgb(from var(--cosmic-black-3) r g b / ${opacity}%)
+        )`,
+          boxShadow: useMotionTemplate`0 3px 20px rgba(0, 0, 0, ${shadowOpacity}%)`,
         }}
       >
-        {children}
-      </HeaderMotionProvider>
-    </motion.div>
+        <motion.div
+          style={{
+            height,
+          }}
+          className={cn(
+            "container-site mx-auto flex w-full items-center justify-between bg-transparent backdrop-blur-md",
+            className,
+          )}
+
+          {...props}
+        >
+          {children}
+        </motion.div>
+      </motion.div>
+      {isMenuOpen && (
+        <Separator
+          variants={headerSeparatorVariants}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+          style={{ opacity }}
+          className="hidden h-px lg:block"
+        />
+      )}
+      {menu}
+    </HeaderProvider>
   );
 };
 
