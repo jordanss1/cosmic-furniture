@@ -5,6 +5,8 @@ import { useEffect, useRef, type RefObject } from "react";
 type useModalAccessibilityOptions = {
   isOpen: boolean;
   onClose: () => void;
+  /** Focus the modal when it opens. Defaults to true. */
+  autoFocus?: boolean;
   /** Focus this element when the modal opens. Defaults to the modal container. */
   initialFocusRef?: RefObject<HTMLElement | null>;
   /** Restore focus here when the modal closes. Defaults to the previously focused element. */
@@ -29,6 +31,7 @@ const FOCUSABLE_SELECTOR = [
 export function useModalAccessibility<T extends HTMLElement = HTMLDivElement>({
   isOpen,
   onClose,
+  autoFocus = true,
   initialFocusRef,
   returnFocusRef,
   closeOnEscape = true,
@@ -59,13 +62,15 @@ export function useModalAccessibility<T extends HTMLElement = HTMLDivElement>({
       document.body.style.overflow = "hidden";
     }
 
-    if (initialFocusRef?.current) {
-      initialFocusRef.current.focus();
-    } else {
-      if (!modal.hasAttribute("tabindex")) {
-        modal.setAttribute("tabindex", "-1");
+    if (autoFocus) {
+      if (initialFocusRef?.current) {
+        initialFocusRef.current.focus();
+      } else {
+        if (!modal.hasAttribute("tabindex")) {
+          modal.setAttribute("tabindex", "-1");
+        }
+        modal.focus();
       }
-      modal.focus();
     }
 
     const getFocusable = () =>
@@ -95,7 +100,7 @@ export function useModalAccessibility<T extends HTMLElement = HTMLDivElement>({
 
       if (!modal.contains(document.activeElement)) {
         event.preventDefault();
-        first.focus();
+        (event.shiftKey ? last : first).focus();
         return;
       }
 
@@ -124,6 +129,7 @@ export function useModalAccessibility<T extends HTMLElement = HTMLDivElement>({
     };
   }, [
     isOpen,
+    autoFocus,
     closeOnEscape,
     trapFocus,
     lockScroll,

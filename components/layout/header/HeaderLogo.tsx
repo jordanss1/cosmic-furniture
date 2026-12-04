@@ -2,17 +2,16 @@
 
 import * as motion from "motion/react-client";
 import type { ReactNode } from "react";
-import { useHeaderMotion } from "./HeaderMotionContext";
+import { useHeader } from "../../context/HeaderContext";
 
 const HeaderLogo = ({ children }: { children: ReactNode }) => {
-  const { logoScale } = useHeaderMotion();
+  const { logoScale } = useHeader();
 
   return (
     <motion.div
-      className="flex items-center"
+      className="flex origin-center items-center lg:origin-left"
       style={{
         scale: logoScale,
-        transformOrigin: "left center",
       }}
     >
       {children}

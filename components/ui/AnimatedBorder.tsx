@@ -5,6 +5,7 @@ import { useAnimationFrame, useMotionValue, useTransform } from "motion/react";
 import type { MotionStyle } from "motion/react";
 import * as motion from "motion/react-client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { borderRingVariants } from "@/lib/animations/borders";
 
 const ringClassName =
   "pointer-events-none absolute inset-0 z-10 rounded-[inherit] bg-cosmic-gradient-conic";
@@ -53,9 +54,7 @@ export const BorderRing = ({
     const parent = ref.current?.parentElement;
     if (!parent) return;
 
-    const previousScale = parent.style.scale;
     const previousTransition = parent.style.transition;
-    const baseScale = previousScale || "1";
 
     parent.style.transition = "scale 250ms ease-out";
 
@@ -73,6 +72,7 @@ export const BorderRing = ({
     return () => {
       parent.removeEventListener("pointerenter", onEnter);
       parent.removeEventListener("pointerleave", onLeave);
+      parent.style.transition = previousTransition;
     };
   }, [animateOnHover, isVisible]);
 
@@ -87,21 +87,9 @@ export const BorderRing = ({
       ref={ref}
       aria-hidden
       className={cn(ringClassName, className)}
-      animate={{
-        padding: hovered
-          ? [borderWidth, borderWidth + 3, borderWidth + 2]
-          : borderWidth,
-
-        scaleY: hovered ? [1, 1.15, 1] : 1,
-        translateY: hovered ? [0, 1, -1, 0] : 0,
-        transition: {
-          padding: {
-            duration: hovered ? 0.4 : 0.2,
-            type: "tween",
-            ease: hovered ? "backIn" : "easeIn",
-          },
-        },
-      }}
+      variants={borderRingVariants}
+      custom={borderWidth}
+      animate={hovered ? "hover" : "idle"}
       style={
         {
           "--border-angle": borderAngle,

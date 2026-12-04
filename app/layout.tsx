@@ -5,7 +5,7 @@ import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import CartProvider from "@/components/context/CartProvider";
 import ErrorProvider from "@/components/context/ErrorProvider";
-import OverlayProvider from "@/components/context/OverlayProvider";
+import MenuProvider from "@/components/context/MenuProvider";
 import CartDrawer from "@/components/cart/CartDrawer";
 import GlobalOverlay from "@/components/layout/GlobalOverlay";
 import ErrorToast from "@/components/layout/ErrorToast";
@@ -60,7 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col overflow-x-hidden">
         <ErrorProvider>
-          <OverlayProvider>
+          <MenuProvider>
             <CartProvider>
               <CartDrawer />
               <GlobalOverlay />
@@ -68,7 +68,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               {children}
               <Footer />
             </CartProvider>
-          </OverlayProvider>
+          </MenuProvider>
           <ErrorToast />
         </ErrorProvider>
       </body>

@@ -1,12 +1,15 @@
 "use client";
 
-import { useOverlay } from "@/components/context/OverlayProvider";
 import { useEffect } from "react";
 import { useCart } from "../context/CartProvider";
+import { useMenu } from "../context/MenuProvider";
+import { cn } from "@/lib/utils";
 
 export default function GlobalOverlay() {
-  const { isOverlayVisible } = useOverlay();
-  const { toggleCart } = useCart();
+  const { isCartOpen, closeCart } = useCart();
+  const { isMenuOpen, closeMenu } = useMenu();
+
+  const isOverlayVisible = isCartOpen || isMenuOpen;
 
   useEffect(() => {
     document.body.classList.toggle("overflow-hidden", isOverlayVisible);
@@ -16,15 +19,23 @@ export default function GlobalOverlay() {
     };
   }, [isOverlayVisible]);
 
+  const closeModals = () => {
+    if (isCartOpen) closeCart();
+    if (isMenuOpen) closeMenu();
+  };
+
   return (
     <div
       aria-hidden="true"
-      onClick={toggleCart}
-      className={`fixed inset-0 z-100 bg-black/50 transition-opacity duration-300 ease-in-out ${
+      onClick={closeModals}
+      onPointerEnter={isMenuOpen ? () => closeMenu() : () => {}}
+      className={cn(
+        "fixed inset-0 bg-black/50 transition-opacity duration-300 ease-in-out",
         isOverlayVisible
           ? "pointer-events-auto opacity-100"
-          : "pointer-events-none opacity-0"
-      }`}
+          : "pointer-events-none opacity-0",
+        isCartOpen ? "z-175" : "z-100",
+      )}
     />
   );
 }

@@ -14,7 +14,7 @@ type AppLinkProps = Omit<
   MotionProps;
 
 const AppLink = ({ href, className, children, ...props }: AppLinkProps) => (
-  <MotionLink className={cn("link", className)} href={href} {...props}>
+  <MotionLink className={cn("", className)} href={href} {...props}>
     {children}
   </MotionLink>
 );

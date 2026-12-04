@@ -25,7 +25,8 @@ const CircleIcon = (props: CircleIconProps) => {
 
   const classes = cn(
     "icon-container group",
-    isButton && "icon-container-btn cursor-pointer",
+    isButton &&
+      "icon-container-btn cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cosmic-blue-1",
     className,
   );
 

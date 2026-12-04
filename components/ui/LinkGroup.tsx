@@ -1,24 +1,63 @@
+"use client";
+
 import AppLink from "@/components/ui/AppLink";
 import { cn } from "@/lib/utils";
+import { useId } from "react";
 
-type LinkGroupProps = {
-  title: string;
-  links: {
-    label: string;
-    href: string;
-  }[];
-  className?: string;
+type LinkGroupItem = {
+  label: string;
+  href: string;
 };
 
-const LinkGroup = ({ title, links, className }: LinkGroupProps) => {
+type LinkGroupProps<T extends LinkGroupItem> = {
+  title?: string;
+  links: T[];
+  className?: string;
+  size?: "sm" | "lg";
+  onLinkClick?: () => void;
+  onLinkHover?: (link: T) => void;
+};
+
+const LinkGroup = <T extends LinkGroupItem>({
+  title,
+  links,
+  className,
+  size = "sm",
+  onLinkClick,
+  onLinkHover,
+}: LinkGroupProps<T>) => {
+  const isLarge = size === "lg";
+  const headingId = useId();
+
   return (
     <div className={cn("flex flex-col gap-4", className)}>
-      <h3 className="eyebrow">{title}</h3>
+      {title && (
+        <h3
+          id={headingId}
+          className={cn("eyebrow mb-3", isLarge && "eyebrow-lg")}
+        >
+          {title}
+        </h3>
+      )}
 
-      <ul className="flex flex-col gap-3">
-        {links.map(({ label, href }) => (
-          <li className="list-item" key={label}>
-            <AppLink href={href}>{label}</AppLink>
+      <ul
+        aria-labelledby={title ? headingId : undefined}
+        className="flex flex-col gap-4"
+      >
+        {links.map((link) => (
+          <li
+            className={cn("list-item", isLarge && "list-item-lg")}
+            key={link.label}
+          >
+            <AppLink
+              className="link"
+              href={link.href}
+              onPointerEnter={() => onLinkHover?.(link)}
+              onFocus={() => onLinkHover?.(link)}
+              onClick={onLinkClick}
+            >
+              {link.label}
+            </AppLink>
           </li>
         ))}
       </ul>
