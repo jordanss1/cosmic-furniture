@@ -38,11 +38,14 @@ const NavLinks = () => {
           >
             <motion.span
               className="flex origin-left items-end gap-0.5"
-              style={{ scale: textScale }}
+              style={{
+                scale: textScale,
+                color: isMenuOpen ? "var(--cosmic-blue-1)" : "",
+              }}
             >
               All furniture
               <Icon
-                className="link relative bottom-0.5 inline-block"
+                className="relative bottom-0.5 inline-block"
                 name="chevron-down"
                 alt=""
                 size={12}

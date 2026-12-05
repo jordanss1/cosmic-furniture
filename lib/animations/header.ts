@@ -40,3 +40,52 @@ export const menuProgressTransition: Transition = {
   duration: 0.3,
   ease: "easeInOut",
 };
+
+export const mobileMenuVariants: Variants = {
+  closed: { x: "-100%" },
+  open: { x: "0%" },
+};
+
+export const mobileMenuTransition: Transition = {
+  type: "tween",
+  duration: 0.3,
+  ease: "easeInOut",
+};
+
+export const mobileMenuListVariants: Variants = {
+  initial: { opacity: 0, y: 10 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -10 },
+};
+
+export const mobileMenuListTransition: Transition = {
+  duration: 0.25,
+  ease: "easeInOut",
+};
+
+export const mobileMenuChevronLeftVariants: Variants = {
+  initial: { x: "-100%", opacity: 0 },
+  animate: { x: "0%", opacity: 1 },
+  exit: { x: "-100%", opacity: 0 },
+};
+
+export const mobileMenuChevronRightVariants: Variants = {
+  initial: { x: "100%", opacity: 0 },
+  animate: { x: "0%", opacity: 1 },
+  exit: { x: "100%", opacity: 0 },
+};
+
+export const mobileMenuIconTransition: Transition = {
+  duration: 0.2,
+  ease: "easeInOut",
+};
+
+export const mobileMenuButtonVariants: Variants = {
+  forward: { justifyContent: "space-between" },
+  back: { justifyContent: "normal" },
+};
+
+export const mobileMenuTextVariants: Variants = {
+  forward: { scale: 1, fontWeight: 400, x: 0 },
+  back: { scale: 0.7, fontWeight: 600, x: 20 },
+};

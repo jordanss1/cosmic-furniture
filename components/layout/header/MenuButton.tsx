@@ -15,7 +15,8 @@ const MenuButton = () => {
       style={{ padding: btnPadding }}
       aria-label={isMenuOpen ? "Close furniture menu" : "Open furniture menu"}
       aria-expanded={isMenuOpen}
-      aria-controls="menu"
+      aria-controls="mobile-menu"
+      aria-haspopup="dialog"
       className="group lg:hidden"
     >
       <Icon

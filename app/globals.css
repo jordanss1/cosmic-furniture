@@ -90,7 +90,7 @@
 
   .h4,
   .h4-medium {
-    @apply font-sans text-xl leading-snug sm:text-2xl;
+    @apply font-sans text-xl leading-snug tracking-wide sm:text-2xl;
   }
   .h4 {
     @apply font-normal;
@@ -105,6 +105,10 @@
 
   .body {
     @apply font-sans text-xs leading-5 font-normal tracking-[4%] text-cosmic-white-1 sm:text-sm;
+  }
+
+  .promo {
+    @apply font-sans text-2xl leading-8 font-bold tracking-wide uppercase xs:text-3xl sm:text-4xl sm:leading-10;
   }
 
   .sub-heading,
