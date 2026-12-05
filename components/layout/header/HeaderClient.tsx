@@ -19,6 +19,7 @@ import {
   menuProgressTransition,
 } from "@/lib/animations/header";
 import Separator from "@/components/ui/Separator";
+import useViewportWidth, { BREAKPOINTS } from "@/hooks/useViewportWidth";
 
 type HeaderClientProps = HTMLMotionProps<"div"> & {
   children: ReactNode;
@@ -43,18 +44,21 @@ const HeaderClient = ({
 }: HeaderClientProps) => {
   const scrollYBoundedProgress = useBoundedScroll(300);
   const { isMenuOpen } = useMenu();
+  const viewportWidth = useViewportWidth();
+  const isDesktop = viewportWidth >= BREAKPOINTS.lg;
+  const isOpen = isMenuOpen && isDesktop;
 
   const menuProgress = useMotionValue(0);
 
   useEffect(() => {
     const controls = animate(
       menuProgress,
-      isMenuOpen ? 1 : 0,
+      isOpen ? 1 : 0,
       menuProgressTransition,
     );
 
     return () => controls.stop();
-  }, [isMenuOpen, menuProgress]);
+  }, [isOpen, menuProgress]);
 
   const scrollHeight = useTransform(
     scrollYBoundedProgress,
@@ -141,7 +145,7 @@ const HeaderClient = ({
           {children}
         </motion.div>
       </motion.div>
-      {isMenuOpen && (
+      {isOpen && (
         <Separator
           variants={headerSeparatorVariants}
           initial="initial"

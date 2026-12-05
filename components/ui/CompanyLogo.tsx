@@ -11,7 +11,7 @@ const CompanyLogo = ({ className, loading }: CompanyLogoProps) => {
   const _loading = loading || "eager";
 
   return (
-    <AppLink href="/">
+    <AppLink className="w-fit" href="/">
       <Image
         className={cn(`h-10 w-auto cursor-pointer`, className)}
         src={`${process.env.MEDIA_PUBLIC_URL}/logos/company-logo.svg`}
