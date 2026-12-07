@@ -1,5 +1,9 @@
+"use client";
+
 import Image from "next/image";
 import type { ReactNode } from "react";
+import type { MotionProps } from "motion/react";
+import * as motion from "motion/react-client";
 import AppLink from "@/components/ui/AppLink";
 import { cn } from "@/lib/utils";
 
@@ -11,7 +15,7 @@ type PromoCardProps = {
   className?: string;
   imageClassName?: string;
   headingClassName?: string;
-};
+} & MotionProps;
 
 const PromoCard = ({
   image,
@@ -21,9 +25,10 @@ const PromoCard = ({
   className,
   imageClassName,
   headingClassName,
+  ...motionProps
 }: PromoCardProps) => {
   const classes = cn(
-    "group relative isolate aspect-4/5 overflow-hidden rounded-lg",
+    "relative isolate aspect-4/5 overflow-hidden rounded-lg",
     className,
   );
 
@@ -61,13 +66,22 @@ const PromoCard = ({
 
   if (href) {
     return (
-      <AppLink href={href} onClick={onClick} className={cn(classes, "block")}>
+      <AppLink
+        href={href}
+        onClick={onClick}
+        className={cn(classes, "block")}
+        {...motionProps}
+      >
         {content}
       </AppLink>
     );
   }
 
-  return <div className={classes}>{content}</div>;
+  return (
+    <motion.div onClick={onClick} className={classes} {...motionProps}>
+      {content}
+    </motion.div>
+  );
 };
 
 export default PromoCard;

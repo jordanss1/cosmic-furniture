@@ -41,7 +41,7 @@ const HeroBackground = () => {
           },
         }}
         name="ellipse"
-        className="absolute bottom-32 left-1/2 z-10 h-[50vh] w-[180vw] max-w-none -translate-x-1/2 transform [--ellipse-stroke-width:55] perspective-distant sm:w-[200vw] md:bottom-20 md:h-[52vh] md:w-[135vw] lg:h-[90vh] lg:max-h-190 lg:min-h-0 lg:w-[120vw] lg:[--ellipse-stroke-width:90] xl:[--ellipse-stroke-width:110]"
+        className="absolute bottom-32 left-1/2 z-10 h-[50vh] w-[180vw] max-w-none -translate-x-1/2 transform [--ellipse-stroke-width:55] perspective-distant sm:w-[200vw] md:bottom-20 md:h-[52vh] md:w-[135vw] lg:h-[90vh] lg:max-h-174 lg:min-h-0 lg:w-[120vw] lg:[--ellipse-stroke-width:90] xl:[--ellipse-stroke-width:110]"
       />
     </div>
   );

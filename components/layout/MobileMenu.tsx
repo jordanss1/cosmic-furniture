@@ -13,6 +13,8 @@ import {
   mobileMenuIconTransition,
   mobileMenuListTransition,
   mobileMenuListVariants,
+  mobileMenuNestedItemVariants,
+  mobileMenuNestedLinkVariants,
   mobileMenuTextVariants,
   mobileMenuTransition,
   mobileMenuVariants,
@@ -32,21 +34,30 @@ type AllFurnitureButtonProps = {
   onToggle: () => void;
 };
 
-type MenuListProps = {
+type MobileInnerMenuProps = {
+  expanded: boolean;
+  linksVisible: boolean;
   onLinkClick: () => void;
-  onAnimationComplete: () => void;
+};
+
+type CategoryItemProps = {
+  category: { href: string; label: string };
+  expanded: boolean;
+  linksVisible: boolean;
+  onLinkClick: () => void;
 };
 
 type MobileSubmenuProps = {
   expanded: boolean;
+  linksVisible: boolean;
   onLinkClick: () => void;
-  onExpandedComplete: () => void;
-  onCollapsedComplete: () => void;
+  onAnimationComplete: () => void;
 };
 
 export default function MobileMenu() {
   const [showAllFurniture, setShowAllFurniture] = useState(false);
   const [displayBack, setDisplayBack] = useState(false);
+  const [linksVisible, setLinksVisible] = useState(false);
   const showAllFurnitureRef = useRef(showAllFurniture);
   const { isMenuOpen, closeMenu } = useMenu();
   const viewportWidth = useViewportWidth();
@@ -107,22 +118,20 @@ export default function MobileMenu() {
               <AllFurnitureButton
                 expanded={showAllFurniture}
                 showBack={displayBack}
-                onToggle={() => setShowAllFurniture((prev) => !prev)}
+                onToggle={() => {
+                  setShowAllFurniture((prev) => !prev);
+                }}
               />
             </li>
 
             <MobileSubmenu
               expanded={showAllFurniture}
+              linksVisible={linksVisible}
               onLinkClick={closeMenu}
-              onExpandedComplete={() => {
-                if (showAllFurnitureRef.current) {
-                  setDisplayBack(true);
-                }
-              }}
-              onCollapsedComplete={() => {
-                if (!showAllFurnitureRef.current) {
-                  setDisplayBack(false);
-                }
+              onAnimationComplete={() => {
+                const isExpanded = showAllFurnitureRef.current;
+                setDisplayBack(isExpanded);
+                setLinksVisible(isExpanded);
               }}
             />
           </ul>
@@ -132,7 +141,16 @@ export default function MobileMenu() {
 
         <div className="mt-4 flex flex-col gap-4 px-4 pb-6">
           {promoList.map((promo) => (
-            <PromoCard key={promo.heading} {...promo} onClick={closeMenu} />
+            <PromoCard
+              key={promo.heading}
+              {...promo}
+              onClick={closeMenu}
+              whileHover={{
+                scale: 0.97,
+              }}
+              whileTap={{ scale: 1.03 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+            />
           ))}
         </div>
       </div>
@@ -145,8 +163,6 @@ const categoryLinks = [
   { href: "/sofas", label: "Sofas" },
   { href: "/beds", label: "Beds" },
 ];
-
-const expandedLinks = menuLinks.flatMap((group) => group.links);
 
 function AllFurnitureButton({
   expanded,
@@ -191,63 +207,92 @@ function AllFurnitureButton({
   );
 }
 
-function FirstMenu({ onLinkClick, onAnimationComplete }: MenuListProps) {
+function MobileInnerMenu({
+  expanded,
+  linksVisible,
+  onLinkClick,
+}: MobileInnerMenuProps) {
   return (
     <motion.ul
       variants={mobileMenuListVariants}
       initial="initial"
       animate="animate"
-      exit="exit"
       transition={mobileMenuListTransition}
-      onAnimationComplete={onAnimationComplete}
       className="flex flex-col gap-6"
     >
-      {categoryLinks.map(({ href, label }) => (
-        <li key={href}>
-          <AppLink
-            className="link block w-full"
-            href={href}
-            onClick={onLinkClick}
-          >
-            {label}
-          </AppLink>
-        </li>
+      {categoryLinks.map((category) => (
+        <CategoryItem
+          key={category.href}
+          category={category}
+          expanded={expanded}
+          linksVisible={linksVisible}
+          onLinkClick={onLinkClick}
+        />
       ))}
     </motion.ul>
   );
 }
 
-function ExpandedMenu({ onLinkClick, onAnimationComplete }: MenuListProps) {
+function CategoryItem({
+  category,
+  expanded,
+  linksVisible,
+  onLinkClick,
+}: CategoryItemProps) {
+  const [ref, bounds] = useMeasure();
+  const links =
+    menuLinks.find((group) => group.title === category.label)?.links ?? [];
+
   return (
-    <motion.ul
-      variants={mobileMenuListVariants}
-      initial="initial"
-      animate="animate"
-      exit="exit"
-      transition={mobileMenuListTransition}
-      onAnimationComplete={onAnimationComplete}
-      className="flex flex-col gap-4"
-    >
-      {expandedLinks.map(({ href, label }) => (
-        <li key={href}>
-          <AppLink
-            className="link h5 block w-full"
-            href={href}
-            onClick={onLinkClick}
+    <li>
+      <AppLink
+        className="link block w-full"
+        href={category.href}
+        onClick={onLinkClick}
+      >
+        {category.label}
+      </AppLink>
+
+      <AnimatePresence initial={false}>
+        {expanded && links.length > 0 && (
+          <motion.div
+            key={category.label}
+            variants={mobileMenuNestedItemVariants}
+            initial="initial"
+            animate={linksVisible ? "animate" : "initial"}
+            exit="exit"
+            custom={bounds.height}
+            className="mt-6"
           >
-            {label}
-          </AppLink>
-        </li>
-      ))}
-    </motion.ul>
+            <motion.ul ref={ref} className="flex flex-col gap-5 pl-4">
+              {links.map((link) => (
+                <motion.li
+                  key={link.href}
+                  variants={mobileMenuNestedLinkVariants}
+                  transition={mobileMenuIconTransition}
+                >
+                  <AppLink
+                    className="link h5 block w-full"
+                    href={link.href}
+                    onClick={onLinkClick}
+                  >
+                    {link.label}
+                  </AppLink>
+                </motion.li>
+              ))}
+            </motion.ul>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </li>
   );
 }
 
 function MobileSubmenu({
   expanded,
+  linksVisible,
   onLinkClick,
-  onExpandedComplete,
-  onCollapsedComplete,
+  onAnimationComplete,
 }: MobileSubmenuProps) {
   const [ref, bounds] = useMeasure();
 
@@ -256,24 +301,15 @@ function MobileSubmenu({
       <motion.div
         animate={{ height: bounds.height }}
         transition={mobileMenuListTransition}
+        onAnimationComplete={onAnimationComplete}
         className="mt-2 overflow-hidden"
       >
         <div ref={ref}>
-          <AnimatePresence mode="wait" initial={false}>
-            {expanded ? (
-              <ExpandedMenu
-                key="all-furniture"
-                onLinkClick={onLinkClick}
-                onAnimationComplete={onExpandedComplete}
-              />
-            ) : (
-              <FirstMenu
-                key="categories"
-                onLinkClick={onLinkClick}
-                onAnimationComplete={onCollapsedComplete}
-              />
-            )}
-          </AnimatePresence>
+          <MobileInnerMenu
+            expanded={expanded}
+            linksVisible={linksVisible}
+            onLinkClick={onLinkClick}
+          />
         </div>
       </motion.div>
     </li>
@@ -338,6 +374,6 @@ const promoList = [
     image: `${process.env.NEXT_PUBLIC_MEDIA_URL}/beds/celestia-float/4.webp`,
     className: "aspect-17/9 w-full",
     imageClassName: "object-[80%_center] origin-[40%_30%] scale-[1.5]",
-    headingClassName: "promo max-w-49 self-start mr-auto text-left",
+    headingClassName: "promo max-w-46 self-start mr-auto text-left",
   },
 ];
