@@ -24,6 +24,8 @@ type ButtonBaseProps = {
   children?: ReactNode;
   /** Show the animated gradient border. Defaults to false. */
   animatedBorder?: boolean;
+  /** Keep the animated border spinning continuously. */
+  borderActive?: boolean;
   /** Border thickness in pixels. */
   borderWidth?: number;
   /** Seconds for one full border revolution. */
@@ -48,19 +50,21 @@ const Button = (props: ButtonProps) => {
     className,
     children,
     animatedBorder = false,
+    borderActive = false,
     borderWidth = 1,
     borderDuration = 3,
     ...rest
   } = props;
 
   const classes = cn(
-    "relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap [&_svg]:shrink-0",
+    "relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cosmic-blue-1 [&_svg]:shrink-0",
     buttonVariants[variant],
     className,
   );
 
   const border = animatedBorder ? (
     <BorderRing
+      active={borderActive}
       animateOnHover
       borderWidth={borderWidth}
       duration={borderDuration}

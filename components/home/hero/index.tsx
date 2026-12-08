@@ -5,10 +5,13 @@ import HeroPromo from "./HeroPromo";
 
 const Hero = () => {
   return (
-    <section className="relative flex h-screen w-full flex-col md:h-[90vh]">
+    <section
+      aria-labelledby="hero-heading"
+      className="relative flex min-h-svh w-full flex-col md:min-h-[90svh]"
+    >
       <HeaderSpacer />
       <HeroBackground />
-      <div className="flex flex-1 flex-col py-24 lg:py-16">
+      <div className="flex flex-1 flex-col py-16">
         <HeroCTA />
         <HeroPromo />
       </div>

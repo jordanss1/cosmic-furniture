@@ -101,12 +101,6 @@ const HeaderClient = ({
     [22, 22, 18],
   );
 
-  const scrollBlur = useTransform(
-    scrollYBoundedProgress,
-    [0, 0, 1],
-    [0, 0, 12],
-  );
-
   const height = useBlendTo(scrollHeight, 128, menuProgress);
   const opacity = useBlendTo(scrollOpacity, 100, menuProgress);
   const shadowOpacity = useBlendTo(scrollShadowOpacity, 0, menuProgress);
@@ -115,8 +109,6 @@ const HeaderClient = ({
   const logoScale = useBlendTo(scrollLogoScale, 1, menuProgress);
   const btnPadding = useBlendTo(scrollBtnPadding, 8, menuProgress);
   const btnLogoSize = useBlendTo(scrollBtnLogoSize, 22, menuProgress);
-
-  const backdropFilter = useMotionTemplate`blur(${scrollBlur}px)`;
 
   return (
     <HeaderProvider
@@ -142,14 +134,11 @@ const HeaderClient = ({
         <motion.div
           style={{
             height,
-            backdropFilter,
-            WebkitBackdropFilter: backdropFilter,
           }}
           className={cn(
-            "container-site mx-auto flex w-full items-center justify-between bg-transparent",
+            "container-site mx-auto flex w-full items-center justify-between bg-transparent backdrop-blur-md",
             className,
           )}
-
           {...props}
         >
           {children}

@@ -1,9 +1,17 @@
 "use client";
 
-import { createContext, useCallback, useContext, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useState,
+  type ReactNode,
+} from "react";
 
 type OverlayContextType = {
   isOverlayVisible: boolean;
+  openOverlay: () => void;
+  closeOverlay: () => void;
   toggleOverlay: () => void;
 };
 
@@ -19,19 +27,25 @@ export function useOverlay() {
   return context;
 }
 
-export default function OverlayProvider({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function OverlayProvider({ children }: { children: ReactNode }) {
   const [isOverlayVisible, setIsOverlayVisible] = useState(false);
+
+  const openOverlay = useCallback(() => {
+    setIsOverlayVisible(true);
+  }, []);
+
+  const closeOverlay = useCallback(() => {
+    setIsOverlayVisible(false);
+  }, []);
 
   const toggleOverlay = useCallback(() => {
     setIsOverlayVisible((prev) => !prev);
   }, []);
 
   return (
-    <OverlayContext.Provider value={{ isOverlayVisible, toggleOverlay }}>
+    <OverlayContext.Provider
+      value={{ isOverlayVisible, openOverlay, closeOverlay, toggleOverlay }}
+    >
       {children}
     </OverlayContext.Provider>
   );

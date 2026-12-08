@@ -4,7 +4,7 @@ import Image from "next/image";
 
 const HeroBackground = () => {
   return (
-    <div className="full-bleed-bg bg-black">
+    <div aria-hidden="true" className="full-bleed-bg bg-black">
       <div
         className="absolute top-0 left-0 h-[120%] w-full"
         style={{ transform: "translateY(-20.6667%)" }}
@@ -15,7 +15,7 @@ const HeroBackground = () => {
           sizes="100vw"
           className="object-cover object-right"
           src={`${process.env.MEDIA_URL}/sets/sky-photo.webp`}
-          alt="Serene space"
+          alt=""
         />
       </div>
 
@@ -41,7 +41,7 @@ const HeroBackground = () => {
           },
         }}
         name="ellipse"
-        className="absolute bottom-32 left-1/2 z-10 h-[50vh] w-[180vw] max-w-none -translate-x-1/2 transform [--ellipse-stroke-width:55] perspective-distant sm:w-[200vw] md:bottom-20 md:h-[52vh] md:w-[135vw] lg:h-[90vh] lg:max-h-174 lg:min-h-0 lg:w-[120vw] lg:[--ellipse-stroke-width:90] xl:[--ellipse-stroke-width:110]"
+        className="absolute bottom-36 left-1/2 z-10 h-203 w-[180vw] max-w-none -translate-x-1/2 transform [--ellipse-stroke-width:55] perspective-distant sm:h-208 sm:w-[200vw] md:bottom-20 md:h-187 md:w-[135vw] lg:bottom-8 lg:h-184 lg:w-[120vw] lg:[--ellipse-stroke-width:90] xl:h-180 xl:[--ellipse-stroke-width:110] 2xl:h-192"
       />
     </div>
   );
