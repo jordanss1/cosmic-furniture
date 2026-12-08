@@ -125,9 +125,9 @@ const HeaderClient = ({
       }}
     >
       <motion.div
+        className="w-full"
         style={{
-          background: useMotionTemplate`linear-gradient(to bottom,rgb(from var(--cosmic-black-2) r g b / ${opacity}%),rgb(from var(--cosmic-black-3) r g b / ${opacity}%)
-        )`,
+          background: useMotionTemplate`linear-gradient(to bottom,rgb(from var(--cosmic-black-2) r g b / ${opacity}%),rgb(from var(--cosmic-black-3) r g b / ${opacity}%))`,
           boxShadow: useMotionTemplate`0 3px 20px rgba(0, 0, 0, ${shadowOpacity}%)`,
         }}
       >
@@ -139,7 +139,6 @@ const HeaderClient = ({
             "container-site mx-auto flex w-full items-center justify-between bg-transparent backdrop-blur-md",
             className,
           )}
-
           {...props}
         >
           {children}

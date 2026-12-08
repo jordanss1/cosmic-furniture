@@ -10,7 +10,6 @@ import {
 } from "react";
 import { removeCartItem } from "@/actions/cart/remove-item";
 import { useError } from "./ErrorProvider";
-import { useOverlay } from "./OverlayProvider";
 import { useMenu } from "./MenuProvider";
 
 export type CartItem = {

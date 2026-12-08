@@ -1,11 +1,20 @@
+import HeaderSpacer from "@/components/layout/header/HeaderSpacer";
 import HeroBackground from "./HeroBackground";
 import HeroCTA from "./HeroCTA";
+import HeroPromo from "./HeroPromo";
 
 const Hero = () => {
   return (
-    <section className="relative w-full  md:h-[90vh] h-screen">
+    <section
+      aria-labelledby="hero-heading"
+      className="relative flex min-h-svh w-full flex-col md:min-h-[90svh]"
+    >
+      <HeaderSpacer />
       <HeroBackground />
-      <HeroCTA />
+      <div className="flex flex-1 flex-col py-16">
+        <HeroCTA />
+        <HeroPromo />
+      </div>
     </section>
   );
 };

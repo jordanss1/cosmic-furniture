@@ -3,31 +3,40 @@
 import { useEffect } from "react";
 import { useCart } from "../context/CartProvider";
 import { useMenu } from "../context/MenuProvider";
+import { useOverlay } from "../context/OverlayProvider";
 import { cn } from "@/lib/utils";
 import useViewportWidth, { BREAKPOINTS } from "@/hooks/useViewportWidth";
 
 export default function GlobalOverlay() {
   const { isCartOpen, closeCart } = useCart();
   const { isMenuOpen, closeMenu } = useMenu();
+  const { isOverlayVisible: isPreviewOpen, closeOverlay } = useOverlay();
   const isDesktop = useViewportWidth() >= BREAKPOINTS.lg;
 
   const desktopMenuOpen = isDesktop && isMenuOpen;
-  const isOverlayVisible = isCartOpen || isMenuOpen;
+  const isModalOpen = isCartOpen || isMenuOpen;
+  const isOverlayVisible = isModalOpen || isPreviewOpen;
+  const isPreviewOnly = isPreviewOpen && !isModalOpen;
 
   useEffect(() => {
-    document.body.classList.toggle("overflow-hidden", isOverlayVisible);
+    document.body.classList.toggle("overflow-hidden", isModalOpen);
 
     return () => {
       document.body.classList.remove("overflow-hidden");
     };
-  }, [isOverlayVisible]);
+  }, [isModalOpen]);
 
   const closeModals = () => {
     if (isCartOpen) closeCart();
     if (isMenuOpen) closeMenu();
+    closeOverlay();
   };
 
-  const zIndex = isCartOpen || !desktopMenuOpen ? "z-175" : "z-100";
+  const zIndex = isPreviewOnly
+    ? "z-140"
+    : isCartOpen || !desktopMenuOpen
+      ? "z-175"
+      : "z-100";
 
   return (
     <div
@@ -37,10 +46,11 @@ export default function GlobalOverlay() {
         if (isDesktop && isMenuOpen) closeMenu();
       }}
       className={cn(
-        "fixed inset-0 bg-black/50 transition-opacity duration-300 ease-in-out",
-        isOverlayVisible
-          ? "pointer-events-auto opacity-100"
-          : "pointer-events-none opacity-0",
+        "fixed inset-0 bg-black/50 transition-opacity duration-300 ease-in-out motion-reduce:transition-none",
+        isOverlayVisible ? "opacity-100" : "opacity-0",
+        isOverlayVisible && !isPreviewOnly
+          ? "pointer-events-auto"
+          : "pointer-events-none",
         zIndex,
       )}
     />

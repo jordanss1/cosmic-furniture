@@ -54,13 +54,45 @@ export const mobileMenuTransition: Transition = {
 
 export const mobileMenuListVariants: Variants = {
   initial: { opacity: 0, y: 10 },
-  animate: { opacity: 1, y: 0 },
+  animate: (height: number) => ({
+    opacity: 1,
+    y: 0,
+    height: height ? height : "auto",
+  }),
   exit: { opacity: 0, y: -10 },
 };
 
 export const mobileMenuListTransition: Transition = {
   duration: 0.25,
   ease: "easeInOut",
+};
+
+export const mobileMenuNestedLinkVariants: Variants = {
+  initial: { opacity: 0, y: 8 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -4 },
+};
+
+export const mobileMenuNestedItemVariants: Variants = {
+  initial: { opacity: 0, y: 10 },
+  animate: (height: number) => ({
+    opacity: 1,
+    y: 0,
+    height: height ? height : "auto",
+    transition: {
+      ...mobileMenuListTransition,
+      staggerChildren: 0.05,
+      delayChildren: 0.02,
+    },
+  }),
+  exit: {
+    opacity: 0,
+    y: -10,
+    height: 0,
+    transition: {
+      ...mobileMenuListTransition,
+    },
+  },
 };
 
 export const mobileMenuChevronLeftVariants: Variants = {
@@ -76,8 +108,8 @@ export const mobileMenuChevronRightVariants: Variants = {
 };
 
 export const mobileMenuIconTransition: Transition = {
-  duration: 0.2,
-  ease: "easeInOut",
+  duration: 0.1,
+  ease: "easeIn",
 };
 
 export const mobileMenuButtonVariants: Variants = {

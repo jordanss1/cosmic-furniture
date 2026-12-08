@@ -96,6 +96,6 @@ export const cartCheckoutButtonVariants: Variants = {
 };
 
 export const cartEmptyButtonTransition: Transition = {
-  duration: 0.5,
+  duration: 0.2,
   ease: "easeIn",
 };
