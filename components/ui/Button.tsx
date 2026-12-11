@@ -66,6 +66,7 @@ const Button = (props: ButtonProps) => {
 
   const border = animatedBorder ? (
     <BorderRing
+      gradient={variant === "secondary-cta" ? "secondary-cta" : "default"}
       active={borderActive}
       animateOnHover
       borderWidth={borderWidth}

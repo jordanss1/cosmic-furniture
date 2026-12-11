@@ -1,5 +1,6 @@
 import FeaturedSection from "@/components/home/featured/FeaturedSection";
 import Hero from "@/components/home/hero";
+import DreammaxPromo from "@/components/home/promo/DreammaxPromo";
 
 export default function Home() {
   return (
@@ -8,6 +9,7 @@ export default function Home() {
         <Hero />
 
         <FeaturedSection />
+        <DreammaxPromo />
       </main>
     </div>
   );

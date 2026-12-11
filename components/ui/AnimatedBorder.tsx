@@ -8,7 +8,14 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { borderRingVariants } from "@/lib/animations/borders";
 
 const ringClassName =
-  "pointer-events-none absolute inset-0 z-10 rounded-[inherit] bg-cosmic-gradient-conic";
+  "pointer-events-none absolute inset-0 z-10 rounded-[inherit]";
+
+type BorderRingGradient = "default" | "secondary-cta";
+
+const ringGradientClassNames: Record<BorderRingGradient, string> = {
+  default: "bg-cosmic-gradient-conic",
+  "secondary-cta": "bg-cosmic-gradient-conic-secondary-cta",
+};
 
 const maskStyles = {
   WebkitMask:
@@ -20,6 +27,8 @@ const maskStyles = {
 
 type BorderRingProps = {
   className?: string;
+  /** Gradient palette for the ring. */
+  gradient?: BorderRingGradient;
   /** Force the border on or off. */
   visible?: boolean;
   /** Animate the gradient continuously. */
@@ -34,6 +43,7 @@ type BorderRingProps = {
 
 export const BorderRing = ({
   className,
+  gradient = "default",
   visible,
   active = false,
   animateOnHover = false,
@@ -86,7 +96,7 @@ export const BorderRing = ({
     <motion.span
       ref={ref}
       aria-hidden
-      className={cn(ringClassName, className)}
+      className={cn(ringClassName, ringGradientClassNames[gradient], className)}
       variants={borderRingVariants}
       custom={borderWidth}
       animate={hovered ? "hover" : "idle"}

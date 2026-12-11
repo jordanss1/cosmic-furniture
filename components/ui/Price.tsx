@@ -15,7 +15,7 @@ const Price = ({ price, size = "lg" }: PriceProps) => {
   return (
     <div
       role="group"
-      aria-label={`${formattedPrice} in galactic currency`}
+      aria-label={`Price: ${formattedPrice} in galactic currency`}
       className="flex items-center gap-1"
     >
       <Image

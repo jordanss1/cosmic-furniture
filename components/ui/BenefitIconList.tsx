@@ -31,7 +31,7 @@ const BenefitIconList = ({ benefits }: BenefitIconListProps) => {
   const [activeBenefit, setActiveBenefit] = useState<BenefitIconName | null>(
     null,
   );
-  const listRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
     if (!activeBenefit) return;
@@ -52,20 +52,26 @@ const BenefitIconList = ({ benefits }: BenefitIconListProps) => {
   }, [activeBenefit]);
 
   return (
-    <div ref={listRef} className="flex flex-wrap gap-2">
+    <ul
+      ref={listRef}
+      role="list"
+      aria-label="Product benefits"
+      className="flex flex-wrap gap-2"
+    >
       {benefits.map((benefit) => (
-        <BenefitIcon
-          key={benefit}
-          name={benefit}
-          isLabelOpen={activeBenefit === benefit}
-          onSelect={() => {
-            setActiveBenefit((current) =>
-              current === benefit ? null : benefit,
-            );
-          }}
-        />
+        <li key={benefit} className="flex">
+          <BenefitIcon
+            name={benefit}
+            isLabelOpen={activeBenefit === benefit}
+            onSelect={() => {
+              setActiveBenefit((current) =>
+                current === benefit ? null : benefit,
+              );
+            }}
+          />
+        </li>
       ))}
-    </div>
+    </ul>
   );
 };
 
@@ -76,6 +82,12 @@ const largeBenefitIcons = new Set<BenefitIconName>([
   "orbittilt-balance",
   "starphase-cooling",
 ]);
+
+const formatBenefitName = (name: BenefitIconName) =>
+  name
+    .split("-")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
 
 const BenefitIcon = ({
   name,
@@ -93,7 +105,7 @@ const BenefitIcon = ({
     <button
       type="button"
       onClick={onSelect}
-      aria-expanded={isLabelOpen}
+      aria-label={formatBenefitName(name)}
       className="group relative size-9 cursor-pointer rounded-full border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cosmic-blue-1"
     >
       <span
@@ -111,7 +123,8 @@ const BenefitIcon = ({
         >
           <Image
             src={image}
-            alt={name}
+            alt=""
+            aria-hidden="true"
             width={40}
             height={40}
             className="relative z-10 size-full object-contain"

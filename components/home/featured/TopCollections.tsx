@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/icon";
 import Image from "next/image";
@@ -17,12 +17,6 @@ import {
 } from "@/lib/animations/collections";
 import BenefitIconFrame from "@/components/ui/BenefitIconFrame";
 import useViewportWidth, { BREAKPOINTS } from "@/hooks/useViewportWidth";
-
-const novaBenefits: BenefitIconName[] = [
-  "cloudcore-suspension",
-  "mood-glow",
-  "neutron-weave",
-];
 
 const starThroneBenefits: BenefitIconName[] = [
   "orbittilt-balance",
@@ -43,8 +37,14 @@ const TopCollections = () => {
   const imageUrlEnd = isMobile ? "-tall.webp" : ".webp";
 
   return (
-    <div className="flex flex-col gap-14">
-      <h2 className="h1 w-full text-center text-6xl text-cosmic-white-1 lg:text-7xl">
+    <section
+      aria-labelledby="top-picks-heading"
+      className="flex flex-col gap-20"
+    >
+      <h2
+        id="top-picks-heading"
+        className="h1 w-full text-center text-6xl text-cosmic-white-1 lg:text-7xl"
+      >
         Top Picks of the Cosmos
       </h2>
       <div className="flex w-full flex-col gap-4">
@@ -54,7 +54,7 @@ const TopCollections = () => {
           image={`/sofas/novafloat-ii-soft/5${imageUrlEnd}`}
           href="/sofas"
           cta="EXPLORE STARTHRONE NOVA"
-          objectPosition="center 70%"
+          objectPosition="center 65%"
           sizes="100vw"
           benefitList={
             <BenefitIconFrame className="body flex items-center justify-center gap-2 p-2.5 font-expletus font-medium">
@@ -89,7 +89,7 @@ const TopCollections = () => {
           />
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 
@@ -122,6 +122,7 @@ const CollectionCard = ({
 }: CollectionCardProps) => {
   const src = `${process.env.NEXT_PUBLIC_MEDIA_URL}${image}`;
   const isRightAligned = align === "right";
+  const titleId = useId();
 
   return (
     <motion.article
@@ -129,6 +130,7 @@ const CollectionCard = ({
       initial="rest"
       animate="rest"
       whileHover="hover"
+      aria-labelledby={titleId}
       className={cn("relative w-full cursor-pointer rounded-xl", className)}
     >
       <div className="relative z-20 flex h-120 flex-col justify-between p-6 sm:h-100">
@@ -139,6 +141,7 @@ const CollectionCard = ({
           )}
         >
           <h3
+            id={titleId}
             className={cn(
               "h2-semibold -mt-2 max-w-sm text-cosmic-white-1",
               isRightAligned && "lg:text-right",
@@ -175,7 +178,10 @@ const CollectionCard = ({
           </Button>
         </div>
       </div>
-      <div className="absolute inset-0 z-10 rounded-xl bg-black/50" />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 z-10 rounded-xl bg-black/50"
+      />
       <div className="absolute inset-0 z-0 overflow-hidden rounded-xl">
         <motion.div
           variants={collectionImageVariants}
