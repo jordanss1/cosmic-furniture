@@ -4,7 +4,9 @@ import Image from "next/image";
 import { AnimatePresence } from "motion/react";
 import * as motion from "motion/react-client";
 import {
+  useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type FocusEvent,
@@ -21,7 +23,9 @@ import useViewportWidth, { BREAKPOINTS } from "@/hooks/useViewportWidth";
 import usePrefersReducedMotion from "@/hooks/usePrefersReducedMotion";
 import PromoShine from "./PromoShine";
 import Button from "@/components/ui/Button";
-import AppLink from "@/components/ui/AppLink";
+import CircleIcon from "@/components/ui/icon/CircleIcon";
+import Icon from "@/components/ui/icon";
+import BenefitIconList, { benefitNames } from "@/components/ui/BenefitIconList";
 
 export type PromoChairName = "starsoft" | "starthrone-elite" | "starthrone";
 
@@ -48,6 +52,8 @@ type PromoChairConfig = {
 
 const media = process.env.NEXT_PUBLIC_MEDIA_URL;
 
+let suppressPreviewOpenUntil = 0;
+
 const chairConfigs: Record<PromoChairName, PromoChairConfig> = {
   starsoft: {
     image: `${media}/chairs/starsoft/svg/promo1.webp`,
@@ -73,7 +79,7 @@ const chairConfigs: Record<PromoChairName, PromoChairConfig> = {
     image: `${media}/chairs/starthrone-elite/svg/promo1.webp`,
     mobileImage: `${media}/chairs/starthrone-elite/svg/promo2.webp`,
     wrapperClassName:
-      "bottom-148 left-32 z-0 translate-y-4 xs:bottom-132 xs:left-[45%] sm:bottom-124 md:bottom-104 lg:bottom-84 lg:left-[48%] lg:-translate-x-1/2 xl:bottom-80 xl:left-1/2 2xl:bottom-82",
+      "bottom-148 left-32 z-10 translate-y-4 xs:bottom-132 xs:left-[45%] sm:bottom-124 md:bottom-104 lg:bottom-84 lg:left-[48%] lg:-translate-x-1/2 xl:bottom-80 xl:left-1/2 2xl:bottom-82",
     shadowClassName: "-bottom-10 left-22 z-20 h-1/2 w-3/4 bg-black/80 blur-xl",
     transform: "perspective(1200px) translateZ(-80px)",
     imageClassName: "w-60 translate-x-6 xs:w-90 lg:w-112 2xl:w-115",
@@ -116,8 +122,12 @@ const PromoChair = ({ name }: { name: PromoChairName }) => {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewMounted, setPreviewMounted] = useState(false);
   const [previewLeft, setPreviewLeft] = useState<number | null>(null);
+  const [previewTop, setPreviewTop] = useState<number | null>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const hoveredRef = useRef(false);
+  const pointerDownOpenRef = useRef(false);
   const { openOverlay, closeOverlay } = useOverlay();
   const shouldReduceMotion = usePrefersReducedMotion();
   const width = useViewportWidth();
@@ -131,13 +141,10 @@ const PromoChair = ({ name }: { name: PromoChairName }) => {
   const previewId = `promo-preview-${name}`;
   const previewHeadingId = `${previewId}-heading`;
 
-  useEffect(() => {
-    return () => {
-      closeOverlay();
-    };
-  }, [closeOverlay]);
+  const openPreview = useCallback(() => {
+    if (previewOpen) return;
+    if (performance.now() < suppressPreviewOpenUntil) return;
 
-  const openPreview = () => {
     const wrapper = wrapperRef.current;
 
     if (wrapper) {
@@ -156,12 +163,74 @@ const PromoChair = ({ name }: { name: PromoChairName }) => {
     setPreviewMounted(true);
     setPreviewOpen(true);
     openOverlay();
-  };
+  }, [openOverlay, previewOpen]);
 
-  const closePreview = () => {
+  const closePreview = useCallback(() => {
     setPreviewOpen(false);
     closeOverlay();
-  };
+  }, [closeOverlay]);
+
+  useEffect(() => {
+    return () => {
+      closeOverlay();
+    };
+  }, [closeOverlay]);
+
+  useEffect(() => {
+    if (!previewOpen) return;
+
+    const handleOutsidePointerDown = (event: globalThis.PointerEvent) => {
+      const target = event.target as Node | null;
+
+      if (!target) return;
+      if (previewRef.current?.contains(target)) return;
+      if (triggerRef.current?.contains(target)) return;
+
+      suppressPreviewOpenUntil = performance.now() + 350;
+      closePreview();
+    };
+
+    document.addEventListener("pointerdown", handleOutsidePointerDown);
+
+    return () => {
+      document.removeEventListener("pointerdown", handleOutsidePointerDown);
+    };
+  }, [previewOpen, closePreview]);
+
+  useLayoutEffect(() => {
+    if (!previewOpen) return;
+
+    const wrapper = wrapperRef.current;
+    const preview = previewRef.current;
+
+    if (!wrapper || !preview) return;
+
+    const wrapperRect = wrapper.getBoundingClientRect();
+    const previewRect = preview.getBoundingClientRect();
+    const margin = 16;
+    const gap = 8;
+    const availableAbove = wrapperRect.top - gap - margin;
+    const availableBelow =
+      window.innerHeight - wrapperRect.bottom - gap - margin;
+    const fitsAbove = availableAbove >= previewRect.height;
+    const fitsBelow = availableBelow >= previewRect.height;
+
+    let top: number;
+
+    if (fitsAbove) {
+      top = wrapperRect.top - previewRect.height - gap;
+    } else if (fitsBelow) {
+      top = wrapperRect.bottom + gap;
+    } else {
+      top = (window.innerHeight - previewRect.height) / 2;
+      top = Math.max(
+        margin,
+        Math.min(top, window.innerHeight - previewRect.height - margin),
+      );
+    }
+
+    setPreviewTop(top - wrapperRect.top);
+  }, [previewOpen, width]);
 
   const handlePointerEnter = (event: PointerEvent<HTMLDivElement>) => {
     if (event.pointerType !== "mouse") return;
@@ -187,10 +256,24 @@ const PromoChair = ({ name }: { name: PromoChairName }) => {
   const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
     const nextTarget = event.relatedTarget as Node | null;
 
-    if (nextTarget && wrapperRef.current?.contains(nextTarget)) return;
+    if (!nextTarget) return;
+    if (wrapperRef.current?.contains(nextTarget)) return;
     if (hoveredRef.current) return;
 
     closePreview();
+  };
+
+  const handleChairClick = () => {
+    if (pointerDownOpenRef.current) {
+      closePreview();
+      return;
+    }
+
+    openPreview();
+  };
+
+  const handleChairPointerDown = () => {
+    pointerDownOpenRef.current = previewOpen;
   };
 
   return (
@@ -203,7 +286,7 @@ const PromoChair = ({ name }: { name: PromoChairName }) => {
       className={cn(
         "absolute",
         config.wrapperClassName,
-        previewMounted && "z-145",
+        previewMounted && "z-160 lg:z-145",
       )}
     >
       <div
@@ -212,12 +295,15 @@ const PromoChair = ({ name }: { name: PromoChairName }) => {
       />
 
       <div className="relative z-10" style={{ transform: config.transform }}>
-        <AppLink
-          href={config.product.href}
-          aria-label={`View ${config.product.name}`}
+        <button
+          ref={triggerRef}
+          type="button"
+          onClick={handleChairClick}
+          onPointerDown={handleChairPointerDown}
+          aria-label={`Preview ${config.product.name}`}
           aria-expanded={previewOpen}
           aria-controls={previewId}
-          className="block"
+          className="block w-fit cursor-pointer border-0 bg-transparent p-0 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cosmic-blue-1"
         >
           <motion.div
             variants={promoChairVariants}
@@ -232,7 +318,10 @@ const PromoChair = ({ name }: { name: PromoChairName }) => {
               priority
               width={444}
               height={401}
-              className={cn("relative z-10 h-auto", config.imageClassName)}
+              className={cn(
+                "relative z-10 h-auto cursor-pointer",
+                config.imageClassName,
+              )}
               src={image}
               alt=""
             />
@@ -243,13 +332,14 @@ const PromoChair = ({ name }: { name: PromoChairName }) => {
               duration={config.shineDuration}
             />
           </motion.div>
-        </AppLink>
+        </button>
       </div>
 
       <AnimatePresence onExitComplete={() => setPreviewMounted(false)}>
         {previewOpen && (
           <motion.div
             key={name}
+            ref={previewRef}
             id={previewId}
             role="region"
             aria-labelledby={previewHeadingId}
@@ -260,40 +350,56 @@ const PromoChair = ({ name }: { name: PromoChairName }) => {
             transition={
               shouldReduceMotion ? { duration: 0 } : promoPreviewTransition
             }
-            style={{ left: previewLeft ?? undefined }}
-            className="absolute bottom-full z-145 flex w-[min(40rem,90vw)] flex-col gap-8 rounded-lg border border-white/15 bg-linear-to-b from-white/0 to-black/0 p-6 shadow-2xl backdrop-blur-xl sm:flex-row"
+            style={{
+              left: previewLeft ?? undefined,
+              top: previewTop ?? undefined,
+              bottom: previewTop != null ? "auto" : undefined,
+            }}
+            className="absolute bottom-full z-145 flex w-[min(40rem,90vw)] flex-col rounded-lg border border-white/15 bg-linear-to-b from-white/0 to-black/0 p-4 shadow-2xl backdrop-blur-xl sm:p-6"
           >
-            <Image
-              height={200}
-              className="mx-auto h-auto w-56 shrink-0 object-contain sm:mx-0"
-              width={200}
-              src={image}
-              alt=""
-            />
-            <div className="flex min-w-0 flex-1 flex-col gap-5">
-              <div className="flex flex-col gap-1">
-                <span className="pre-heading-product">
-                  {config.product.eyebrow}
-                </span>
-                <h2
-                  id={previewHeadingId}
-                  className="h1-heavy text-3xl text-cosmic-white-1"
+            <CircleIcon
+              onClick={closePreview}
+              aria-label="Close preview"
+              className="absolute top-3 right-3 z-10 p-2 lg:hidden"
+            >
+              <Icon name="x" size={12} className="icon" />
+            </CircleIcon>
+            <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-8">
+              <Image
+                height={200}
+                className="mx-auto hidden h-auto w-56 shrink-0 object-contain sm:mx-0 sm:block"
+                width={200}
+                src={image}
+                alt=""
+              />
+              <div className="flex min-w-0 flex-col gap-5 max-sm:shrink-0 sm:flex-1 [&>*]:shrink-0">
+                <div className="flex flex-col gap-1">
+                  <span className="pre-heading-product">
+                    {config.product.eyebrow}
+                  </span>
+                  <h2
+                    id={previewHeadingId}
+                    className="h1-heavy text-3xl text-cosmic-white-1"
+                  >
+                    {config.product.name}
+                  </h2>
+                  <div className="mt-3">
+                    <BenefitIconList benefits={benefitNames} />
+                  </div>
+                </div>
+                <p className="body font-expletus text-cosmic-white-2">
+                  {config.product.description}
+                </p>
+                <Button
+                  href={config.product.href}
+                  variant="primary-cta"
+                  className="w-full p-3 text-center text-lg leading-5 whitespace-normal"
+                  animatedBorder
+                  borderWidth={4}
                 >
-                  {config.product.name}
-                </h2>
+                  Discover {config.product.name}
+                </Button>
               </div>
-              <p className="body font-expletus text-cosmic-white-2">
-                {config.product.description}
-              </p>
-              <Button
-                href={config.product.href}
-                variant="primary-cta"
-                className="w-full p-3 text-center text-lg leading-5 whitespace-normal"
-                animatedBorder
-                borderWidth={4}
-              >
-                Discover {config.product.name}
-              </Button>
             </div>
           </motion.div>
         )}

@@ -1,0 +1,196 @@
+"use client";
+
+import type { ReactNode } from "react";
+import Button from "@/components/ui/Button";
+import Icon from "@/components/ui/icon";
+import Image from "next/image";
+import * as motion from "motion/react-client";
+import { cn } from "@/lib/utils";
+import BenefitIconList, {
+  type BenefitIconName,
+} from "@/components/ui/BenefitIconList";
+import {
+  collectionArticleVariants,
+  collectionArrowVariants,
+  collectionButtonVariants,
+  collectionImageVariants,
+} from "@/lib/animations/collections";
+import BenefitIconFrame from "@/components/ui/BenefitIconFrame";
+import useViewportWidth, { BREAKPOINTS } from "@/hooks/useViewportWidth";
+
+const novaBenefits: BenefitIconName[] = [
+  "cloudcore-suspension",
+  "mood-glow",
+  "neutron-weave",
+];
+
+const starThroneBenefits: BenefitIconName[] = [
+  "orbittilt-balance",
+  "aeromesh",
+  "starphase-cooling",
+];
+
+const celestiaBenefits: BenefitIconName[] = [
+  "lunasync",
+  "gravitynest",
+  "bouncecore",
+];
+
+const TopCollections = () => {
+  const width = useViewportWidth();
+  const isMobile = width <= BREAKPOINTS.sm;
+
+  const imageUrlEnd = isMobile ? "-tall.webp" : ".webp";
+
+  return (
+    <div className="flex flex-col gap-14">
+      <h2 className="h1 w-full text-center text-6xl text-cosmic-white-1 lg:text-7xl">
+        Top Picks of the Cosmos
+      </h2>
+      <div className="flex w-full flex-col gap-4">
+        <CollectionCard
+          title="NOVAFLOAT II COLLECTION"
+          description="Float beyond ordinary with CloudCore Suspension™ that makes every moment feel weightless."
+          image={`/sofas/novafloat-ii-soft/5${imageUrlEnd}`}
+          href="/sofas"
+          cta="EXPLORE STARTHRONE NOVA"
+          objectPosition="center 70%"
+          sizes="100vw"
+          benefitList={
+            <BenefitIconFrame className="body flex items-center justify-center gap-2 p-2.5 font-expletus font-medium">
+              <Icon name="star" size={12} />
+              Most Loved Collection
+            </BenefitIconFrame>
+          }
+        />
+        <div className="flex flex-col gap-4 lg:flex-row">
+          <CollectionCard
+            title="STARTHRONE NOVA"
+            description="Command seating engineered for deep-space comfort and effortless support."
+            image={`/chairs/starthrone/6${imageUrlEnd}`}
+            href="/chairs"
+            cta="EXPLORE STARTHRONE"
+            objectPosition="center 60%"
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            benefitList={<BenefitIconList benefits={starThroneBenefits} />}
+            className="lg:w-1/2"
+          />
+          <CollectionCard
+            title="CELESTIA FLOAT"
+            description="Drift into stillness with a bed designed to feel like zero gravity."
+            image={`/beds/celestia-float/4${imageUrlEnd}`}
+            href="/beds"
+            cta="EXPLORE CELESTIA"
+            objectPosition="90% 70%"
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            benefitList={<BenefitIconList benefits={celestiaBenefits} />}
+            className="lg:w-1/2"
+            align="right"
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default TopCollections;
+
+type CollectionCardProps = {
+  title: string;
+  description: string;
+  image: string;
+  href: string;
+  cta: string;
+  objectPosition?: string;
+  sizes?: string;
+  benefitList?: ReactNode;
+  className?: string;
+  align?: "left" | "right";
+};
+
+const CollectionCard = ({
+  title,
+  description,
+  image,
+  href,
+  cta,
+  objectPosition,
+  sizes,
+  benefitList,
+  className,
+  align = "left",
+}: CollectionCardProps) => {
+  const src = `${process.env.NEXT_PUBLIC_MEDIA_URL}${image}`;
+  const isRightAligned = align === "right";
+
+  return (
+    <motion.article
+      variants={collectionArticleVariants}
+      initial="rest"
+      animate="rest"
+      whileHover="hover"
+      className={cn("relative w-full cursor-pointer rounded-xl", className)}
+    >
+      <div className="relative z-20 flex h-120 flex-col justify-between p-6 sm:h-100">
+        <div
+          className={cn(
+            "line flex flex-wrap items-start justify-between gap-4",
+            isRightAligned && "lg:flex-row-reverse",
+          )}
+        >
+          <h3
+            className={cn(
+              "h2-semibold -mt-2 max-w-sm text-cosmic-white-1",
+              isRightAligned && "lg:text-right",
+            )}
+          >
+            {title}
+          </h3>
+          {benefitList}
+        </div>
+        <div
+          className={cn(
+            "flex flex-col gap-7",
+            isRightAligned && "lg:items-end lg:text-right",
+          )}
+        >
+          <p className="h5 max-w-lg font-expletus">{description}</p>
+          <Button
+            href={href}
+            variant="transparent"
+            className="sub-heading flex w-fit gap-4 font-semibold whitespace-normal sm:whitespace-nowrap"
+            variants={collectionButtonVariants}
+            initial="rest"
+            animate="rest"
+            whileHover="hover"
+            whileTap="tap"
+          >
+            {cta}
+            <motion.span
+              variants={collectionArrowVariants}
+              className="inline-flex"
+            >
+              <Icon name="arrow-right" size={60} />
+            </motion.span>
+          </Button>
+        </div>
+      </div>
+      <div className="absolute inset-0 z-10 rounded-xl bg-black/50" />
+      <div className="absolute inset-0 z-0 overflow-hidden rounded-xl">
+        <motion.div
+          variants={collectionImageVariants}
+          className="relative h-full w-full"
+        >
+          <Image
+            fill
+            sizes={sizes}
+            style={{ objectPosition: objectPosition ?? "center" }}
+            className="h-full w-full object-cover"
+            src={src}
+            alt=""
+          />
+        </motion.div>
+      </div>
+    </motion.article>
+  );
+};

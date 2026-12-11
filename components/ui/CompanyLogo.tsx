@@ -14,7 +14,7 @@ const CompanyLogo = ({ className, loading }: CompanyLogoProps) => {
     <AppLink className="w-fit" href="/">
       <Image
         className={cn(`h-10 w-auto cursor-pointer`, className)}
-        src={`${process.env.MEDIA_PUBLIC_URL}/logos/company-logo.svg`}
+        src={`${process.env.NEXT_PUBLIC_MEDIA_PUBLIC_URL}/logos/company-logo.svg`}
         alt="Cosmic Furniture - home"
         width={111}
         height={31}
