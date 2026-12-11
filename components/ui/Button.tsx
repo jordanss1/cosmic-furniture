@@ -15,6 +15,8 @@ const buttonVariants = {
   secondary: "btn-secondary",
   "secondary-cta": "btn-secondary-cta",
   tertiary: "btn-tertiary",
+  outline: "btn-outline",
+  transparent: "btn-transparent",
 } as const;
 
 export type ButtonVariant = keyof typeof buttonVariants;

@@ -10,6 +10,7 @@ const mediaUrl = new URL(process.env.MEDIA_URL || "");
 
 const nextConfig: NextConfig = {
   /* config options here */
+
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

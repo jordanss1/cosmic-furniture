@@ -20,6 +20,7 @@ export type IconName =
   | "movement"
   | "person-like"
   | "plus"
+  | "star"
   | "trash"
   | "verified"
   | "x"
@@ -629,6 +630,15 @@ const Icon = ({
             d="M4.5 7.5V4.5M4.5 4.5V1.5M4.5 4.5H7.5M4.5 4.5H1.5"
             strokeLinecap="round"
             stroke="currentColor"
+          />
+        </motion.svg>
+      );
+    case "star":
+      return (
+        <motion.svg {...svgProps("Arrow pointing right", "0 0 14 14")}>
+          <motion.path
+            d="M7 0C7.13667 3.80794 10.1921 6.86333 14 7C10.1921 7.13667 7.13667 10.1921 7 14C6.86333 10.1921 3.80794 7.13667 0 7C3.80794 6.86333 6.86333 3.80794 7 0Z"
+            fill="white"
           />
         </motion.svg>
       );

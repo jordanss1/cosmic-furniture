@@ -1,0 +1,52 @@
+import Image from "next/image";
+import Price from "./Price";
+import AppLink from "./AppLink";
+
+export type ProductCardProps = {
+  image: string;
+  name: string;
+  description: string;
+  price: string | number;
+  category: "bed" | "sofa" | "chair";
+  href: string;
+};
+
+const ProductCard = ({
+  image,
+  name,
+  description,
+  price,
+  href,
+}: ProductCardProps) => {
+  const src = `${process.env.NEXT_PUBLIC_MEDIA_URL}${image}`;
+
+  return (
+    <article className="relative mx-auto flex h-full w-full max-w-110 flex-col overflow-hidden rounded-xl">
+      <AppLink className="flex h-full flex-col" href={href}>
+        <div className="flex h-full flex-1 flex-col">
+          <div className="relative aspect-[40/39] shrink-0 overflow-hidden rounded-t-xl">
+            <Image
+              fill
+              sizes="450px"
+              className="scale-105 object-cover object-center"
+              src={src}
+              alt={name}
+              priority
+            />
+          </div>
+          <div className="flex flex-1 flex-col items-center justify-between gap-4 rounded-b-lg bg-[#0E0E0E] p-3 text-center xs:p-5 sm:gap-6">
+            <h3 className="h4-medium font-sans">{name}</h3>
+            <p className="body font-sans">{description}</p>
+            <Price price={price} />
+          </div>
+        </div>
+      </AppLink>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] [box-shadow:inset_0_0px_3px_color-mix(in_srgb,var(--cosmic-white-1)_40%,transparent)]"
+      />
+    </article>
+  );
+};
+
+export default ProductCard;

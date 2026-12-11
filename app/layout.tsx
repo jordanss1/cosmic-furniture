@@ -58,7 +58,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`h-full antialiased ${exo2.variable} ${expletusSans.variable}`}
+      className={`h-full overflow-x-clip antialiased ${exo2.variable} ${expletusSans.variable}`}
     >
       <body className="flex min-h-full flex-col overflow-x-hidden">
         <ErrorProvider>

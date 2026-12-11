@@ -21,7 +21,15 @@ export default function GlobalOverlay() {
   useEffect(() => {
     document.body.classList.toggle("overflow-hidden", isModalOpen);
 
+    if (!isModalOpen) return;
+
+    const html = document.documentElement;
+    const previousOverflowY = html.style.overflowY;
+
+    html.style.overflowY = "hidden";
+
     return () => {
+      html.style.overflowY = previousOverflowY;
       document.body.classList.remove("overflow-hidden");
     };
   }, [isModalOpen]);
