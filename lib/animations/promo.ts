@@ -40,4 +40,10 @@ export const promoRimVariants: Variants = {
     opacity: 0,
     transition: { duration: 0.2, ease: "easeOut" },
   },
+  hidden: {
+    x: 0,
+    y: 0,
+    opacity: 0,
+    transition: { duration: 0.2, ease: "easeOut" },
+  },
 };

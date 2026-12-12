@@ -1,13 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/icon";
 import ProductCard, {
   type ProductCardProps,
 } from "@/components/ui/ProductCard";
+import Spinner from "@/components/ui/Spinner";
 import { cn } from "@/lib/utils";
+import { AnimatePresence, motion } from "motion/react";
+import {
+  productSlideTransition,
+  productSlideVariants,
+} from "@/lib/animations/products";
 
 type Category = ProductCardProps["category"] | "all";
 
@@ -16,6 +22,9 @@ type ProductCarouselProps = {
   products: ProductCardProps[];
   className?: string;
 };
+
+const FILTER_DELAY = 500;
+
 const formatCategory = (category: Exclude<Category, "all">) =>
   category.charAt(0).toUpperCase() + category.slice(1) + "s";
 
@@ -29,18 +38,31 @@ const ProductCarousel = ({
     containScroll: "trimSnaps",
     slidesToScroll: 1,
   });
-  const [activeCategory, setActiveCategory] = useState<Category | null>(null);
+  const [activeCategory, setActiveCategory] = useState<Category>("all");
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(false);
+  const [isFiltering, setIsFiltering] = useState(false);
+  const filterTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const carouselId = useId();
+  const headingId = `${carouselId}-heading`;
+  const trackId = `${carouselId}-track`;
 
   const categories = Array.from(
     new Set(products.map((product) => product.category)),
   );
 
   const filteredProducts =
-    activeCategory && activeCategory !== "all"
-      ? products.filter((product) => product.category === activeCategory)
-      : products;
+    activeCategory === "all"
+      ? products
+      : products.filter((product) => product.category === activeCategory);
+
+  const statusMessage = isFiltering
+    ? "Updating products…"
+    : activeCategory === "all"
+      ? `Showing all ${filteredProducts.length} products.`
+      : `Showing ${filteredProducts.length} ${formatCategory(
+          activeCategory,
+        ).toLowerCase()}.`;
 
   const updateScrollButtons = useCallback(() => {
     if (!emblaApi) return;
@@ -70,19 +92,66 @@ const ProductCarousel = ({
     emblaApi.scrollTo(0);
   }, [emblaApi, activeCategory]);
 
+  const handleExitComplete = useCallback(() => {
+    if (!emblaApi) return;
+
+    requestAnimationFrame(() => {
+      emblaApi.reInit();
+      emblaApi.scrollTo(0);
+    });
+  }, [emblaApi]);
+
+  const handleCategoryChange = (category: Category) => {
+    if (category === activeCategory) return;
+
+    if (filterTimeout.current) {
+      clearTimeout(filterTimeout.current);
+    }
+
+    setIsFiltering(true);
+
+    filterTimeout.current = setTimeout(() => {
+      setActiveCategory(category);
+      setIsFiltering(false);
+      filterTimeout.current = null;
+    }, FILTER_DELAY);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (filterTimeout.current) {
+        clearTimeout(filterTimeout.current);
+      }
+    };
+  }, []);
+
   return (
-    <div className={cn("flex w-full flex-col gap-6", className)}>
-      {title && <h2 className="h2 mb-6 text-cosmic-white-1">{title}</h2>}
+    <section
+      aria-roledescription="carousel"
+      aria-labelledby={headingId}
+      aria-busy={isFiltering}
+      className={cn("flex w-full flex-col gap-6", className)}
+    >
+      <h2
+        id={headingId}
+        className={cn("h2 text-cosmic-white-1", title ? "mb-6" : "sr-only")}
+      >
+        {title ?? "Products"}
+      </h2>
 
       {categories.length > 0 && (
-        <div className="mb-4 flex flex-wrap gap-4">
+        <div
+          role="group"
+          aria-label="Filter products by category"
+          className="mb-4 flex flex-wrap gap-4"
+        >
           <Button
             type="button"
             variant="outline"
             aria-pressed={activeCategory === "all"}
-            onClick={() => setActiveCategory("all")}
+            onClick={() => handleCategoryChange("all")}
             className={cn(
-              "border-cosmic-white-3/60 px-6 py-2 capitalize",
+              "border-cosmic-white-3/60 px-6 py-2 capitalize transition-colors duration-500 ease-in-out",
               activeCategory === "all" && "border-cosmic-blue-1",
             )}
           >
@@ -97,13 +166,11 @@ const ProductCarousel = ({
                 type="button"
                 variant="outline"
                 aria-pressed={isActive}
-                onClick={() => {
-                  setActiveCategory((current) =>
-                    current === category ? null : category,
-                  );
-                }}
+                onClick={() =>
+                  handleCategoryChange(isActive ? "all" : category)
+                }
                 className={cn(
-                  "border-cosmic-white-3/60 px-6 py-2 capitalize",
+                  "border-cosmic-white-3/60 px-6 py-2 capitalize transition-colors duration-500 ease-in-out",
                   isActive && "border-cosmic-blue-1",
                 )}
               >
@@ -114,17 +181,53 @@ const ProductCarousel = ({
         </div>
       )}
 
-      <div className="overflow-visible" ref={emblaRef}>
-        <div className="flex touch-pan-y gap-4">
-          {filteredProducts.map((product) => (
-            <div
-              key={product.name}
-              className="w-full max-w-100 flex-[0_0_100%] sm:max-w-none sm:min-w-100 sm:flex-[0_0_400px]"
+      <p role="status" className="sr-only">
+        {statusMessage}
+      </p>
+
+      <div className="relative">
+        <div id={trackId} className="overflow-visible" ref={emblaRef}>
+          <div className="flex touch-pan-y gap-4">
+            <AnimatePresence
+              mode="popLayout"
+              initial={false}
+              onExitComplete={handleExitComplete}
             >
-              <ProductCard {...product} />
-            </div>
-          ))}
+              {filteredProducts.map((product, index) => (
+                <motion.div
+                  key={product.name + index}
+                  role="group"
+                  aria-roledescription="slide"
+                  aria-label={`${index + 1} of ${filteredProducts.length}`}
+                  variants={productSlideVariants}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
+                  transition={productSlideTransition}
+                  className="w-full max-w-100 flex-[0_0_100%] origin-bottom sm:max-w-none sm:min-w-100 sm:flex-[0_0_400px]"
+                >
+                  <ProductCard {...product} />
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </div>
         </div>
+
+        <AnimatePresence>
+          {isFiltering && (
+            <motion.div
+              key="filter-spinner"
+              aria-hidden="true"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15, ease: "easeOut" }}
+              className="full-bleed-bg pointer-events-none z-20 flex items-center justify-center bg-cosmic-black-2/40 text-cosmic-blue-1 backdrop-blur-[2px]"
+            >
+              <Spinner size={60} />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       <div className="mt-12 flex justify-end gap-4">
@@ -132,6 +235,7 @@ const ProductCarousel = ({
           type="button"
           variant="transparent"
           aria-label="Previous products"
+          aria-controls={trackId}
           onClick={() => emblaApi?.scrollPrev()}
           disabled={!canScrollPrev}
           className="size-12 rounded-full p-0 disabled:cursor-not-allowed disabled:opacity-40"
@@ -142,6 +246,7 @@ const ProductCarousel = ({
           type="button"
           variant="transparent"
           aria-label="Next products"
+          aria-controls={trackId}
           onClick={() => emblaApi?.scrollNext()}
           disabled={!canScrollNext}
           className="size-12 rotate-180 rounded-full p-0 disabled:cursor-not-allowed disabled:opacity-40"
@@ -149,7 +254,7 @@ const ProductCarousel = ({
           <Icon name="chevron-left" size={60} />
         </Button>
       </div>
-    </div>
+    </section>
   );
 };
 

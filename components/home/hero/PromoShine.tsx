@@ -11,6 +11,8 @@ type PromoShineProps = {
   className?: string;
   delay?: number;
   duration?: number;
+  /** When provided, controls the shine instead of inheriting its parent variant. */
+  active?: boolean;
 };
 
 const rimFilter =
@@ -21,8 +23,10 @@ const PromoShine = ({
   className,
   delay = 0,
   duration = 2.6,
+  active,
 }: PromoShineProps) => {
   const shouldReduceMotion = usePrefersReducedMotion();
+  const isControlled = active !== undefined;
 
   if (shouldReduceMotion) return null;
 
@@ -31,6 +35,8 @@ const PromoShine = ({
       aria-hidden="true"
       variants={promoRimVariants}
       custom={{ delay, duration }}
+      initial={isControlled ? (active ? "rest" : "hidden") : undefined}
+      animate={isControlled ? (active ? "rest" : "hidden") : undefined}
       className={cn(
         "pointer-events-none absolute inset-0 z-0 flex items-center justify-center",
         className,
@@ -38,12 +44,12 @@ const PromoShine = ({
     >
       <Image
         src={image}
-        width={444}
-        height={401}
         alt=""
+        fill
+        sizes="(min-width: 1024px) 50vw, 100vw"
         loading="eager"
         style={{ filter: rimFilter }}
-        className="h-full w-full object-contain"
+        className="object-contain"
       />
     </motion.span>
   );
