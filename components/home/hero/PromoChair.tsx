@@ -372,7 +372,7 @@ const PromoChair = ({ name }: { name: PromoChairName }) => {
                 src={image}
                 alt=""
               />
-              <div className="flex min-w-0 flex-col gap-5 max-sm:shrink-0 sm:flex-1 [&>*]:shrink-0">
+              <div className="flex min-w-0 flex-col gap-5 *:shrink-0 max-sm:shrink-0 sm:flex-1">
                 <div className="flex flex-col gap-1">
                   <span className="pre-heading-product">
                     {config.product.eyebrow}

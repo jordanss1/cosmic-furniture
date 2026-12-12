@@ -125,7 +125,7 @@ const HeaderClient = ({
       }}
     >
       <motion.div
-        className="w-full"
+        className="w-full backdrop-blur-md"
         style={{
           background: useMotionTemplate`linear-gradient(to bottom,rgb(from var(--cosmic-black-2) r g b / ${opacity}%),rgb(from var(--cosmic-black-3) r g b / ${opacity}%))`,
           boxShadow: useMotionTemplate`0 3px 20px rgba(0, 0, 0, ${shadowOpacity}%)`,
@@ -136,7 +136,7 @@ const HeaderClient = ({
             height,
           }}
           className={cn(
-            "container-site mx-auto flex w-full items-center justify-between bg-transparent backdrop-blur-md",
+            "container-site mx-auto flex w-full items-center justify-between bg-transparent",
             className,
           )}
           {...props}
@@ -150,8 +150,7 @@ const HeaderClient = ({
           initial="initial"
           animate="animate"
           exit="exit"
-          style={{ opacity }}
-          className="hidden h-px lg:block"
+          className="block h-px bg-gray-700"
         />
       )}
       {menu}

@@ -1,3 +1,4 @@
+import FabricSection from "@/components/home/fabric/FabricSection";
 import FeaturedSection from "@/components/home/featured/FeaturedSection";
 import Hero from "@/components/home/hero";
 import DreammaxPromo from "@/components/home/promo/DreammaxPromo";
@@ -7,9 +8,9 @@ export default function Home() {
     <div className="flex flex-1 flex-col items-center justify-center bg-black font-sans">
       <main className="container-site flex w-full flex-1 flex-col items-center justify-between sm:items-start">
         <Hero />
-
         <FeaturedSection />
         <DreammaxPromo />
+        <FabricSection />
       </main>
     </div>
   );

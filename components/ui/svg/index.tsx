@@ -2,8 +2,9 @@ import type { MotionProps, SVGMotionProps } from "motion/react";
 import CheckSvg from "./Check";
 import EllipseSvg from "./EllipseSvg";
 import LoopergroupSvg from "./LoopergroupSvg";
+import ColorCrazeSvg from "./ColorCrazeSvg";
 
-export type SvgName = "ellipse" | "check" | "loopergroup";
+export type SvgName = "ellipse" | "check" | "loopergroup" | "seven";
 
 export type SvgBaseProps = {
   className?: string;
@@ -33,10 +34,17 @@ export type LoopergroupSvgProps = SvgBaseProps & {
   layerProps?: MotionProps;
 };
 
+export type ColorCrazeSvgProps = SvgBaseProps & {
+  svgProps?: SVGMotionProps<SVGSVGElement>;
+  /** Motion props applied to every blurred artwork layer. */
+  layerProps?: MotionProps;
+};
+
 export type SvgProps =
   | ({ name: "ellipse" } & EllipseSvgProps)
   | ({ name: "check" } & CheckSvgProps)
-  | ({ name: "loopergroup" } & LoopergroupSvgProps);
+  | ({ name: "loopergroup" } & LoopergroupSvgProps)
+  | ({ name: "seven" } & ColorCrazeSvgProps);
 
 const Svg = (props: SvgProps) => {
   switch (props.name) {
@@ -46,6 +54,8 @@ const Svg = (props: SvgProps) => {
       return <CheckSvg {...props} />;
     case "loopergroup":
       return <LoopergroupSvg {...props} />;
+    case "seven":
+      return <ColorCrazeSvg {...props} />;
     default:
       return null;
   }

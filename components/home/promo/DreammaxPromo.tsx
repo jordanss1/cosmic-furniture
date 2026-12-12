@@ -6,6 +6,7 @@ import DreammaxPromoBg from "./DreammaxPromoBg";
 import Image from "next/image";
 import { motion } from "motion/react";
 import PromoShine from "../hero/PromoShine";
+import usePrefersReducedMotion from "@/hooks/usePrefersReducedMotion";
 
 const CTA_ALTERNATE_MS = 1500;
 
@@ -13,16 +14,18 @@ const DreammaxPromo = () => {
   const src = `${process.env.NEXT_PUBLIC_MEDIA_URL}/beds/celestia-dreammax/svg/2.webp`;
   const [isCtaHovered, setIsCtaHovered] = useState(false);
   const [activeLayer, setActiveLayer] = useState<0 | 1>(0);
+  const shouldReduceMotion = usePrefersReducedMotion();
+  const hoverActive = isCtaHovered && !shouldReduceMotion;
 
   useEffect(() => {
-    if (!isCtaHovered) return;
+    if (!hoverActive) return;
 
     const interval = setInterval(() => {
       setActiveLayer((current) => (current === 0 ? 1 : 0));
     }, CTA_ALTERNATE_MS);
 
     return () => clearInterval(interval);
-  }, [isCtaHovered]);
+  }, [hoverActive]);
 
   const handleCtaEnter = () => {
     setActiveLayer(0);
@@ -36,13 +39,16 @@ const DreammaxPromo = () => {
   return (
     <section
       aria-labelledby="dreammax-heading"
-      className="relative flex min-h-[1000px] w-full flex-col py-20 sm:min-h-[1200px] md:min-h-[1400px]"
+      className="relative flex min-h-250 w-full flex-col py-20 sm:min-h-300 md:min-h-350"
     >
-      <article className="z-50 mr-auto ml-auto flex w-full max-w-2xl flex-col items-center gap-14 text-center md:mt-0 md:mr-0 md:ml-auto md:items-end md:text-right">
+      <article
+        aria-labelledby="dreammax-heading"
+        className="z-50 mr-auto ml-auto flex w-full max-w-2xl flex-col items-center gap-14 text-center md:mt-0 md:mr-0 md:ml-auto md:items-end md:text-right"
+      >
         <div className="flex flex-col items-center md:items-end">
-          <span className="pre-heading-lg max-w-76 font-expletus">
+          <p className="pre-heading-lg max-w-76 font-expletus">
             Sleep beyond earthbound comfort.
-          </span>
+          </p>
           <h2 id="dreammax-heading" className="h1-heavy text-cosmic-blue-1">
             CELESTIA DREAMMAX
           </h2>
@@ -55,7 +61,7 @@ const DreammaxPromo = () => {
           </p>
           <Button
             className="rounded-lg text-xl sm:text-2xl"
-            borderActive
+            borderActive={!shouldReduceMotion}
             borderWidth={4}
             variant="secondary-cta"
             animatedBorder
@@ -63,17 +69,21 @@ const DreammaxPromo = () => {
             onHoverEnd={handleCtaLeave}
             onFocus={handleCtaEnter}
             onBlur={handleCtaLeave}
+            borderDuration={1.5}
           >
             DISCOVER DREAMMAX
           </Button>
         </div>
       </article>
       <motion.div
-        animate={{ scale: isCtaHovered ? 1.04 : 1 }}
+        animate={{ scale: hoverActive ? 1.04 : 1 }}
         transition={{ ease: "backOut", type: "tween", duration: 0.5 }}
         className="pointer-events-none relative z-40 flex-1"
       >
-        <div className="absolute bottom-16 left-0 w-full min-w-[410px] xs:bottom-24 sm:bottom-40 sm:max-w-5xl sm:min-w-0">
+        <div
+          aria-hidden="true"
+          className="absolute bottom-16 left-0 w-full min-w-102 xs:bottom-24 sm:bottom-40 sm:max-w-5xl sm:min-w-0"
+        >
           <Image
             width={940}
             height={454}
@@ -81,10 +91,10 @@ const DreammaxPromo = () => {
             src={src}
             alt=""
           />
-          <PromoShine image={src} active={isCtaHovered} />
+          <PromoShine image={src} active={hoverActive} />
         </div>
       </motion.div>
-      <DreammaxPromoBg hovered={isCtaHovered} activeLayer={activeLayer} />
+      <DreammaxPromoBg hovered={hoverActive} activeLayer={activeLayer} />
     </section>
   );
 };

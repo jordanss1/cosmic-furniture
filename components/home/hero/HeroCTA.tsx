@@ -40,7 +40,7 @@ const HeroCTA = () => {
           }
           whileHover={shouldReduceMotion ? undefined : "hover"}
           whileTap={shouldReduceMotion ? undefined : "tap"}
-          borderDuration={3.5}
+          borderDuration={1.5}
         >
           Choose your throne
         </Button>

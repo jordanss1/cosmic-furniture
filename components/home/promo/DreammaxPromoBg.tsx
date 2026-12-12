@@ -5,6 +5,7 @@ import Svg from "@/components/ui/svg";
 import Image from "next/image";
 import * as motion from "motion/react-client";
 import { useAnimationFrame, useMotionValue } from "motion/react";
+import usePrefersReducedMotion from "@/hooks/usePrefersReducedMotion";
 
 const SCALE_DURATION = 14;
 const ROTATE_DURATION_A = 24;
@@ -29,8 +30,11 @@ const DreammaxPromoBg = ({ hovered, activeLayer }: DreammaxPromoBgProps) => {
   const src = `${process.env.NEXT_PUBLIC_MEDIA_URL}/sets/photo set4.webp`;
   const rotationA = useMotionValue(0);
   const rotationB = useMotionValue(0);
+  const shouldReduceMotion = usePrefersReducedMotion();
 
   useAnimationFrame((_, delta) => {
+    if (shouldReduceMotion) return;
+
     const speedA =
       360 / (hovered ? HOVER_ROTATE_DURATION_A : ROTATE_DURATION_A);
     const speedB =
@@ -43,36 +47,45 @@ const DreammaxPromoBg = ({ hovered, activeLayer }: DreammaxPromoBgProps) => {
   const scaleAnimationA = useMemo(
     () => ({
       animate: {
-        scale: hovered ? HOVER_SCALE_A : SCALE_A,
+        scale: shouldReduceMotion ? 1 : hovered ? HOVER_SCALE_A : SCALE_A,
       },
       transition: {
-        duration: SCALE_DURATION,
-        repeat: Infinity,
+        duration: shouldReduceMotion ? 0 : SCALE_DURATION,
+        repeat: shouldReduceMotion ? 0 : Infinity,
         ease: "easeInOut" as const,
       },
     }),
-    [hovered],
+    [hovered, shouldReduceMotion],
   );
 
   const scaleAnimationB = useMemo(
     () => ({
       animate: {
-        scale: hovered ? HOVER_SCALE_B : SCALE_B,
+        scale: shouldReduceMotion ? 1 : hovered ? HOVER_SCALE_B : SCALE_B,
       },
       transition: {
-        duration: SCALE_DURATION,
-        repeat: Infinity,
+        duration: shouldReduceMotion ? 0 : SCALE_DURATION,
+        repeat: shouldReduceMotion ? 0 : Infinity,
         ease: "easeInOut" as const,
       },
     }),
-    [hovered],
+    [hovered, shouldReduceMotion],
   );
 
-  const blurA = hovered && activeLayer === 0 ? ACTIVE_BLUR : BASE_BLUR;
-  const blurB = hovered && activeLayer === 1 ? ACTIVE_BLUR : BASE_BLUR;
+  const blurA =
+    !shouldReduceMotion && hovered && activeLayer === 0
+      ? ACTIVE_BLUR
+      : BASE_BLUR;
+  const blurB =
+    !shouldReduceMotion && hovered && activeLayer === 1
+      ? ACTIVE_BLUR
+      : BASE_BLUR;
 
   return (
-    <div className="full-bleed-bg pointer-events-none overflow-hidden [content-visibility:auto]">
+    <div
+      aria-hidden="true"
+      className="full-bleed-bg pointer-events-none overflow-hidden [content-visibility:auto]"
+    >
       <Image fill src={src} alt="" className="object-cover" />
       <div
         aria-hidden="true"

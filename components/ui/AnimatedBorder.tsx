@@ -6,6 +6,7 @@ import type { MotionStyle } from "motion/react";
 import * as motion from "motion/react-client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { borderRingVariants } from "@/lib/animations/borders";
+import usePrefersReducedMotion from "@/hooks/usePrefersReducedMotion";
 
 const ringClassName =
   "pointer-events-none absolute inset-0 z-10 rounded-[inherit]";
@@ -54,9 +55,11 @@ export const BorderRing = ({
   const [hovered, setHovered] = useState(false);
   const angle = useMotionValue(0);
   const borderAngle = useTransform(angle, (value) => `${value}deg`);
+  const shouldReduceMotion = usePrefersReducedMotion();
 
   const isVisible = visible ?? (active || animateOnHover);
-  const isAnimating = isVisible && (active || (animateOnHover && hovered));
+  const isAnimating =
+    !shouldReduceMotion && isVisible && (active || (animateOnHover && hovered));
 
   useEffect(() => {
     if (!animateOnHover || !isVisible) return;
@@ -99,7 +102,7 @@ export const BorderRing = ({
       className={cn(ringClassName, ringGradientClassNames[gradient], className)}
       variants={borderRingVariants}
       custom={borderWidth}
-      animate={hovered ? "hover" : "idle"}
+      animate={hovered && !shouldReduceMotion ? "hover" : "idle"}
       style={
         {
           "--border-angle": borderAngle,

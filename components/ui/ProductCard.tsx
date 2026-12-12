@@ -41,7 +41,7 @@ const ProductCard = ({
         aria-label={`View ${name}`}
       >
         <div className="flex h-full flex-1 flex-col">
-          <div className="relative aspect-[40/39] shrink-0 overflow-hidden rounded-t-xl">
+          <div className="relative aspect-40/39 shrink-0 overflow-hidden rounded-t-xl">
             <Image
               fill
               sizes="450px"
