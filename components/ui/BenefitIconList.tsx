@@ -5,21 +5,17 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import * as motion from "motion/react-client";
 import BenefitIconFrame from "./BenefitIconFrame";
-import {
-  benefitImages,
-  benefitNames,
-  type BenefitIconName,
-} from "@/lib/benefits";
+import { benefitImages, benefitNames } from "@/lib/benefits";
+import type { BenefitValueName } from "@/types/benefit";
 
 export { benefitNames };
-export type { BenefitIconName };
 
 type BenefitIconListProps = {
-  benefits: BenefitIconName[];
+  benefits: BenefitValueName[];
 };
 
 const BenefitIconList = ({ benefits }: BenefitIconListProps) => {
-  const [activeBenefit, setActiveBenefit] = useState<BenefitIconName | null>(
+  const [activeBenefit, setActiveBenefit] = useState<BenefitValueName | null>(
     null,
   );
   const listRef = useRef<HTMLUListElement>(null);
@@ -68,13 +64,13 @@ const BenefitIconList = ({ benefits }: BenefitIconListProps) => {
 
 export default BenefitIconList;
 
-const largeBenefitIcons = new Set<BenefitIconName>([
+const largeBenefitIcons = new Set<BenefitValueName>([
   "cloudcore-suspension",
   "orbittilt-balance",
   "starphase-cooling",
 ]);
 
-const formatBenefitName = (name: BenefitIconName) =>
+const formatBenefitName = (name: BenefitValueName) =>
   name
     .split("-")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
@@ -85,7 +81,7 @@ const BenefitIcon = ({
   isLabelOpen,
   onSelect,
 }: {
-  name: BenefitIconName;
+  name: BenefitValueName;
   isLabelOpen: boolean;
   onSelect: () => void;
 }) => {

@@ -1,6 +1,6 @@
-import type { ProductCardProps } from "@/components/ui/ProductCard";
+import type { Product } from "@/types/product";
 
-export const products: ProductCardProps[] = [
+export const products: Product[] = [
   {
     image: "/sofas/novafloat-ii-lux/1-tall.webp",
     name: "NovaFloat II Lux",

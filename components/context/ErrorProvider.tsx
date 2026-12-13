@@ -7,17 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-
-export type ErrorMessage = {
-  title: string;
-  details: string;
-};
-
-type ErrorContextType = {
-  error: ErrorMessage | null;
-  showError: (message: ErrorMessage) => void;
-  clearError: () => void;
-};
+import type { ErrorContextType, ErrorMessage } from "@/types/error";
 
 const ErrorContext = createContext<ErrorContextType | undefined>(undefined);
 

@@ -1,3 +1,5 @@
+import type { BenefitValueName } from "@/types/benefit";
+
 export const benefitImages = {
   aeromesh: "aeromesh.webp",
   "cloudcore-suspension": "cloudcore-suspension1.webp",
@@ -9,8 +11,6 @@ export const benefitImages = {
   lunasync: "lunasync.webp",
   "neutron-weave": "neutron-weave.webp",
   "starphase-cooling": "starphase2.webp",
-} as const;
+} as const satisfies Record<BenefitValueName, string>;
 
-export type BenefitIconName = keyof typeof benefitImages;
-
-export const benefitNames = Object.keys(benefitImages) as BenefitIconName[];
+export const benefitNames = Object.keys(benefitImages) as BenefitValueName[];

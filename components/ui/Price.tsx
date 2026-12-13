@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { formatPrice } from "@/lib/price";
-
-type PriceSize = "sm" | "lg";
+import type { PriceSize } from "@/types/price";
 
 type PriceProps = {
   price: string | number;

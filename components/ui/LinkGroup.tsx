@@ -3,11 +3,7 @@
 import AppLink from "@/components/ui/AppLink";
 import { cn } from "@/lib/utils";
 import { useId } from "react";
-
-type LinkGroupItem = {
-  label: string;
-  href: string;
-};
+import type { LinkGroupItem } from "@/types/link";
 
 type LinkGroupProps<T extends LinkGroupItem> = {
   title?: string;

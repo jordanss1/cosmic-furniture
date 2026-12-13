@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, useState } from "react";
 import Image from "next/image";
 import { BorderRing } from "@/components/ui/AnimatedBorder";
 import CarouselPillControls from "@/components/ui/CarouselPillControls";
@@ -12,18 +12,12 @@ import {
 } from "@/lib/animations/carousel";
 import { cn } from "@/lib/utils";
 import { CardHeading, CardShell, IconCard } from "./CosmicDifferenceCard";
+import type { CosmicDifferenceCardItem } from "@/types/cosmic-difference";
 
 type CosmicDifferenceCardsProps = {
   cardSrc: string;
   neutronImage: string;
   starphaseImage: string;
-};
-
-type CosmicDifferenceCardItem = {
-  id: string;
-  label: string;
-  content: ReactNode;
-  mobileClassName: string;
 };
 
 const MaterialTag = ({

@@ -4,28 +4,25 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/icon";
-import ProductCard, {
-  type ProductCardProps,
-} from "@/components/ui/ProductCard";
+import ProductCard from "@/components/ui/ProductCard";
 import Spinner from "@/components/ui/Spinner";
 import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "motion/react";
+import type { Product, ProductCategoryFilter } from "@/types/product";
 import {
   productSlideTransition,
   productSlideVariants,
 } from "@/lib/animations/products";
 
-type Category = ProductCardProps["category"] | "all";
-
 type ProductCarouselProps = {
   title?: string;
-  products: ProductCardProps[];
+  products: Product[];
   className?: string;
 };
 
 const FILTER_DELAY = 500;
 
-const formatCategory = (category: Exclude<Category, "all">) =>
+const formatCategory = (category: Exclude<ProductCategoryFilter, "all">) =>
   category.charAt(0).toUpperCase() + category.slice(1) + "s";
 
 const ProductCarousel = ({
@@ -38,7 +35,8 @@ const ProductCarousel = ({
     containScroll: "trimSnaps",
     slidesToScroll: 1,
   });
-  const [activeCategory, setActiveCategory] = useState<Category>("all");
+  const [activeCategory, setActiveCategory] =
+    useState<ProductCategoryFilter>("all");
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(false);
   const [isFiltering, setIsFiltering] = useState(false);
@@ -101,7 +99,7 @@ const ProductCarousel = ({
     });
   }, [emblaApi]);
 
-  const handleCategoryChange = (category: Category) => {
+  const handleCategoryChange = (category: ProductCategoryFilter) => {
     if (category === activeCategory) return;
 
     if (filterTimeout.current) {

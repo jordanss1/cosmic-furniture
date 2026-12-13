@@ -1,11 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-
-type CarouselPillControlItem = {
-  id: string;
-  label: string;
-};
+import type { CarouselPillControlItem } from "@/types/carousel";
 
 type CarouselPillControlsProps = {
   items: CarouselPillControlItem[];

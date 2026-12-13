@@ -3,10 +3,8 @@
 import Image from "next/image";
 import { useOptimistic, useTransition } from "react";
 import QuantityStepper from "@/components/ui/QuantityStepper";
-import {
-  useCart,
-  type CartItem as CartItemType,
-} from "@/components/context/CartProvider";
+import { useCart } from "@/components/context/CartProvider";
+import type { CartItem as CartItemType } from "@/types/cart";
 import Price from "../ui/Price";
 import AppLink from "../ui/AppLink";
 import CartItemRemove from "./CartItemRemove";

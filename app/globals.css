@@ -132,6 +132,14 @@
     @apply font-expletus;
   }
 
+  .facet-font {
+    @apply text-[16px] leading-6 font-medium tracking-wide text-cosmic-black-2 sm:text-xl;
+  }
+
+  .facet-font-sm {
+    @apply text-sm leading-6 font-medium tracking-wide text-cosmic-black-2 sm:text-lg;
+  }
+
   .pre-heading-product,
   .pre-heading-lg {
     @apply font-medium text-cosmic-white-2 uppercase;
@@ -183,14 +191,14 @@
 
   .breadcrumb,
   .breadcrumb-lg {
-    @apply font-sans font-semibold text-cosmic-white-3;
+    @apply font-sans font-semibold tracking-wide text-cosmic-white-3;
   }
   .breadcrumb {
     @apply text-sm;
   }
 
   .breadcrumb-lg {
-    @apply text-sm sm:text-[16px];
+    @apply text-sm sm:text-lg;
   }
 
   .error-text {

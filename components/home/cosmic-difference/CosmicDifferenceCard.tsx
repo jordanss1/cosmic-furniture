@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import Icon, { type IconName } from "@/components/ui/icon";
+import Icon from "@/components/ui/icon";
+import type { IconName } from "@/types/icon";
 import { cn } from "@/lib/utils";
 
 const cardShellClassName =

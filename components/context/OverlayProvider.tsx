@@ -7,13 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-
-type OverlayContextType = {
-  isOverlayVisible: boolean;
-  openOverlay: () => void;
-  closeOverlay: () => void;
-  toggleOverlay: () => void;
-};
+import type { OverlayContextType } from "@/types/overlay";
 
 const OverlayContext = createContext<OverlayContextType | undefined>(undefined);
 

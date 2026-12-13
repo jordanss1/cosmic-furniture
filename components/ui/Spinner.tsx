@@ -11,7 +11,7 @@ const Spinner = ({ size = 16 }: SpinnerProps) => {
     <span className="absolute inset-0 flex items-center justify-center">
       <span
         className={cn(
-          "inline-block animate-spin rounded-full border-3 border-current border-t-transparent size-(--spinner-size)",
+          "inline-block size-(--spinner-size) animate-spin rounded-full border-3 border-current border-t-transparent",
         )}
         style={{ "--spinner-size": `${size}px` } as CSSProperties}
       />
