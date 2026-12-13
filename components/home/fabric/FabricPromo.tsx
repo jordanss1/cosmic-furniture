@@ -1,18 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { cn } from "@/lib/utils";
+import CarouselPillControls from "@/components/ui/CarouselPillControls";
 import ContentCarousel from "@/components/ui/ContentCarousel";
 import {
-  fabricSlideTransition,
-  fabricSlideVariants,
-} from "@/lib/animations/fabric";
+  carouselSlideTransition,
+  carouselSlideVariants,
+} from "@/lib/animations/carousel";
 import FabricBackground from "./FabricBackground";
 import FabricSlide from "./FabricSlide";
 import type { FabricItem } from "./types";
-
-const controlButtonClassName =
-  "flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-full px-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cosmic-blue-1";
 
 const FabricPromo = ({ items }: { items: FabricItem[] }) => {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -40,8 +37,8 @@ const FabricPromo = ({ items }: { items: FabricItem[] }) => {
           getSlideLabel={(item, index) =>
             `${item.title}, ${index + 1} of ${items.length}`
           }
-          variants={fabricSlideVariants}
-          transition={fabricSlideTransition}
+          variants={carouselSlideVariants}
+          transition={carouselSlideTransition}
           label="Fabric technologies"
           className="gap-20 sm:gap-6 lg:gap-0"
           renderItem={(item) => (
@@ -51,32 +48,16 @@ const FabricPromo = ({ items }: { items: FabricItem[] }) => {
             />
           )}
           renderControls={({ items, activeIndex, goTo }) => (
-            <div
-              role="group"
-              aria-label="Select fabric technology"
-              className="mx-auto flex gap-2"
-            >
-              {items.map((item, index) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-pressed={index === activeIndex}
-                  aria-label={`Show ${item.title}`}
-                  onClick={() => goTo(index)}
-                  className={controlButtonClassName}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "block h-6 rounded-full transition-all",
-                      index === activeIndex
-                        ? "w-15 bg-cosmic-blue-2"
-                        : "w-7 bg-cosmic-white-1",
-                    )}
-                  />
-                </button>
-              ))}
-            </div>
+            <CarouselPillControls
+              items={items.map((item) => ({
+                id: item.id,
+                label: item.title,
+              }))}
+              activeIndex={activeIndex}
+              onSelect={goTo}
+              label="Select fabric technology"
+              className="gap-1.5"
+            />
           )}
         />
       </div>

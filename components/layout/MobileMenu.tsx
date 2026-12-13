@@ -220,6 +220,17 @@ function MobileInnerMenu({
       transition={mobileMenuListTransition}
       className="flex flex-col gap-6"
     >
+      {expanded && (
+        <li>
+          <AppLink
+            className="link h4 mt-2 mb-5 block w-full"
+            href="/all-furniture"
+            onClick={onLinkClick}
+          >
+            Shop all furniture
+          </AppLink>
+        </li>
+      )}
       {categoryLinks.map((category) => (
         <CategoryItem
           key={category.href}
@@ -304,7 +315,7 @@ function MobileSubmenu({
         onAnimationComplete={onAnimationComplete}
         className="mt-2 overflow-hidden"
       >
-        <div ref={ref}>
+        <div ref={ref} inert={!expanded} aria-hidden={!expanded}>
           <MobileInnerMenu
             expanded={expanded}
             linksVisible={linksVisible}

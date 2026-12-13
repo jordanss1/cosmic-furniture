@@ -1,3 +1,4 @@
+import CosmicDifference from "@/components/home/cosmic-difference/CosmicDifference";
 import FabricSection from "@/components/home/fabric/FabricSection";
 import FeaturedSection from "@/components/home/featured/FeaturedSection";
 import Hero from "@/components/home/hero";
@@ -11,6 +12,7 @@ export default function Home() {
         <FeaturedSection />
         <DreammaxPromo />
         <FabricSection />
+        <CosmicDifference />
       </main>
     </div>
   );

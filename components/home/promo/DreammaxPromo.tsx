@@ -7,6 +7,10 @@ import Image from "next/image";
 import { motion } from "motion/react";
 import PromoShine from "../hero/PromoShine";
 import usePrefersReducedMotion from "@/hooks/usePrefersReducedMotion";
+import {
+  cartEmptyButtonTransition,
+  cartEmptyButtonVariants,
+} from "@/lib/animations/cart";
 
 const CTA_ALTERNATE_MS = 1500;
 
@@ -60,11 +64,17 @@ const DreammaxPromo = () => {
             ambient glow working together for a better night’s sleep.
           </p>
           <Button
-            className="rounded-lg text-xl sm:text-2xl"
+            className="rounded-lg px-8 text-xl sm:text-2xl"
             borderActive={!shouldReduceMotion}
             borderWidth={4}
             variant="secondary-cta"
             animatedBorder
+            variants={shouldReduceMotion ? undefined : cartEmptyButtonVariants}
+            transition={
+              shouldReduceMotion ? undefined : cartEmptyButtonTransition
+            }
+            whileHover={shouldReduceMotion ? undefined : "hover"}
+            whileTap={shouldReduceMotion ? undefined : "tap"}
             onHoverStart={handleCtaEnter}
             onHoverEnd={handleCtaLeave}
             onFocus={handleCtaEnter}

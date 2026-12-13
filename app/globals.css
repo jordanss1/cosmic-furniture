@@ -121,7 +121,7 @@
 
   .sub-heading,
   .sub-heading-expletus {
-    @apply text-xl leading-7 font-normal tracking-[4%] text-cosmic-white-1 sm:text-2xl sm:leading-8 lg:text-[28px];
+    @apply text-xl leading-7 font-normal tracking-[4%] text-cosmic-white-1 sm:text-2xl sm:leading-9 lg:text-[28px];
   }
 
   .sub-heading {
@@ -231,7 +231,7 @@
   }
 
   .btn-outline {
-    @apply border border-current text-lg tracking-wide sm:text-xl;
+    @apply border border-current text-xl tracking-wide sm:text-2xl;
   }
 
   .btn-tertiary {
