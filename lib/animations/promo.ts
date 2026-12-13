@@ -1,4 +1,5 @@
 import type { Transition, Variants } from "motion/react";
+import type { PromoRimCustom } from "@/types/promo";
 
 export const promoChairVariants: Variants = {
   rest: { scale: 1, y: 0 },
@@ -14,11 +15,6 @@ export const promoPreviewVariants: Variants = {
 export const promoPreviewTransition: Transition = {
   duration: 0.2,
   ease: "easeOut",
-};
-
-type PromoRimCustom = {
-  delay: number;
-  duration: number;
 };
 
 export const promoRimVariants: Variants = {

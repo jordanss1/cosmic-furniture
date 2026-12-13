@@ -7,11 +7,10 @@ import * as motion from "motion/react-client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { borderRingVariants } from "@/lib/animations/borders";
 import usePrefersReducedMotion from "@/hooks/usePrefersReducedMotion";
+import type { BorderRingGradient } from "@/types/border";
 
 const ringClassName =
   "pointer-events-none absolute inset-0 z-10 rounded-[inherit]";
-
-type BorderRingGradient = "default" | "secondary-cta";
 
 const ringGradientClassNames: Record<BorderRingGradient, string> = {
   default: "bg-cosmic-gradient-conic",

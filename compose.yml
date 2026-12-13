@@ -11,7 +11,7 @@ services:
       HOSTNAME: "0.0.0.0"
     ports:
       - "3000:3000"
-    restart: unless-stopped
+    restart: no
     env_file:
       - ./.env
     depends_on:
@@ -50,7 +50,7 @@ services:
       MYSQL_USER: ${DB_USERNAME}
       MYSQL_DATABASE: ${DB_NAME}
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASS}
-    restart: always
+    restart: no
     volumes:
       - db_data:/var/lib/mysql
       - ./my.cnf:/etc/mysql/my.cnf
@@ -65,7 +65,7 @@ services:
       dockerfile: Dockerfile
     image: cosmic-media-nginx:latest
     container_name: cosmic-media
-    restart: unless-stopped
+    restart: no
     ports:
       - "8080:8080"
     volumes:

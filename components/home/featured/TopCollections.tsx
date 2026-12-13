@@ -6,9 +6,8 @@ import Icon from "@/components/ui/icon";
 import Image from "next/image";
 import * as motion from "motion/react-client";
 import { cn } from "@/lib/utils";
-import BenefitIconList, {
-  type BenefitIconName,
-} from "@/components/ui/BenefitIconList";
+import BenefitIconList from "@/components/ui/BenefitIconList";
+import type { BenefitValueName } from "@/types/benefit";
 import {
   collectionArticleVariants,
   collectionArrowVariants,
@@ -18,13 +17,13 @@ import {
 import BenefitIconFrame from "@/components/ui/BenefitIconFrame";
 import useViewportWidth, { BREAKPOINTS } from "@/hooks/useViewportWidth";
 
-const starThroneBenefits: BenefitIconName[] = [
+const starThroneBenefits: BenefitValueName[] = [
   "orbittilt-balance",
   "aeromesh",
   "starphase-cooling",
 ];
 
-const celestiaBenefits: BenefitIconName[] = [
+const celestiaBenefits: BenefitValueName[] = [
   "lunasync",
   "gravitynest",
   "bouncecore",

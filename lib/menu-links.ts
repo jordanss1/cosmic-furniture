@@ -1,13 +1,4 @@
-export type MenuLink = {
-  label: string;
-  href: string;
-  image: string;
-};
-
-export type MenuGroup = {
-  title: string;
-  links: MenuLink[];
-};
+import type { MenuGroup } from "@/types/menu";
 
 export const menuLinks: MenuGroup[] = [
   {

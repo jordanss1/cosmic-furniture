@@ -5,12 +5,7 @@ import { motion } from "motion/react";
 import type { Transition, Variants } from "motion/react";
 import usePrefersReducedMotion from "@/hooks/usePrefersReducedMotion";
 import { cn } from "@/lib/utils";
-
-export type ContentCarouselControls<T> = {
-  items: T[];
-  activeIndex: number;
-  goTo: (index: number) => void;
-};
+import type { ContentCarouselControls } from "@/types/carousel";
 
 type ContentCarouselProps<T> = {
   items: T[];

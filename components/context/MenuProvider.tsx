@@ -7,13 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-
-type MenuContextValue = {
-  isMenuOpen: boolean;
-  openMenu: () => void;
-  closeMenu: () => void;
-  toggleMenu: () => void;
-};
+import type { MenuContextValue } from "@/types/menu";
 
 const MenuContext = createContext<MenuContextValue | null>(null);
 

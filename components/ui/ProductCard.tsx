@@ -4,15 +4,9 @@ import Price from "./Price";
 import AppLink from "./AppLink";
 import { HTMLMotionProps, motion } from "motion/react";
 import { cn } from "@/lib/utils";
+import type { Product } from "@/types/product";
 
-export type ProductCardProps = HTMLMotionProps<"article"> & {
-  image: string;
-  name: string;
-  description: string;
-  price: string | number;
-  category: "bed" | "sofa" | "chair";
-  href: string;
-};
+export type ProductCardProps = HTMLMotionProps<"article"> & Product;
 
 const ProductCard = ({
   image,

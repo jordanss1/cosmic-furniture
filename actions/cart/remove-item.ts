@@ -2,12 +2,11 @@
 
 import { z } from "zod";
 import { revalidateTag } from "next/cache";
+import type { RemoveCartItemResult } from "@/types/cart";
 
 const removeItemSchema = z.object({
   itemId: z.string().min(1),
 });
-
-export type RemoveCartItemResult = { ok: true } | { ok: false; error: string };
 
 export async function removeCartItem(input: {
   itemId: string;

@@ -1,23 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
-
-type useModalAccessibilityOptions = {
-  isOpen: boolean;
-  onClose: () => void;
-  /** Focus the modal when it opens. Defaults to true. */
-  autoFocus?: boolean;
-  /** Focus this element when the modal opens. Defaults to the modal container. */
-  initialFocusRef?: RefObject<HTMLElement | null>;
-  /** Restore focus here when the modal closes. Defaults to the previously focused element. */
-  returnFocusRef?: RefObject<HTMLElement | null>;
-  /** Close the modal when Escape is pressed. Defaults to true. */
-  closeOnEscape?: boolean;
-  /** Trap Tab and Shift+Tab inside the modal. Defaults to true. */
-  trapFocus?: boolean;
-  /** Lock body scrolling while the modal is open. Defaults to false. */
-  lockScroll?: boolean;
-};
+import type { UseModalAccessibilityOptions } from "@/types/hooks";
 
 const FOCUSABLE_SELECTOR = [
   "a[href]",
@@ -37,7 +21,7 @@ export function useModalAccessibility<T extends HTMLElement = HTMLDivElement>({
   closeOnEscape = true,
   trapFocus = true,
   lockScroll = false,
-}: useModalAccessibilityOptions): RefObject<T | null> {
+}: UseModalAccessibilityOptions): RefObject<T | null> {
   const modalRef = useRef<T>(null);
   const onCloseRef = useRef(onClose);
 

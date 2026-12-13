@@ -1,31 +1,9 @@
 "use client";
 
+import { useId } from "react";
 import type { SVGMotionProps } from "motion/react";
 import * as motion from "motion/react-client";
-
-export type IconName =
-  | "arrow-normal"
-  | "arrow-right"
-  | "camera"
-  | "basket"
-  | "chevron-down"
-  | "chevron-left"
-  | "chevron-right"
-  | "chevron-up"
-  | "design"
-  | "facebook"
-  | "insta"
-  | "linkedin"
-  | "minus"
-  | "movement"
-  | "person-like"
-  | "plus"
-  | "star"
-  | "trash"
-  | "verified"
-  | "x"
-  | "hamburger"
-  | "home";
+import type { IconName } from "@/types/icon";
 
 export type IconProps = SVGMotionProps<SVGSVGElement> & {
   name: IconName;
@@ -41,13 +19,21 @@ const Icon = ({
   size = 24,
   className,
   fill = "none",
+  strokeWidth,
   ...motionProps
 }: IconProps) => {
-  const svgProps = (defaultAlt: string, viewBox: string) => {
+  const iconId = useId().replace(/:/g, "");
+
+  const svgProps = (
+    defaultAlt: string,
+    viewBox: string,
+    defaultStrokeWidth?: number,
+  ) => {
     const label = alt ?? defaultAlt;
 
     return {
       ...motionProps,
+      strokeWidth: strokeWidth ?? defaultStrokeWidth,
       width: size,
       height: size,
       viewBox,
@@ -172,6 +158,20 @@ const Icon = ({
         </motion.svg>
       );
 
+    case "breadcrumb-separator":
+      return (
+        <motion.svg {...svgProps("Breadcrumb separator", "0 0 6 13")}>
+          <line
+            x1="5.11591"
+            y1="0.50016"
+            x2="0.500526"
+            y2="11.5771"
+            strokeLinecap="round"
+            stroke="currentColor"
+          />
+        </motion.svg>
+      );
+
     case "camera":
       return (
         <motion.svg {...svgProps("Camera", "0 0 36 30")}>
@@ -196,10 +196,9 @@ const Icon = ({
 
     case "chevron-down":
       return (
-        <motion.svg {...svgProps("Chevron pointing down", "0 0 11 11")}>
+        <motion.svg {...svgProps("Chevron pointing down", "0 0 11 11", 2)}>
           <path
             d="M3.20834 4.58333L5.43539 6.81037C5.45256 6.82745 5.47579 6.83703 5.50001 6.83703C5.52423 6.83703 5.54746 6.82745 5.56464 6.81037L7.79168 4.58333"
-            strokeWidth="2"
             strokeLinecap="round"
             stroke="currentColor"
           />
@@ -208,10 +207,9 @@ const Icon = ({
 
     case "chevron-left":
       return (
-        <motion.svg {...svgProps("Chevron pointing left", "0 0 49 49")}>
+        <motion.svg {...svgProps("Chevron pointing left", "0 0 49 49", 2)}>
           <path
             d="M28.5834 14.2917L18.6629 24.2122C18.5869 24.2887 18.5442 24.3922 18.5442 24.5001C18.5442 24.608 18.5869 24.7115 18.6629 24.788L28.5834 34.7084"
-            strokeWidth="2"
             strokeLinecap="round"
             stroke="currentColor"
           />
@@ -220,10 +218,9 @@ const Icon = ({
 
     case "chevron-right":
       return (
-        <motion.svg {...svgProps("Chevron pointing right", "0 0 29 29")}>
+        <motion.svg {...svgProps("Chevron pointing right", "0 0 29 29", 2)}>
           <path
             d="M12.0834 20.5417L17.9547 14.6705C17.9997 14.6252 18.0249 14.5639 18.0249 14.5001C18.0249 14.4362 17.9997 14.375 17.9547 14.3297L12.0834 8.45841"
-            strokeWidth="2"
             strokeLinecap="round"
             stroke="currentColor"
           />
@@ -232,10 +229,9 @@ const Icon = ({
 
     case "chevron-up":
       return (
-        <motion.svg {...svgProps("Chevron pointing up", "0 0 11 11")}>
+        <motion.svg {...svgProps("Chevron pointing up", "0 0 11 11", 2)}>
           <path
             d="M3.2085 6.41667L5.43554 4.18963C5.45271 4.17256 5.47595 4.16297 5.50016 4.16297C5.52438 4.16297 5.54761 4.17256 5.56479 4.18963L7.79183 6.41667"
-            strokeWidth="2"
             strokeLinecap="round"
             stroke="currentColor"
           />
@@ -444,6 +440,142 @@ const Icon = ({
           />
         </motion.svg>
       );
+
+    case "filter": {
+      const clipId = `filter-clip-${iconId}`;
+      const maskIds = Array.from(
+        { length: 6 },
+        (_, index) => `filter-mask-${index}-${iconId}`,
+      );
+      const maskRect = "M29.25 -3.25H-3.25V29.25H29.25V-3.25Z";
+      const topKnob =
+        "M11.375 7.3125C11.375 6.23506 11.803 5.20175 12.5649 4.43988C13.3267 3.67801 14.3601 3.25 15.4375 3.25C16.5149 3.25 17.5483 3.67801 18.3101 4.43988C19.072 5.20175 19.5 6.23506 19.5 7.3125C19.5 8.38994 19.072 9.42325 18.3101 10.1851C17.5483 10.947 16.5149 11.375 15.4375 11.375C14.3601 11.375 13.3267 10.947 12.5649 10.1851C11.803 9.42325 11.375 8.38994 11.375 7.3125Z";
+      const bottomKnob =
+        "M6.5 18.6875C6.5 17.6101 6.92801 16.5767 7.68988 15.8149C8.45175 15.053 9.48506 14.625 10.5625 14.625C11.6399 14.625 12.6733 15.053 13.4351 15.8149C14.197 16.5767 14.625 17.6101 14.625 18.6875C14.625 19.7649 14.197 20.7983 13.4351 21.5601C12.6733 22.322 11.6399 22.75 10.5625 22.75C9.48506 22.75 8.45175 22.322 7.68988 21.5601C6.92801 20.7983 6.5 19.7649 6.5 18.6875Z";
+      const lines = "M2.84375 7.3125H23.1562M2.84375 18.6875H23.1562";
+
+      return (
+        <motion.svg {...svgProps("Filter", "0 0 26 26", 2)}>
+          <g clipPath={`url(#${clipId})`}>
+            <mask
+              id={maskIds[0]}
+              style={{ maskType: "luminance" }}
+              maskUnits="userSpaceOnUse"
+              x={-4}
+              y={-4}
+              width={34}
+              height={34}
+            >
+              <path d={maskRect} fill="white" />
+              <path d={bottomKnob} fill="black" />
+            </mask>
+            <g mask={`url(#${maskIds[0]})`}>
+              <mask
+                id={maskIds[1]}
+                style={{ maskType: "luminance" }}
+                maskUnits="userSpaceOnUse"
+                x={-4}
+                y={-4}
+                width={34}
+                height={34}
+              >
+                <path d={maskRect} fill="white" />
+                <path
+                  d={bottomKnob}
+                  fill="black"
+                  strokeWidth={2}
+                  strokeLinejoin="round"
+                  stroke="black"
+                />
+              </mask>
+              <g mask={`url(#${maskIds[1]})`}>
+                <mask
+                  id={maskIds[2]}
+                  style={{ maskType: "luminance" }}
+                  maskUnits="userSpaceOnUse"
+                  x={-4}
+                  y={-4}
+                  width={34}
+                  height={34}
+                >
+                  <path d={maskRect} fill="white" />
+                  <path d={topKnob} fill="black" />
+                </mask>
+                <g mask={`url(#${maskIds[2]})`}>
+                  <mask
+                    id={maskIds[3]}
+                    style={{ maskType: "luminance" }}
+                    maskUnits="userSpaceOnUse"
+                    x={-4}
+                    y={-4}
+                    width={34}
+                    height={34}
+                  >
+                    <path d={maskRect} fill="white" />
+                    <path
+                      d={topKnob}
+                      fill="black"
+                      strokeWidth={2}
+                      strokeLinejoin="round"
+                      stroke="black"
+                    />
+                  </mask>
+                  <g mask={`url(#${maskIds[3]})`}>
+                    <path
+                      d={lines}
+                      fill="none"
+                      stroke="currentColor"
+                      strokeLinecap="round"
+                    />
+                  </g>
+                </g>
+              </g>
+            </g>
+            <mask
+              id={maskIds[4]}
+              style={{ maskType: "luminance" }}
+              maskUnits="userSpaceOnUse"
+              x={-4}
+              y={-4}
+              width={34}
+              height={34}
+            >
+              <path d={maskRect} fill="white" />
+              <path d={bottomKnob} fill="black" />
+            </mask>
+            <g mask={`url(#${maskIds[4]})`}>
+              <mask
+                id={maskIds[5]}
+                style={{ maskType: "luminance" }}
+                maskUnits="userSpaceOnUse"
+                x={-4}
+                y={-4}
+                width={34}
+                height={34}
+              >
+                <path d={maskRect} fill="white" />
+                <path
+                  d={bottomKnob}
+                  fill="black"
+                  strokeWidth={2}
+                  strokeLinejoin="round"
+                  stroke="black"
+                />
+              </mask>
+              <g mask={`url(#${maskIds[5]})`}>
+                <path d={topKnob} opacity={0.4} fill="currentColor" />
+              </g>
+            </g>
+            <path d={bottomKnob} opacity={0.4} fill="currentColor" />
+          </g>
+          <defs>
+            <clipPath id={clipId}>
+              <rect width={26} height={26} fill="white" />
+            </clipPath>
+          </defs>
+        </motion.svg>
+      );
+    }
 
     case "hamburger":
       return (

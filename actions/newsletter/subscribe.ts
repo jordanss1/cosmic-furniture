@@ -1,6 +1,7 @@
 "use server";
 
-import { newsletterSchema, type NewsletterState } from "@/lib/newsletter";
+import { newsletterSchema } from "@/lib/newsletter";
+import type { NewsletterState } from "@/types/newsletter";
 
 export async function subscribe(
   _prevState: NewsletterState,

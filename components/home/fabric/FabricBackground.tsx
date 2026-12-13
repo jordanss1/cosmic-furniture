@@ -6,7 +6,7 @@ import { motion } from "motion/react";
 import ColorCrazeSvg from "@/components/ui/svg/ColorCrazeSvg";
 import usePrefersReducedMotion from "@/hooks/usePrefersReducedMotion";
 import { fabricBackgroundTransition } from "@/lib/animations/fabric";
-import type { FabricItem } from "./types";
+import type { FabricItem } from "@/types/fabric";
 
 const BLUR_MASK =
   "linear-gradient(to bottom, #000 0%, #000 80%, transparent 100%)";

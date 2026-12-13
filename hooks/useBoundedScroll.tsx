@@ -8,8 +8,7 @@ import {
   MotionValue,
 } from "motion/react";
 import { useEffect } from "react";
-
-type ClampType = (number: number, min: number, max: number) => number;
+import type { ClampType } from "@/types/hooks";
 
 const clamp: ClampType = (number, min, max) =>
   Math.min(Math.max(number, min), max);

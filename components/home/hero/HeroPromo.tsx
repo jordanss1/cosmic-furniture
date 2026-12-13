@@ -1,8 +1,8 @@
-import { BenefitIconName } from "@/components/ui/BenefitIconList";
+import type { BenefitValueName } from "@/types/benefit";
 import PromoChair from "./PromoChair";
 
 const HeroPromo = () => {
-  const benefits: BenefitIconName[] = ["aeromesh", "bouncecore"];
+  const benefits: BenefitValueName[] = ["aeromesh", "bouncecore"];
 
   return (
     <div

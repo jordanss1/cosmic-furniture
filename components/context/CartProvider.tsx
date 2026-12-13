@@ -11,30 +11,7 @@ import {
 import { removeCartItem } from "@/actions/cart/remove-item";
 import { useError } from "./ErrorProvider";
 import { useMenu } from "./MenuProvider";
-
-export type CartItem = {
-  id: string;
-  name: string;
-  price: string;
-  quantity: number;
-  image: string;
-  href: string;
-  max?: number;
-};
-
-export type RemoveItemInput = {
-  id: string;
-  name: string;
-};
-
-type CartContextType = {
-  isCartOpen: boolean;
-  toggleCart: () => void;
-  closeCart: () => void;
-  items: CartItem[];
-  removeItem: (item: RemoveItemInput) => Promise<void>;
-  updateQuantity: (itemId: string, quantity: number) => void;
-};
+import type { CartContextType, CartItem, RemoveItemInput } from "@/types/cart";
 
 const initialCartItems: CartItem[] = [
   {

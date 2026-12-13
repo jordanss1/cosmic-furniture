@@ -9,7 +9,7 @@ import {
 } from "@/lib/animations/carousel";
 import FabricBackground from "./FabricBackground";
 import FabricSlide from "./FabricSlide";
-import type { FabricItem } from "./types";
+import type { FabricItem } from "@/types/fabric";
 
 const FabricPromo = ({ items }: { items: FabricItem[] }) => {
   const [activeIndex, setActiveIndex] = useState(0);

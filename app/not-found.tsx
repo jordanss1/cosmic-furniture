@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import HeaderSpacer from "@/components/layout/header/HeaderSpacer";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/icon";
 import {
@@ -33,14 +32,12 @@ export default function NotFound() {
         />
         <div className="absolute top-1/3 left-1/2 h-136 w-136 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cosmic-blue-1/25 blur-[120px]" />
         <div className="bg-cosmic-purple-1/25 absolute top-1/2 left-1/2 h-112 w-md translate-x-[-20%] -translate-y-1/3 rounded-full blur-[110px]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle,rgba(235,235,235,0.65)_1px,transparent_1px)] mask-[radial-gradient(circle_at_center,#000_0%,transparent_70%)] bg-size-[44px_44px] opacity-30" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle,rgba(235,235,235,1)_1px,transparent_1px)] mask-[radial-gradient(circle_at_center,#000_0%,transparent_70%)] bg-size-[60px_60px]" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_35%,rgba(0,0,0,0.55)_100%)]" />
         <span className="absolute top-3/7 left-1/2 -translate-x-1/2 -translate-y-1/2 font-expletus text-[clamp(10rem,34vw,28rem)] leading-none font-extrabold tracking-tighter text-cosmic-white-1/10 select-none">
           404
         </span>
       </div>
-
-      <HeaderSpacer />
 
       <section className="relative z-10 flex flex-1 flex-col items-center justify-center px-5 pb-24 text-center">
         <div className="flex flex-col items-center gap-8">

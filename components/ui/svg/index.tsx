@@ -4,8 +4,6 @@ import EllipseSvg from "./EllipseSvg";
 import LoopergroupSvg from "./LoopergroupSvg";
 import ColorCrazeSvg from "./ColorCrazeSvg";
 
-export type SvgName = "ellipse" | "check" | "loopergroup" | "seven";
-
 export type SvgBaseProps = {
   className?: string;
   alt?: string;

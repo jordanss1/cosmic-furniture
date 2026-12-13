@@ -3,7 +3,7 @@
 import { useId } from "react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
-import type { FabricItem } from "./types";
+import type { FabricItem } from "@/types/fabric";
 
 type FabricSlideProps = Pick<
   FabricItem,
