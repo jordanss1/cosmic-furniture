@@ -1,9 +1,9 @@
 import { benefitImages } from "@/lib/benefits";
 import type { FabricItem } from "./types";
 
-const neutronBackground = `${process.env.MEDIA_URL}/logos/neutron-weave/neutron-weave.png`;
+const neutronBackground = `${process.env.MEDIA_URL}/logos/neutron-weave/neutron-weave2.webp`;
 const starphaseBackground = `${process.env.MEDIA_URL}/logos/starphase-cooling/starphase1.webp`;
-const neutronImage = `${process.env.MEDIA_URL}/logos/neutron-weave/${benefitImages["neutron-weave"]}`;
+const neutronImage = `${process.env.MEDIA_URL}/logos/neutron-weave/${benefitImages["neutron-weave"]}?hi=1`;
 const starphaseImage = `${process.env.MEDIA_URL}/logos/starphase-cooling/${benefitImages["starphase-cooling"]}`;
 
 export const fabricItems: FabricItem[] = [

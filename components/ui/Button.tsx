@@ -28,6 +28,8 @@ type ButtonBaseProps = {
   animatedBorder?: boolean;
   /** Keep the animated border spinning continuously. */
   borderActive?: boolean;
+  /** Animate the border while the button is hovered. Defaults to true. */
+  animateOnHover?: boolean;
   /** Border thickness in pixels. */
   borderWidth?: number;
   /** Seconds for one full border revolution. */
@@ -53,6 +55,7 @@ const Button = (props: ButtonProps) => {
     children,
     animatedBorder = false,
     borderActive = false,
+    animateOnHover = true,
     borderWidth = 1,
     borderDuration = 3,
     ...rest
@@ -67,8 +70,9 @@ const Button = (props: ButtonProps) => {
   const border = animatedBorder ? (
     <BorderRing
       gradient={variant === "secondary-cta" ? "secondary-cta" : "default"}
+      visible
       active={borderActive}
-      animateOnHover
+      animateOnHover={animateOnHover}
       borderWidth={borderWidth}
       duration={borderDuration}
     />

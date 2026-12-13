@@ -22,6 +22,8 @@ type ContentCarouselProps<T> = {
   variants: Variants;
   transition?: Transition;
   getSlideLabel?: (item: T, index: number) => string;
+  /** Align shorter slides to the end of the tallest slide's row. */
+  align?: "center" | "end";
   renderControls?: (controls: ContentCarouselControls<T>) => ReactNode;
   label?: string;
   className?: string;
@@ -36,6 +38,7 @@ const ContentCarousel = <T,>({
   variants,
   transition,
   getSlideLabel,
+  align = "center",
   renderControls,
   label = "Content carousel",
   className,
@@ -51,7 +54,12 @@ const ContentCarousel = <T,>({
       aria-roledescription="carousel"
       className={cn("flex w-full flex-1 flex-col", className)}
     >
-      <div className="grid flex-1">
+      <div
+        className={cn(
+          "grid flex-1",
+          align === "end" ? "items-end" : "items-center",
+        )}
+      >
         {items.map((item, index) => {
           const isActive = index === activeIndex;
           const slideLabel = getSlideLabel
@@ -71,7 +79,8 @@ const ContentCarousel = <T,>({
               animate={isActive ? "animate" : "exit"}
               transition={shouldReduceMotion ? { duration: 0 } : transition}
               className={cn(
-                "col-start-1 row-start-1 h-full",
+                "col-start-1 row-start-1",
+                align === "center" ? "h-fit" : "h-full",
                 !isActive && "pointer-events-none",
               )}
             >
