@@ -13,6 +13,23 @@ export type IconProps = SVGMotionProps<SVGSVGElement> & {
   fill?: string;
 };
 
+const getIconDimensions = (viewBox: string, size: number) => {
+  const [, , viewBoxWidth, viewBoxHeight] = viewBox
+    .trim()
+    .split(/[\s,]+/)
+    .map(Number);
+
+  if (!viewBoxWidth || !viewBoxHeight) {
+    return { width: size, height: size };
+  }
+
+  const aspectRatio = viewBoxWidth / viewBoxHeight;
+
+  return aspectRatio >= 1
+    ? { width: size, height: size / aspectRatio }
+    : { width: size * aspectRatio, height: size };
+};
+
 const Icon = ({
   name,
   alt = "",
@@ -30,12 +47,13 @@ const Icon = ({
     defaultStrokeWidth?: number,
   ) => {
     const label = alt ?? defaultAlt;
+    const { width, height } = getIconDimensions(viewBox, size);
 
     return {
       ...motionProps,
       strokeWidth: strokeWidth ?? defaultStrokeWidth,
-      width: size,
-      height: size,
+      width,
+      height,
       viewBox,
       className: className,
       xmlns: "http://www.w3.org/2000/svg",

@@ -8,7 +8,7 @@ import ProductCard from "@/components/ui/ProductCard";
 import Spinner from "@/components/ui/Spinner";
 import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "motion/react";
-import type { Product, ProductCategoryFilter } from "@/types/product";
+import type { PLPProduct, ProductCategoryFilter } from "@/types/product";
 import {
   productSlideTransition,
   productSlideVariants,
@@ -16,7 +16,7 @@ import {
 
 type ProductCarouselProps = {
   title?: string;
-  products: Product[];
+  products: PLPProduct[];
   className?: string;
 };
 
@@ -141,7 +141,7 @@ const ProductCarousel = ({
         <div
           role="group"
           aria-label="Filter products by category"
-          className="mb-4 flex flex-wrap gap-4"
+          className="mb-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-4"
         >
           <Button
             type="button"
@@ -149,7 +149,7 @@ const ProductCarousel = ({
             aria-pressed={activeCategory === "all"}
             onClick={() => handleCategoryChange("all")}
             className={cn(
-              "border-cosmic-white-3/60 px-6 py-2 capitalize transition-colors duration-500 ease-in-out",
+              "w-full border-cosmic-white-3/60 px-6 py-2 capitalize transition-colors duration-500 ease-in-out sm:w-28",
               activeCategory === "all" && "border-cosmic-blue-1",
             )}
           >
@@ -168,7 +168,7 @@ const ProductCarousel = ({
                   handleCategoryChange(isActive ? "all" : category)
                 }
                 className={cn(
-                  "border-cosmic-white-3/60 px-6 py-2 capitalize transition-colors duration-500 ease-in-out",
+                  "w-full border-cosmic-white-3/60 px-6 py-2 capitalize transition-colors duration-500 ease-in-out sm:w-28",
                   isActive && "border-cosmic-blue-1",
                 )}
               >

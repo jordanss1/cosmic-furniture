@@ -1,9 +1,9 @@
 "use client";
-import { Product } from "@/types/product";
+import type { PLPProduct } from "@/types/product";
 import ProductCard from "./ProductCard";
 
 type ProductGridProps = {
-  products: Product[];
+  products: PLPProduct[];
 };
 
 const ProductGrid = ({ products }: ProductGridProps) => {

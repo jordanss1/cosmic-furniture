@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/icon";
 import Image from "next/image";
@@ -14,7 +14,13 @@ import {
   collectionButtonVariants,
   collectionImageVariants,
 } from "@/lib/animations/collections";
+import {
+  carouselSlideTransition,
+  carouselSlideVariants,
+} from "@/lib/animations/carousel";
 import BenefitIconFrame from "@/components/ui/BenefitIconFrame";
+import ContentCarousel from "@/components/ui/ContentCarousel";
+import CarouselPillControls from "@/components/ui/CarouselPillControls";
 import useViewportWidth, { BREAKPOINTS } from "@/hooks/useViewportWidth";
 
 const starThroneBenefits: BenefitValueName[] = [
@@ -32,60 +38,97 @@ const celestiaBenefits: BenefitValueName[] = [
 const TopCollections = () => {
   const width = useViewportWidth();
   const isMobile = width <= BREAKPOINTS.sm;
+  const [activeIndex, setActiveIndex] = useState(0);
 
   const imageUrlEnd = isMobile ? "-tall.webp" : ".webp";
 
+  const collections: CollectionCardProps[] = [
+    {
+      title: "NOVAFLOAT II COLLECTION",
+      description:
+        "Float beyond ordinary with CloudCore Suspension™ that makes every moment feel weightless.",
+      image: `/sofas/novafloat-ii-soft/5${imageUrlEnd}`,
+      href: "/sofas",
+      cta: "EXPLORE STARTHRONE NOVA",
+      objectPosition: "center 65%",
+      sizes: "100vw",
+      benefitList: (
+        <BenefitIconFrame className="body flex items-center justify-center gap-2 p-2.5 font-expletus font-medium">
+          <Icon name="star" size={12} />
+          Most Loved Collection
+        </BenefitIconFrame>
+      ),
+    },
+    {
+      title: "STARTHRONE NOVA",
+      description:
+        "Command seating engineered for deep-space comfort and effortless support.",
+      image: `/chairs/starthrone/6${imageUrlEnd}`,
+      href: "/chairs",
+      cta: "EXPLORE STARTHRONE",
+      objectPosition: "center 45%",
+      sizes: "(min-width: 1024px) 50vw, 100vw",
+      benefitList: <BenefitIconList benefits={starThroneBenefits} />,
+      className: "lg:w-1/2",
+    },
+    {
+      title: "CELESTIA FLOAT",
+      description:
+        "Drift into stillness with a bed designed to feel like zero gravity.",
+      image: `/beds/celestia-float/4${imageUrlEnd}`,
+      href: "/beds",
+      cta: "EXPLORE CELESTIA",
+      objectPosition: "90% 55%",
+      sizes: "(min-width: 1024px) 50vw, 100vw",
+      benefitList: <BenefitIconList benefits={celestiaBenefits} />,
+      className: "lg:w-1/2",
+      align: "right",
+    },
+  ];
+
   return (
-    <section
-      aria-labelledby="top-picks-heading"
-      className="flex flex-col gap-20"
-    >
+    <section aria-labelledby="top-collections" className="flex flex-col gap-12">
       <h2
-        id="top-picks-heading"
-        className="h1 w-full text-center text-6xl text-cosmic-white-1 lg:text-7xl"
+        id="top-collections"
+        className="h2 z-10 w-full text-left text-cosmic-white-1"
       >
-        Top Picks of the Cosmos
+        Top collections
       </h2>
-      <div className="flex w-full flex-col gap-4">
-        <CollectionCard
-          title="NOVAFLOAT II COLLECTION"
-          description="Float beyond ordinary with CloudCore Suspension™ that makes every moment feel weightless."
-          image={`/sofas/novafloat-ii-soft/5${imageUrlEnd}`}
-          href="/sofas"
-          cta="EXPLORE STARTHRONE NOVA"
-          objectPosition="center 65%"
-          sizes="100vw"
-          benefitList={
-            <BenefitIconFrame className="body flex items-center justify-center gap-2 p-2.5 font-expletus font-medium">
-              <Icon name="star" size={12} />
-              Most Loved Collection
-            </BenefitIconFrame>
+
+      <div className="sm:hidden">
+        <ContentCarousel
+          items={collections}
+          activeIndex={activeIndex}
+          onIndexChange={setActiveIndex}
+          getKey={(item) => item.title}
+          getSlideLabel={(item, index) =>
+            `${item.title}, ${index + 1} of ${collections.length}`
           }
+          variants={carouselSlideVariants}
+          transition={carouselSlideTransition}
+          label="Top collections"
+          className="gap-4"
+          align="center"
+          renderItem={(item) => <CollectionCard {...item} />}
+          renderControls={({ items, activeIndex, goTo }) => (
+            <CarouselPillControls
+              items={items.map((item) => ({
+                id: item.title,
+                label: item.title,
+              }))}
+              activeIndex={activeIndex}
+              onSelect={goTo}
+              label="Select top collection"
+            />
+          )}
         />
+      </div>
+
+      <div className="hidden w-full flex-col gap-4 sm:flex">
+        <CollectionCard {...collections[0]} />
         <div className="flex flex-col gap-4 lg:flex-row">
-          <CollectionCard
-            title="STARTHRONE NOVA"
-            description="Command seating engineered for deep-space comfort and effortless support."
-            image={`/chairs/starthrone/6${imageUrlEnd}`}
-            href="/chairs"
-            cta="EXPLORE STARTHRONE"
-            objectPosition="center 60%"
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            benefitList={<BenefitIconList benefits={starThroneBenefits} />}
-            className="lg:w-1/2"
-          />
-          <CollectionCard
-            title="CELESTIA FLOAT"
-            description="Drift into stillness with a bed designed to feel like zero gravity."
-            image={`/beds/celestia-float/4${imageUrlEnd}`}
-            href="/beds"
-            cta="EXPLORE CELESTIA"
-            objectPosition="90% 70%"
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            benefitList={<BenefitIconList benefits={celestiaBenefits} />}
-            className="lg:w-1/2"
-            align="right"
-          />
+          <CollectionCard {...collections[1]} />
+          <CollectionCard {...collections[2]} />
         </div>
       </div>
     </section>
@@ -132,7 +175,7 @@ const CollectionCard = ({
       aria-labelledby={titleId}
       className={cn("relative w-full cursor-pointer rounded-xl", className)}
     >
-      <div className="relative z-20 flex h-120 flex-col justify-between p-6 sm:h-100">
+      <div className="relative z-20 flex h-fit min-h-80 flex-col justify-between gap-16 p-6 sm:h-100 sm:min-h-0 sm:gap-0">
         <div
           className={cn(
             "line flex flex-wrap items-start justify-between gap-4",
@@ -152,11 +195,13 @@ const CollectionCard = ({
         </div>
         <div
           className={cn(
-            "flex flex-col gap-7",
+            "flex flex-col gap-4 sm:gap-7",
             isRightAligned && "lg:items-end lg:text-right",
           )}
         >
-          <p className="h5 max-w-lg font-expletus">{description}</p>
+          <p className="h5 max-w-lg font-expletus text-[16px] sm:text-lg">
+            {description}
+          </p>
           <Button
             href={href}
             variant="transparent"

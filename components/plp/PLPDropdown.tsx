@@ -36,8 +36,8 @@ const PLPDropdown = ({
   const isModal = variant === "modal";
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const panelId = `plp-dropdown-${id}-panel`;
-  const triggerId = `plp-dropdown-${id}-trigger`;
 
   useEffect(() => {
     if (!isOpen || isModal) return;
@@ -51,7 +51,7 @@ const PLPDropdown = ({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setIsOpen(false);
-        document.getElementById(triggerId)?.focus();
+        triggerRef.current?.focus();
       }
     };
 
@@ -62,15 +62,13 @@ const PLPDropdown = ({
       document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen, isModal, triggerId]);
+  }, [isOpen, isModal]);
 
   const close = (restoreFocus = false) => {
     setIsOpen(false);
 
     if (restoreFocus) {
-      requestAnimationFrame(() => {
-        document.getElementById(triggerId)?.focus();
-      });
+      triggerRef.current?.focus();
     }
   };
 
@@ -86,7 +84,7 @@ const PLPDropdown = ({
       )}
     >
       <Button
-        id={triggerId}
+        ref={triggerRef}
         variant="transparent"
         aria-expanded={isOpen}
         aria-controls={panelId}

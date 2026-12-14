@@ -9,7 +9,7 @@ const ProductPage = ({ product }: ProductPageProps) => {
     <div className="flex flex-1 flex-col items-center justify-center bg-black font-sans">
       <HeaderSpacer />
 
-      <main className="container-site flex w-full flex-1 flex-col items-center justify-between py-20 sm:items-start">
+      <main className="container-site flex w-full flex-1 flex-col items-center justify-between py-20 sm:items-start sm:py-36">
         <ProductDisplayPage {...product} />
       </main>
     </div>
