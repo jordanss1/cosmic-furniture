@@ -6,7 +6,7 @@ import LinkGroup from "@/components/ui/LinkGroup";
 
 const Footer = () => {
   return (
-    <footer className="bg-blacks w-full">
+    <footer className="w-full bg-black">
       <div className="container-site mx-auto grid w-full grid-cols-1 gap-14 py-10 md:py-14 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-20 xl:gap-32">
         <div className="">
           <div className="flex w-full flex-col gap-8 lg:max-w-md">

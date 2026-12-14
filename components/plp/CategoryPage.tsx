@@ -1,0 +1,82 @@
+import { Facet, SelectedFacets, SelectedSort, Sort } from "@/types/plp";
+import { BreadcrumbItem } from "@/types/breadcrumb";
+
+import { CategoryContent } from "@/app/[slug]/page";
+import ProductListingPage from "./ProductListingPage";
+import HeaderSpacer from "../layout/header/HeaderSpacer";
+import { products } from "@/lib/products";
+
+type CategoryPageProps = {
+  category: CategoryContent;
+};
+
+const CategoryPage = ({ category }: CategoryPageProps) => {
+  const breadCrumbs: BreadcrumbItem[] = [
+    {
+      link: "/",
+      label: "Home",
+    },
+    {
+      link: `/${category.slug}`,
+      label: category.heading,
+    },
+  ];
+
+  const facets: Facet[] = [
+    {
+      id: "features",
+      label: "Features",
+      type: "checkbox",
+      options: [
+        { label: "GravityNest", value: "gravitynest", count: 2 },
+        { label: "AeroMesh", value: "aeromesh", count: 2 },
+        { label: "MoodGlow", value: "mood-glow", count: 1 },
+      ],
+    },
+    {
+      id: "price-range",
+      label: "Price",
+      type: "range",
+      min: 6000,
+      max: 12000,
+    },
+  ];
+
+  const sortOptions: Sort = [
+    {
+      value: "price-asc",
+      label: "Price Low to High",
+    },
+    {
+      value: "price-desc",
+      label: "Price High to Low",
+    },
+  ];
+
+  const selectedSort: SelectedSort = {
+    value: "price-asc",
+    label: "Price Low to High",
+  };
+
+  const selectedFacets: SelectedFacets = { features: ["gravitynest"] };
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center bg-black font-sans">
+      <HeaderSpacer />
+
+      <main className="container-site flex w-full flex-1 flex-col items-center justify-between py-20 sm:items-start">
+        <ProductListingPage
+          heading={category.heading}
+          description={category.description}
+          products={products}
+          selectedFacets={selectedFacets}
+          selectedSort={selectedSort}
+          breadCrumbs={breadCrumbs}
+          facets={facets}
+          sort={sortOptions}
+        />
+      </main>
+    </div>
+  );
+};
+
+export default CategoryPage;

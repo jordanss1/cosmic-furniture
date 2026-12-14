@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import * as motion from "motion/react-client";
 import {
@@ -21,17 +21,10 @@ type PLPFiltersProps = {
   facets: Facet[];
 };
 
-const subscribeToClient = () => () => {};
-const getClientSnapshot = () => true;
-const getServerSnapshot = () => false;
-
 const PLPFilters = ({ facets }: PLPFiltersProps) => {
   const [isOpen, setIsOpen] = useState(false);
-  const isClient = useSyncExternalStore(
-    subscribeToClient,
-    getClientSnapshot,
-    getServerSnapshot,
-  );
+  const [isClient, setIsClient] = useState(false);
+
   const modalRef = useModalAccessibility<HTMLDivElement>({
     isOpen,
     onClose: () => setIsOpen(false),
@@ -39,6 +32,8 @@ const PLPFilters = ({ facets }: PLPFiltersProps) => {
   });
 
   useEffect(() => {
+    setIsClient(true);
+
     const mediaQuery = window.matchMedia(`(min-width: ${BREAKPOINTS.sm}px)`);
 
     const handleChange = (event: MediaQueryListEvent) => {
@@ -96,6 +91,7 @@ const PLPFilters = ({ facets }: PLPFiltersProps) => {
                   : "pointer-events-none opacity-0",
               )}
             />
+
             <motion.div
               ref={modalRef}
               id="plp-filters"

@@ -1,9 +1,11 @@
-import { Product } from "@/types/product";
+import { PLPProduct } from "@/types/product";
 import { Facet, SelectedFacets, SelectedSort, Sort } from "@/types/plp";
 import { BreadcrumbItem } from "@/types/breadcrumb";
 import BreadCrumbs from "../ui/BreadCrumbs";
 import PLPFilters from "./PLPFilters";
 import PLPSort from "./PLPSort";
+import ProductCard from "../ui/ProductCard";
+import ProductGrid from "../ui/ProductGrid";
 
 type PLPProps = {
   breadCrumbs: BreadcrumbItem[];
@@ -13,7 +15,7 @@ type PLPProps = {
   sort: Sort;
   selectedFacets: SelectedFacets;
   selectedSort: SelectedSort;
-  products: Product[];
+  products: PLPProduct[];
 };
 
 const ProductListingPage = ({
@@ -23,6 +25,7 @@ const ProductListingPage = ({
   facets,
   sort,
   selectedSort,
+  products,
 }: PLPProps) => {
   return (
     <section
@@ -66,6 +69,7 @@ const ProductListingPage = ({
           <PLPFilters facets={facets} />
           <PLPSort sort={sort} selectedSort={selectedSort} />
         </div>
+        <ProductGrid products={products} />
       </div>
     </section>
   );

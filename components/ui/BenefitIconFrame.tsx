@@ -12,9 +12,14 @@ const maskStyles = {
 type BenefitIconFrameProps = {
   children?: ReactNode;
   className?: string;
+  borderWidth?: number;
 };
 
-const BenefitIconFrame = ({ children, className }: BenefitIconFrameProps) => {
+const BenefitIconFrame = ({
+  children,
+  className,
+  borderWidth = 2,
+}: BenefitIconFrameProps) => {
   return (
     <div
       className={cn(
@@ -25,7 +30,7 @@ const BenefitIconFrame = ({ children, className }: BenefitIconFrameProps) => {
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] bg-cosmic-gradient-1"
-        style={{ padding: 2, ...maskStyles }}
+        style={{ padding: borderWidth, ...maskStyles }}
       />
       <div className="absolute inset-0.5 -z-10 rounded-[inherit] bg-cosmic-gradient-1 opacity-35" />
       {children}
