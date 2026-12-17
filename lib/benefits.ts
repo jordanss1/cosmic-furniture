@@ -3,7 +3,7 @@ import type { BenefitValueName } from "@/types/benefit";
 export const benefitImages = {
   aeromesh: "aeromesh.webp",
   "cloudcore-suspension": "cloudcore-suspension1.webp",
-  halopulse: "halopulse2.webp",
+  halopulse: "halopulse1.webp",
   "mood-glow": "moodglow-frame1.webp",
   "orbittilt-balance": "orbittilt4.webp",
   bouncecore: "bouncecore.webp",

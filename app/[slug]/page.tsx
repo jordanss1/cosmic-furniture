@@ -1,9 +1,4 @@
 import { notFound } from "next/navigation";
-import ProductListingPage from "@/components/plp/CategoryPage";
-import HeaderSpacer from "@/components/layout/header/HeaderSpacer";
-import { Facet, SelectedFacets, SelectedSort, Sort } from "@/types/plp";
-import type { BreadcrumbItem } from "@/types/breadcrumb";
-import { products } from "@/lib/products";
 import CategoryPage from "@/components/plp/CategoryPage";
 import ProductPage from "@/components/pdp/ProductPage";
 import { mockProduct, PDPProduct } from "@/types/product";

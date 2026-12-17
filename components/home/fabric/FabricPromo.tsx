@@ -38,7 +38,7 @@ const FabricPromo = ({ items }: { items: FabricItem[] }) => {
     >
       <FabricBackground items={items} activeIndex={activeIndex} />
 
-      <div className="relative z-20 flex flex-1 flex-col gap-20 py-20 sm:gap-36 sm:py-36 lg:gap-0">
+      <div className="relative z-20 flex flex-1 flex-col gap-20 py-20 sm:gap-36 sm:py-36 lg:gap-76">
         <h2
           ref={headingRef}
           id="fabric-heading"
@@ -58,7 +58,7 @@ const FabricPromo = ({ items }: { items: FabricItem[] }) => {
           variants={carouselSlideVariants}
           transition={carouselSlideTransition}
           label="Fabric technologies"
-          className="gap-20 sm:gap-6 lg:gap-0"
+          className="gap-20 sm:gap-6 lg:gap-70"
           renderItem={(item) => (
             <FabricSlide
               {...item}

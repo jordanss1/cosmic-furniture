@@ -4,7 +4,6 @@ import { BreadcrumbItem } from "@/types/breadcrumb";
 import BreadCrumbs from "../ui/BreadCrumbs";
 import PLPFilters from "./PLPFilters";
 import PLPSort from "./PLPSort";
-import ProductCard from "../ui/ProductCard";
 import ProductGrid from "../ui/ProductGrid";
 
 type PLPProps = {
@@ -37,7 +36,7 @@ const ProductListingPage = ({
         aria-hidden="true"
         className="full-bleed-bg pointer-events-none bg-black"
       />
-      <div className="relative z-10 flex w-full flex-col items-center gap-10">
+      <div className="relative z-10 flex w-full flex-col items-center gap-16">
         <BreadCrumbs items={breadCrumbs} />
         <div className="mb-10 flex flex-col items-center gap-8 sm:gap-12">
           <div className="w-fit">
@@ -48,7 +47,7 @@ const ProductListingPage = ({
               <div aria-hidden="true" className="h-1 w-8/10 bg-cosmic-blue-1" />
             </div>
           </div>
-          <div className="max-w-4xl">
+          <div className="mb-6 max-w-4xl">
             <p
               id="plp-description"
               className="sub-heading-expletus text-center"

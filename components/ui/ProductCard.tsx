@@ -2,7 +2,7 @@ import Image from "next/image";
 import { useId } from "react";
 import Price from "./Price";
 import AppLink from "./AppLink";
-import BenefitIconFrame from "./BenefitIconFrame";
+import Badges from "./Badges";
 import { HTMLMotionProps } from "motion/react";
 import * as motion from "motion/react-client";
 
@@ -58,23 +58,10 @@ const ProductCard = ({
           </div>
         </div>
       </AppLink>
-      {badges && badges.length > 0 && (
-        <ul
-          aria-label="Product badges"
-          className="pointer-events-none absolute top-3 right-3 z-20 flex max-w-[calc(100%-1.5rem)] flex-wrap justify-end gap-2"
-        >
-          {badges.map((badge) => (
-            <li key={`${badge.variant}-${badge.label}`}>
-              <BenefitIconFrame
-                borderWidth={3}
-                className="rounded-lg bg-cosmic-black-2/85 px-3 py-2 font-expletus text-[10px] font-semibold tracking-wider text-cosmic-white-1 uppercase"
-              >
-                {badge.label}
-              </BenefitIconFrame>
-            </li>
-          ))}
-        </ul>
-      )}
+      <Badges
+        badges={badges}
+        className="pointer-events-none absolute top-3 right-3 z-20 max-w-[calc(100%-1.5rem)] justify-end"
+      />
       <span
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] [box-shadow:inset_0_0px_3px_color-mix(in_srgb,var(--cosmic-white-1)_40%,transparent)]"

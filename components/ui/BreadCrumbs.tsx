@@ -20,7 +20,7 @@ const BreadCrumbs = ({
   if (items.length === 0) return null;
 
   const textClass = size === "lg" ? "breadcrumb-lg" : "breadcrumb";
-  const separatorSize = size === "lg" ? 18 : 12;
+  const separatorSize = size === "lg" ? 17 : 12;
 
   return (
     <nav aria-label={label} className={cn("w-fit", className)}>
@@ -47,7 +47,7 @@ const BreadCrumbs = ({
                 <Icon
                   name="breadcrumb-separator"
                   size={separatorSize}
-                  className="size-3.5 shrink-0 text-cosmic-white-3 sm:size-5"
+                  className="mx-1 shrink-0 translate-y-0.5 text-cosmic-white-3"
                 />
               )}
             </li>
