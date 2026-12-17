@@ -43,7 +43,7 @@ const DreammaxPromo = () => {
   return (
     <section
       aria-labelledby="dreammax-heading"
-      className="relative flex min-h-250 w-full flex-col py-20 sm:min-h-300 md:min-h-350"
+      className="relative flex min-h-250 w-full flex-col py-20 sm:min-h-300 sm:py-36 md:min-h-350"
     >
       <article
         aria-labelledby="dreammax-heading"

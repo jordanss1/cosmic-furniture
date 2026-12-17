@@ -218,7 +218,7 @@ const RangeFacetOptions = ({ facet, isModal }: RangeFacetOptionsProps) => {
 
       <div
         aria-hidden="true"
-        className="eyebrow -mt-1 flex items-center justify-between"
+        className="eyebrow mt-1 flex items-center justify-between"
       >
         <span>{formatPrice(facet.min)}</span>
         <span>{formatPrice(facet.max)}</span>

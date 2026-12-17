@@ -58,6 +58,9 @@
   .container-site {
     @apply w-full max-w-360 px-5 md:px-14 2xl:px-0;
   }
+  .container-site-pdp {
+    @apply w-full max-w-360 px-5 lg:px-14 2xl:px-0;
+  }
 
   .full-bleed-bg {
     @apply absolute inset-y-0 left-1/2 w-screen -translate-x-1/2;

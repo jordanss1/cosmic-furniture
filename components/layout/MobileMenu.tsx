@@ -315,7 +315,7 @@ function MobileSubmenu({
         onAnimationComplete={onAnimationComplete}
         className="mt-2 overflow-hidden"
       >
-        <div ref={ref} inert={!expanded} aria-hidden={!expanded}>
+        <div ref={ref}>
           <MobileInnerMenu
             expanded={expanded}
             linksVisible={linksVisible}

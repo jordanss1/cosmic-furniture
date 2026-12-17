@@ -1,10 +1,10 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import Svg from "@/components/ui/svg";
 import Image from "next/image";
 import * as motion from "motion/react-client";
-import { useAnimationFrame, useMotionValue } from "motion/react";
+import { useAnimationFrame, useInView, useMotionValue } from "motion/react";
 import usePrefersReducedMotion from "@/hooks/usePrefersReducedMotion";
 
 const SCALE_DURATION = 14;
@@ -14,7 +14,7 @@ const HOVER_ROTATE_DURATION_A = 8;
 const HOVER_ROTATE_DURATION_B = 5;
 
 const BASE_BLUR = 120;
-const ACTIVE_BLUR = 0;
+const SHARP_FADE_DURATION = 0.7;
 
 const SCALE_A = [0.35, 1.4, 0.35];
 const SCALE_B = [1.25, 0.4, 1.25];
@@ -31,9 +31,11 @@ const DreammaxPromoBg = ({ hovered, activeLayer }: DreammaxPromoBgProps) => {
   const rotationA = useMotionValue(0);
   const rotationB = useMotionValue(0);
   const shouldReduceMotion = usePrefersReducedMotion();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const isInView = useInView(containerRef, { margin: "200px" });
 
   useAnimationFrame((_, delta) => {
-    if (shouldReduceMotion) return;
+    if (shouldReduceMotion || !isInView) return;
 
     const speedA =
       360 / (hovered ? HOVER_ROTATE_DURATION_A : ROTATE_DURATION_A);
@@ -72,17 +74,21 @@ const DreammaxPromoBg = ({ hovered, activeLayer }: DreammaxPromoBgProps) => {
     [hovered, shouldReduceMotion],
   );
 
-  const blurA =
-    !shouldReduceMotion && hovered && activeLayer === 0
-      ? ACTIVE_BLUR
-      : BASE_BLUR;
-  const blurB =
-    !shouldReduceMotion && hovered && activeLayer === 1
-      ? ACTIVE_BLUR
-      : BASE_BLUR;
+  const showSharpLayers = hovered && !shouldReduceMotion;
+  const isLayerAActive = showSharpLayers && activeLayer === 0;
+  const isLayerBActive = showSharpLayers && activeLayer === 1;
+  const sharpFadeTransition = {
+    duration: SHARP_FADE_DURATION,
+    ease: "easeInOut" as const,
+  };
+  const blurredOpacityTransition = {
+    duration: hovered ? SHARP_FADE_DURATION : 0,
+    ease: "easeInOut" as const,
+  };
 
   return (
     <div
+      ref={containerRef}
       aria-hidden="true"
       className="full-bleed-bg pointer-events-none overflow-hidden [content-visibility:auto]"
     >
@@ -94,13 +100,17 @@ const DreammaxPromoBg = ({ hovered, activeLayer }: DreammaxPromoBgProps) => {
       <div className="relative h-[60%] overflow-hidden">
         <div className="absolute inset-0">
           <motion.div
-            className="absolute inset-0 transition-[filter] duration-700 ease-in-out"
-            style={{ filter: `blur(${blurA}px)` }}
+            className="absolute inset-0 will-change-transform"
+            style={{ rotate: rotationA }}
             {...scaleAnimationA}
           >
             <motion.div
-              className="absolute inset-0"
-              style={{ rotate: rotationA }}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{ filter: `blur(${BASE_BLUR}px)` }}
+              initial={false}
+              animate={{ opacity: isLayerAActive ? 0 : 1 }}
+              transition={blurredOpacityTransition}
             >
               <Svg
                 name="loopergroup"
@@ -110,16 +120,38 @@ const DreammaxPromoBg = ({ hovered, activeLayer }: DreammaxPromoBgProps) => {
                 svgProps={{ preserveAspectRatio: "xMidYMid slice" }}
               />
             </motion.div>
+
+            {showSharpLayers && (
+              <motion.div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: isLayerAActive ? 1 : 0 }}
+                transition={sharpFadeTransition}
+              >
+                <Svg
+                  name="loopergroup"
+                  startColor="#FF1CF7"
+                  endColor="#00F0FF"
+                  className="absolute inset-0 h-full w-full overflow-visible"
+                  svgProps={{ preserveAspectRatio: "xMidYMid slice" }}
+                />
+              </motion.div>
+            )}
           </motion.div>
 
           <motion.div
-            className="absolute inset-0 transition-[filter] duration-700 ease-in-out"
-            style={{ filter: `blur(${blurB}px)` }}
+            className="absolute inset-0 will-change-transform"
+            style={{ rotate: rotationB }}
             {...scaleAnimationB}
           >
             <motion.div
-              className="absolute inset-0"
-              style={{ rotate: rotationB }}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{ filter: `blur(${BASE_BLUR}px)` }}
+              initial={false}
+              animate={{ opacity: isLayerBActive ? 0 : 1 }}
+              transition={blurredOpacityTransition}
             >
               <Svg
                 name="loopergroup"
@@ -129,6 +161,24 @@ const DreammaxPromoBg = ({ hovered, activeLayer }: DreammaxPromoBgProps) => {
                 svgProps={{ preserveAspectRatio: "xMidYMid slice" }}
               />
             </motion.div>
+
+            {showSharpLayers && (
+              <motion.div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: isLayerBActive ? 1 : 0 }}
+                transition={sharpFadeTransition}
+              >
+                <Svg
+                  name="loopergroup"
+                  startColor="#FF1CF7"
+                  endColor="#00F0FF"
+                  className="absolute inset-0 h-full w-full overflow-visible"
+                  svgProps={{ preserveAspectRatio: "xMidYMid slice" }}
+                />
+              </motion.div>
+            )}
           </motion.div>
         </div>
 

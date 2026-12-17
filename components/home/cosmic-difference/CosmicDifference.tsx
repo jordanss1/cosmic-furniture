@@ -11,7 +11,7 @@ const CosmicDifference = () => {
   return (
     <section
       aria-labelledby="cosmic-difference-heading"
-      className="relative flex w-full flex-col items-center gap-16 py-20 sm:min-h-[90vh] sm:gap-36 sm:py-40"
+      className="relative flex w-full flex-col items-center gap-16 py-20 sm:min-h-[90vh] sm:gap-36 sm:py-36 sm:py-40"
     >
       <div className="z-40 flex max-w-6xl flex-col items-center gap-12 text-center">
         <h2

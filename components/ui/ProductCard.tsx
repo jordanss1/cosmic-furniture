@@ -2,11 +2,14 @@ import Image from "next/image";
 import { useId } from "react";
 import Price from "./Price";
 import AppLink from "./AppLink";
-import { HTMLMotionProps, motion } from "motion/react";
-import { cn } from "@/lib/utils";
-import type { Product } from "@/types/product";
+import Badges from "./Badges";
+import { HTMLMotionProps } from "motion/react";
+import * as motion from "motion/react-client";
 
-export type ProductCardProps = HTMLMotionProps<"article"> & Product;
+import { cn } from "@/lib/utils";
+import type { PLPProduct } from "@/types/product";
+
+export type ProductCardProps = HTMLMotionProps<"article"> & PLPProduct;
 
 const ProductCard = ({
   image,
@@ -14,6 +17,7 @@ const ProductCard = ({
   description,
   price,
   href,
+  badges,
   className,
   ...rest
 }: ProductCardProps) => {
@@ -54,6 +58,10 @@ const ProductCard = ({
           </div>
         </div>
       </AppLink>
+      <Badges
+        badges={badges}
+        className="pointer-events-none absolute top-3 right-3 z-20 max-w-[calc(100%-1.5rem)] justify-end"
+      />
       <span
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] [box-shadow:inset_0_0px_3px_color-mix(in_srgb,var(--cosmic-white-1)_40%,transparent)]"
