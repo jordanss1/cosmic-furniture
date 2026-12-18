@@ -30,7 +30,7 @@ const FabricSlide = ({
   return (
     <div className="relative mx-auto flex h-full w-full max-w-5xl -translate-y-10 flex-col items-center justify-center gap-12">
       <Image
-        src={image}
+        src={`${process.env.NEXT_PUBLIC_MEDIA_URL}${image}`}
         alt=""
         width={imageWidth}
         height={imageHeight}

@@ -6,6 +6,8 @@ import { BreadcrumbItem } from "@/types/breadcrumb";
 type ProductPageProps = { product: PDPProduct };
 
 const ProductPage = ({ product }: ProductPageProps) => {
+  const categoryName = product.category.name;
+
   const breadCrumbs: BreadcrumbItem[] = [
     {
       link: "/",
@@ -13,7 +15,9 @@ const ProductPage = ({ product }: ProductPageProps) => {
     },
     {
       link: `/${product.category.slug}`,
-      label: product.category.name,
+      label:
+        categoryName[0].toUpperCase() +
+        categoryName.slice(1, categoryName.length),
     },
     {
       link: `/${product.category.slug}/${product.slug}`,

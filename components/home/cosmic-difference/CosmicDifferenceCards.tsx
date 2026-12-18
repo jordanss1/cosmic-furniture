@@ -69,6 +69,10 @@ const CosmicDifferenceCards = ({
 }: CosmicDifferenceCardsProps) => {
   const [activeIndex, setActiveIndex] = useState(0);
 
+  const cardSrcUrl = `${process.env.NEXT_PUBLIC_MEDIA_URL}${cardSrc}`;
+  const neutronImageUrl = `${process.env.NEXT_PUBLIC_MEDIA_URL}${neutronImage}`;
+  const starphaseImageUrl = `${process.env.NEXT_PUBLIC_MEDIA_URL}${starphaseImage}`;
+
   const cards: CosmicDifferenceCardItem[] = [
     {
       id: "customers",
@@ -101,12 +105,12 @@ const CosmicDifferenceCards = ({
           </CardHeading>
           <div className="relative flex-1">
             <MaterialTag
-              image={neutronImage}
+              image={neutronImageUrl}
               name="NeutronWeave™"
               align="right"
             />
             <MaterialTag
-              image={starphaseImage}
+              image={starphaseImageUrl}
               name="StarPhase™"
               align="left"
             />
@@ -152,7 +156,7 @@ const CosmicDifferenceCards = ({
           <BorderRing visible className="z-100" borderWidth={1} />
           <div className="absolute inset-0">
             <div className="relative z-20 h-full w-full bg-linear-to-l from-[#66666600] from-40% to-black/50 to-70%" />
-            <Image fill className="z-10 object-cover" src={cardSrc} alt="" />
+            <Image fill className="z-10 object-cover" src={cardSrcUrl} alt="" />
           </div>
         </CardShell>
       ),

@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useRef } from "react";
-import Svg from "@/components/ui/svg";
 import Image from "next/image";
 import * as motion from "motion/react-client";
 import { useAnimationFrame, useInView, useMotionValue } from "motion/react";
@@ -20,6 +19,29 @@ const SCALE_A = [0.35, 1.4, 0.35];
 const SCALE_B = [1.25, 0.4, 1.25];
 const HOVER_SCALE_A = SCALE_A.map((value) => value + 0.5);
 const HOVER_SCALE_B = SCALE_B.map((value) => value + 0.5);
+
+// Rasterized from LoopergroupSvg so the hover layers are cached bitmaps instead
+// of large inline SVG trees being re-rasterized every animation frame.
+const LOOPER_IMAGE = "/images/dreammax-loops.webp";
+const LOOPER_VIEWBOX = 1850;
+
+const LooperImage = ({ blurred = false }: { blurred?: boolean }) => (
+  <svg
+    viewBox={`0 0 ${LOOPER_VIEWBOX} ${LOOPER_VIEWBOX}`}
+    preserveAspectRatio="xMidYMid slice"
+    fill="none"
+    aria-hidden="true"
+    className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+    style={blurred ? { filter: `blur(${BASE_BLUR}px)` } : undefined}
+  >
+    <image
+      href={LOOPER_IMAGE}
+      width={LOOPER_VIEWBOX}
+      height={LOOPER_VIEWBOX}
+      preserveAspectRatio="none"
+    />
+  </svg>
+);
 
 type DreammaxPromoBgProps = {
   hovered: boolean;
@@ -112,30 +134,18 @@ const DreammaxPromoBg = ({ hovered, activeLayer }: DreammaxPromoBgProps) => {
               animate={{ opacity: isLayerAActive ? 0 : 1 }}
               transition={blurredOpacityTransition}
             >
-              <Svg
-                name="loopergroup"
-                startColor="#FF1CF7"
-                endColor="#00F0FF"
-                className="absolute inset-0 h-full w-full overflow-visible"
-                svgProps={{ preserveAspectRatio: "xMidYMid slice" }}
-              />
+              <LooperImage blurred />
             </motion.div>
 
             {showSharpLayers && (
               <motion.div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0"
+                className="will-change-opacity pointer-events-none absolute inset-0"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: isLayerAActive ? 1 : 0 }}
                 transition={sharpFadeTransition}
               >
-                <Svg
-                  name="loopergroup"
-                  startColor="#FF1CF7"
-                  endColor="#00F0FF"
-                  className="absolute inset-0 h-full w-full overflow-visible"
-                  svgProps={{ preserveAspectRatio: "xMidYMid slice" }}
-                />
+                <LooperImage />
               </motion.div>
             )}
           </motion.div>
@@ -153,30 +163,18 @@ const DreammaxPromoBg = ({ hovered, activeLayer }: DreammaxPromoBgProps) => {
               animate={{ opacity: isLayerBActive ? 0 : 1 }}
               transition={blurredOpacityTransition}
             >
-              <Svg
-                name="loopergroup"
-                startColor="#FF1CF7"
-                endColor="#00F0FF"
-                className="absolute inset-0 h-full w-full overflow-visible"
-                svgProps={{ preserveAspectRatio: "xMidYMid slice" }}
-              />
+              <LooperImage blurred />
             </motion.div>
 
             {showSharpLayers && (
               <motion.div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0"
+                className="will-change-opacity pointer-events-none absolute inset-0"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: isLayerBActive ? 1 : 0 }}
                 transition={sharpFadeTransition}
               >
-                <Svg
-                  name="loopergroup"
-                  startColor="#FF1CF7"
-                  endColor="#00F0FF"
-                  className="absolute inset-0 h-full w-full overflow-visible"
-                  svgProps={{ preserveAspectRatio: "xMidYMid slice" }}
-                />
+                <LooperImage />
               </motion.div>
             )}
           </motion.div>

@@ -101,7 +101,7 @@ const Menu = () => {
                     width={200}
                     height={250}
                     alt=""
-                    src={hoveredLinkImage}
+                    src={`${process.env.NEXT_PUBLIC_MEDIA_URL}${hoveredLinkImage}`}
                   />
                 </motion.div>
               )}

@@ -35,7 +35,7 @@ const PromoCard = ({
   const content = (
     <>
       <Image
-        src={image}
+        src={`${process.env.NEXT_PUBLIC_MEDIA_URL}${image}`}
         alt=""
         fill
         sizes="(min-width: 512px) 512px, 100vw"

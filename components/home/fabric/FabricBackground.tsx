@@ -45,7 +45,7 @@ const FabricBackground = ({ items, activeIndex }: FabricBackgroundProps) => {
         >
           <Image
             fill
-            src={item.background}
+            src={`${process.env.NEXT_PUBLIC_MEDIA_URL}${item.background}`}
             alt=""
             sizes="100vw"
             className="object-cover"

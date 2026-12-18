@@ -28,13 +28,11 @@ import Icon from "@/components/ui/icon";
 import BenefitIconList, { benefitNames } from "@/components/ui/BenefitIconList";
 import type { PromoChairConfig, PromoChairName } from "@/types/promo";
 
-const media = process.env.NEXT_PUBLIC_MEDIA_URL;
-
 let suppressPreviewOpenUntil = 0;
 
 const chairConfigs: Record<PromoChairName, PromoChairConfig> = {
   starsoft: {
-    image: `${media}/chairs/starsoft/svg/promo1.webp`,
+    image: `/chairs/starsoft/svg/promo1.webp`,
     wrapperClassName:
       "bottom-92 -left-4 xs:bottom-80 sm:bottom-64 md:bottom-48 md:-left-10 lg:-bottom-8 lg:-left-20 xl:bottom-0 2xl:-left-50",
     shadowClassName: "-bottom-10 left-10 h-1/2 w-full bg-black/80 blur-xl",
@@ -54,8 +52,8 @@ const chairConfigs: Record<PromoChairName, PromoChairConfig> = {
     },
   },
   "starthrone-elite": {
-    image: `${media}/chairs/starthrone-elite/svg/promo1.webp`,
-    mobileImage: `${media}/chairs/starthrone-elite/svg/promo2.webp`,
+    image: `/chairs/starthrone-elite/svg/promo1.webp`,
+    mobileImage: `/chairs/starthrone-elite/svg/promo2.webp`,
     wrapperClassName:
       "bottom-148 left-32 z-10 translate-y-4 xs:bottom-132 xs:left-[45%] sm:bottom-124 md:bottom-104 lg:bottom-84 lg:left-[48%] lg:-translate-x-1/2 xl:bottom-80 xl:left-1/2 2xl:bottom-82",
     shadowClassName: "-bottom-10 left-22 z-20 h-1/2 w-3/4 bg-black/80 blur-xl",
@@ -74,7 +72,7 @@ const chairConfigs: Record<PromoChairName, PromoChairConfig> = {
     },
   },
   starthrone: {
-    image: `${media}/chairs/starthrone/svg/promo1.webp`,
+    image: `/chairs/starthrone/svg/promo1.webp`,
     wrapperClassName:
       "-right-8 bottom-12 z-10 xs:bottom-4 sm:-bottom-8 lg:right-0 lg:bottom-20 xl:-right-14 xl:bottom-14 2xl:-right-18 2xl:bottom-20",
     shadowClassName: "-bottom-5 left-20 z-0 h-1/2 w-3/4 bg-black/80 blur-2xl",
@@ -111,10 +109,11 @@ const PromoChair = ({ name }: { name: PromoChairName }) => {
   const width = useViewportWidth();
   const isMobile = width <= BREAKPOINTS.lg;
 
-  const image =
+  const imagePath =
     width > 0 && isMobile && config.mobileImage
       ? config.mobileImage
       : config.image;
+  const image = `${process.env.NEXT_PUBLIC_MEDIA_URL}${imagePath}`;
 
   const previewId = `promo-preview-${name}`;
   const previewHeadingId = `${previewId}-heading`;
