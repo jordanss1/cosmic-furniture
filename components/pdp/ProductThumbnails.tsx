@@ -49,7 +49,7 @@ const Thumbnail = ({ item, index, isSelected, onSelect }: ThumbnailProps) => {
         <Image
           className="pointer-events-none h-auto w-24 rounded-md object-cover transition-transform duration-500 ease-out group-hover:scale-120"
           alt=""
-          src={item.src}
+          src={`${process.env.NEXT_PUBLIC_MEDIA_URL}${item.src}`}
           width={73}
           height={54}
           priority
@@ -59,10 +59,9 @@ const Thumbnail = ({ item, index, isSelected, onSelect }: ThumbnailProps) => {
         <>
           <video
             className="pointer-events-none aspect-73/54 h-auto w-24 rounded-md bg-black object-cover"
-            src={item.src}
+            src={`${process.env.NEXT_PUBLIC_MEDIA_PUBLIC_URL}${item.src}`}
             muted
             playsInline
-            autoPlay
             preload="metadata"
             aria-hidden="true"
             loop

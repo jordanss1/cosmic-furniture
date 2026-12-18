@@ -43,9 +43,13 @@ export type ProductMediaItem =
       src: string;
     };
 
+export type ProductModel =
+  "starthrone" | "novafloat" | "novafloat-ii" | "celestia";
+
 export type PDPProduct = {
   name: string;
   slug: string;
+  model: ProductModel;
   eyebrow: string;
   description: string;
   price: number;
@@ -59,18 +63,23 @@ export type PDPProduct = {
   badges?: ProductBadge[];
 };
 
-const imageUrlRoot = process.env.MEDIA_URL;
-const videoUrlRoot = process.env.MEDIA_PUBLIC_URL;
+export type PDPPromo = {
+  model: ProductModel;
+  heading: string;
+  preHeading: string;
+  image: string;
+};
 
 export const mockProduct: PDPProduct = {
   name: "StarThrone Elite",
   slug: "starthrone-elite",
+  model: "starthrone",
   eyebrow: "COMMAND SEATING",
   description:
     "Adaptive upholstery and a responsive balancing core create a weightless recline, delivering an immersive seating experience inspired by luxury spacecraft lounges. A reactive frame responds to movement and ambient light, giving this sculptural statement piece a commanding presence in any interior.",
   price: 9800,
   category: {
-    name: "Chairs",
+    name: "chairs",
     slug: "chairs",
   },
   badges: [{ label: "new", variant: "new" }],
@@ -81,7 +90,7 @@ export const mockProduct: PDPProduct = {
         "Feels cool in summer, warm in winter, and impossibly soft all year round with temperature-adaptive NeutronWeave™ upholstery.",
       visual: {
         type: "image",
-        src: `${imageUrlRoot}/logos/neutron-weave/neutron-weave.webp`,
+        src: `/logos/neutron-weave/neutron-weave.webp`,
       },
     },
     {
@@ -90,7 +99,7 @@ export const mockProduct: PDPProduct = {
         "OrbitTilt Balance™ responds naturally to posture changes, keeping every position balanced and supported.",
       visual: {
         type: "image",
-        src: `${imageUrlRoot}/logos/orbittilt-balance/orbittilt4.webp`,
+        src: `/logos/orbittilt-balance/orbittilt4.webp`,
       },
     },
     {
@@ -99,7 +108,7 @@ export const mockProduct: PDPProduct = {
         "HaloPulse Frame™ creates a cinematic atmosphere around the chair, making it feel alive within the room.",
       visual: {
         type: "image",
-        src: `${imageUrlRoot}/logos/halopulse/halopulse1.webp`,
+        src: `/logos/halopulse/halopulse1.webp`,
       },
     },
     {
@@ -122,12 +131,21 @@ export const mockProduct: PDPProduct = {
     },
   ],
   images: [
-    `${imageUrlRoot}/chairs/starthrone-elite/1.webp`,
-    `${imageUrlRoot}/chairs/starthrone-elite/2.webp`,
-    `${imageUrlRoot}/chairs/starthrone-elite/3.webp`,
-    `${imageUrlRoot}/chairs/starthrone-elite/4.webp`,
-    `${imageUrlRoot}/chairs/starthrone-elite/5.webp`,
-    `${imageUrlRoot}/chairs/starthrone-elite/6.webp`,
+    `/chairs/starthrone-elite/1.webp`,
+    `/chairs/starthrone-elite/2.webp`,
+    `/chairs/starthrone-elite/3.webp`,
+    `/chairs/starthrone-elite/4.webp`,
+    `/chairs/starthrone-elite/5.webp`,
+    `/chairs/starthrone-elite/6.webp`,
   ],
-  videos: [`${videoUrlRoot}/chairs/starthrone-elite/videos/1.mp4`],
+  videos: [`/chairs/starthrone-elite/videos/1.mp4`],
 };
+
+export const pdpPromos = [
+  {
+    model: "starthrone",
+    heading: "Distinctive design, exceptional comfort and effortless movement",
+    preHeading: "Meet StarThrone",
+    image: `/chairs/promo.webp`,
+  },
+];

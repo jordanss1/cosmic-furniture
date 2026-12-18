@@ -77,12 +77,18 @@ jobs:
           DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
           APP_ID: ${{ secrets.DOKPLOY_STAGING_APP_ID }}
         run: |
-          curl --fail-with-body --request POST \
+          if ! curl --silent --show-error \
+            --output /dev/null \
+            --fail \
+            --request POST \
             "$DOKPLOY_URL/api/application.deploy" \
             --header "accept: application/json" \
             --header "Content-Type: application/json" \
             --header "x-api-key: $DOKPLOY_API_KEY" \
-            --data "{\"applicationId\":\"$APP_ID\"}"
+            --data "{\"applicationId\":\"$APP_ID\"}" 2>/dev/null; then
+              echo "Dokploy deployment request failed."
+              exit 1
+          fi
 
   # deploy-production:
   #   name: Deploy to production

@@ -13,7 +13,7 @@ import {
 
 const NavLinks = () => {
   const { textScale, iconScale } = useHeader();
-  const { isMenuOpen, openMenu } = useMenu();
+  const { isMenuOpen, openMenu, closeMenu } = useMenu();
 
   const iconCounterScale = useTransform<number, number>(
     [iconScale, textScale],
@@ -33,6 +33,7 @@ const NavLinks = () => {
             href="/all-furniture"
             onPointerEnter={openMenu}
             onFocus={openMenu}
+            onClick={closeMenu}
             aria-expanded={isMenuOpen}
             aria-controls="menu"
           >
@@ -58,21 +59,21 @@ const NavLinks = () => {
           </AppLink>
         </li>
         <li>
-          <AppLink className="link" href="/chairs">
+          <AppLink className="link" href="/chairs" onClick={closeMenu}>
             <motion.span className="inline-block" style={{ scale: textScale }}>
               Chairs
             </motion.span>
           </AppLink>
         </li>
         <li>
-          <AppLink className="link" href="/sofas">
+          <AppLink className="link" href="/sofas" onClick={closeMenu}>
             <motion.span className="inline-block" style={{ scale: textScale }}>
               Sofas
             </motion.span>
           </AppLink>
         </li>
         <li>
-          <AppLink className="link" href="/beds">
+          <AppLink className="link" href="/beds" onClick={closeMenu}>
             <motion.span className="inline-block" style={{ scale: textScale }}>
               Beds
             </motion.span>

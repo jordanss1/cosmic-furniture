@@ -1,11 +1,26 @@
+"use client";
 import Image from "next/image";
 import Icon from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 import type { PDPProductBenefit } from "@/types/product";
+import {
+  animate,
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+} from "motion/react";
+import { useEffect, useRef, type Ref } from "react";
+import { INTERVAL_LENGTH } from "../ui/BenefitSlide";
+import useViewportWidth, { BREAKPOINTS } from "@/hooks/useViewportWidth";
 
 type ProductBenefitsProps = {
   benefits: PDPProductBenefit[];
   className?: string;
+  vertical?: boolean;
+  carousel?: boolean;
+  selectedIndex?: number;
+  handleClick?: (i: number) => void;
+  listRef?: Ref<HTMLUListElement>;
 };
 
 const BenefitVisual = ({ visual }: { visual: PDPProductBenefit["visual"] }) => (
@@ -17,7 +32,7 @@ const BenefitVisual = ({ visual }: { visual: PDPProductBenefit["visual"] }) => (
       <Icon name={visual.name} size={28} />
     ) : (
       <Image
-        src={visual.src}
+        src={`${process.env.NEXT_PUBLIC_MEDIA_URL}${visual.src}`}
         alt=""
         width={36}
         height={36}
@@ -27,26 +42,130 @@ const BenefitVisual = ({ visual }: { visual: PDPProductBenefit["visual"] }) => (
   </span>
 );
 
-const ProductBenefits = ({ benefits, className }: ProductBenefitsProps) => {
+const ProductBenefits = ({
+  benefits,
+  className,
+  vertical = false,
+  carousel = false,
+  handleClick,
+  selectedIndex,
+  listRef,
+}: ProductBenefitsProps) => {
   if (benefits.length === 0) return null;
+
+  const _handleClick = handleClick ? (i: number) => handleClick(i) : () => {};
 
   return (
     <ul
+      ref={listRef}
       role="list"
       aria-label="Product benefits"
-      className={cn("flex flex-col gap-6", className)}
+      className={cn(
+        "grid gap-6 sm:auto-rows-fr lg:grid-cols-1",
+        carousel && "max-lg:flex max-lg:touch-pan-y max-sm:gap-1.5",
+        className,
+      )}
     >
-      {benefits.map((benefit) => (
-        <li key={benefit.title} className="flex flex-col gap-2">
-          <div className="flex items-center gap-3">
-            <BenefitVisual visual={benefit.visual} />
-            <h3 className="body font-semibold">{benefit.title}</h3>
+      {benefits.map((benefit, i) =>
+        vertical ? (
+          <div
+            className={cn(
+              "grid h-full grid-cols-1 gap-4 lg:grid-cols-[auto_1fr]",
+              carousel && "w-full shrink-0 sm:w-69 lg:w-auto",
+            )}
+            key={benefit.title}
+          >
+            {selectedIndex !== undefined && (
+              <BenefitProgress index={i} selectedIndex={selectedIndex} />
+            )}
+
+            <li
+              onClick={() => _handleClick(i)}
+              className="flex h-full flex-col justify-center gap-2"
+            >
+              <div className="flex flex-col items-start gap-3">
+                <BenefitVisual visual={benefit.visual} />
+                <h3 className="body font-semibold">{benefit.title}</h3>
+              </div>
+              <p className="body text-cosmic-white-2">{benefit.description}</p>
+            </li>
           </div>
-          <p className="body text-cosmic-white-2">{benefit.description}</p>
-        </li>
-      ))}
+        ) : (
+          <li
+            key={benefit.title}
+            onClick={() => _handleClick(i)}
+            className="flex h-full flex-col gap-2"
+          >
+            <div className="flex items-center gap-3">
+              <BenefitVisual visual={benefit.visual} />
+              <h3 className="body font-semibold">{benefit.title}</h3>
+            </div>
+            <p className="body text-cosmic-white-2">{benefit.description}</p>
+          </li>
+        ),
+      )}
     </ul>
   );
 };
 
 export default ProductBenefits;
+
+type BenefitProgressProps = {
+  selectedIndex: number;
+  index: number;
+};
+
+const BenefitProgress = ({ selectedIndex, index }: BenefitProgressProps) => {
+  const progress = useMotionValue(0);
+  const previousSelectedIndex = useRef<number | null>(null);
+  const width = useViewportWidth();
+  const isTablet = width <= BREAKPOINTS.lg;
+
+  const directionString = isTablet ? "to right" : "to bottom";
+
+  const background = useMotionTemplate`
+  linear-gradient(
+    ${directionString},
+    var(--cosmic-blue-1) ${progress}%,
+    rgba(255, 255, 255, 0.3) ${progress}%
+  )
+`;
+
+  useEffect(() => {
+    const isSelected = selectedIndex === index;
+    const isPastThisIndex = selectedIndex > index;
+    const previousIndex = previousSelectedIndex.current;
+    previousSelectedIndex.current = selectedIndex;
+
+    if (isPastThisIndex) {
+      progress.set(100);
+      return;
+    }
+
+    if (!isSelected) {
+      progress.set(0);
+      return;
+    }
+
+    const wrappedBackToStart =
+      previousIndex !== null && previousIndex > selectedIndex;
+
+    if (wrappedBackToStart) {
+      progress.set(0);
+    }
+
+    const controls = animate(progress, 100, {
+      duration: INTERVAL_LENGTH / 1000,
+      ease: "linear",
+    });
+
+    return () => controls.stop();
+  }, [selectedIndex, progress, index]);
+
+  return (
+    <motion.div
+      style={{ background }}
+      className="h-px w-full lg:h-full lg:w-0.5"
+    />
+  );
+};

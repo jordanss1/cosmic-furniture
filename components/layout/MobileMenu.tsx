@@ -363,7 +363,7 @@ const promoList = [
   {
     heading: "StarThrone Series",
     href: "/chairs",
-    image: `${process.env.NEXT_PUBLIC_MEDIA_URL}/chairs/starthrone-elite/1.webp`,
+    image: `/chairs/starthrone-elite/1.webp`,
     className: "aspect-17/9 w-full",
     imageClassName:
       "object-[40%_65%] origin-[100%_center] scale-[1.4] xs:scale-[1.35]",
@@ -373,7 +373,7 @@ const promoList = [
   {
     heading: "NovaFloat II Collection",
     href: "/sofas",
-    image: `${process.env.NEXT_PUBLIC_MEDIA_URL}/sofas/novafloat-ii/4.webp`,
+    image: `/sofas/novafloat-ii/4.webp`,
     className: "aspect-17/9 w-full",
     imageClassName:
       "object-cover object-[70%_center] origin-[45%_center] [transform:scale(-1.3,1.3)]",
@@ -382,7 +382,7 @@ const promoList = [
   {
     heading: "Celestia Float",
     href: "/beds",
-    image: `${process.env.NEXT_PUBLIC_MEDIA_URL}/beds/celestia-float/4.webp`,
+    image: `/beds/celestia-float/4.webp`,
     className: "aspect-17/9 w-full",
     imageClassName: "object-[80%_center] origin-[40%_30%] scale-[1.5]",
     headingClassName: "promo max-w-46 self-start mr-auto text-left",

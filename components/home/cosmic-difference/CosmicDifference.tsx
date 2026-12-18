@@ -3,10 +3,10 @@ import Image from "next/image";
 import CosmicDifferenceCards from "./CosmicDifferenceCards";
 
 const CosmicDifference = () => {
-  const bgSrc = `${process.env.MEDIA_URL}/sets/sky photo set background3.webp`;
-  const cardSrc = `${process.env.MEDIA_URL}/chairs/starsoft/4.webp`;
-  const neutronImage = `${process.env.MEDIA_URL}/logos/neutron-weave/${benefitImages["neutron-weave"]}?hi=1`;
-  const starphaseImage = `${process.env.MEDIA_URL}/logos/starphase-cooling/${benefitImages["starphase-cooling"]}`;
+  const bgSrc = "/sets/sky photo set background3.webp";
+  const cardSrc = "/chairs/starsoft/4.webp";
+  const neutronImage = `/logos/neutron-weave/${benefitImages["neutron-weave"]}?hi=1`;
+  const starphaseImage = `/logos/starphase-cooling/${benefitImages["starphase-cooling"]}`;
 
   return (
     <section
@@ -32,7 +32,12 @@ const CosmicDifference = () => {
       />
       <div aria-hidden="true" className="full-bleed-bg pointer-events-none">
         <div className="from-black/40w relative z-20 h-full w-full bg-linear-to-b from-10% to-black/60 to-35%" />
-        <Image alt="" fill className="z-10 w-full object-cover" src={bgSrc} />
+        <Image
+          alt=""
+          fill
+          className="z-10 w-full object-cover"
+          src={`${process.env.MEDIA_URL}${bgSrc}`}
+        />
       </div>
     </section>
   );
