@@ -25,9 +25,6 @@ type ProductGalleryTrackProps = {
 
 const MotionImage = motion.create(Image);
 
-const getResponsiveImageSrc = (src: string, isTall: boolean) =>
-  isTall ? src.replace(/\.webp$/i, "-tall.webp") : src;
-
 const ProductGalleryTrack = ({
   media,
   selectedIndex,
@@ -116,7 +113,7 @@ const ProductGalleryTrack = ({
         {media.map((item) =>
           item.type === "image" ? (
             <MotionImage
-              key={item.src}
+              key={item.src.wide}
               initial={false}
               className={cn(
                 "w-full shrink-0 rounded-md object-cover",
@@ -125,10 +122,9 @@ const ProductGalleryTrack = ({
                   : "aspect-585/777 sm:aspect-777/549 lg:aspect-585/777",
               )}
               alt=""
-              src={`${process.env.NEXT_PUBLIC_MEDIA_URL}${getResponsiveImageSrc(
-                item.src,
-                useTallImage,
-              )}`}
+              src={`${process.env.NEXT_PUBLIC_MEDIA_URL}${
+                useTallImage ? item.src.tall : item.src.wide
+              }`}
               width={useTallImage ? 585 : 777}
               height={useTallImage ? 777 : 585}
               priority

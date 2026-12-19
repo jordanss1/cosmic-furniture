@@ -1,4 +1,5 @@
 import { BenefitLabelName, BenefitValueName } from "./benefit";
+import type { ProductModel } from "./product";
 
 export type CheckboxFacet<
   T extends string = string,
@@ -32,14 +33,16 @@ export type SelectedSort = SortOption | null;
 export type Sort = SortOption[];
 
 export type FeatureFacet = CheckboxFacet<BenefitValueName, BenefitLabelName>;
+export type ModelFacet = CheckboxFacet<ProductModel>;
 export type PriceRangeFacet = RangeFacet;
 
 export type SelectedFacets = {
   features?: FeatureFacet["options"][number]["value"][];
+  model?: ModelFacet["options"][number]["value"][];
   priceRange?: {
     min: number | null;
     max: number | null;
   };
 } | null;
 
-export type Facet = FeatureFacet | PriceRangeFacet;
+export type Facet = FeatureFacet | ModelFacet | PriceRangeFacet;

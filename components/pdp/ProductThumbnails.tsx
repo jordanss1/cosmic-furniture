@@ -49,7 +49,7 @@ const Thumbnail = ({ item, index, isSelected, onSelect }: ThumbnailProps) => {
         <Image
           className="pointer-events-none h-auto w-24 rounded-md object-cover transition-transform duration-500 ease-out group-hover:scale-120"
           alt=""
-          src={`${process.env.NEXT_PUBLIC_MEDIA_URL}${item.src}`}
+          src={`${process.env.NEXT_PUBLIC_MEDIA_URL}${item.src.wide}`}
           width={73}
           height={54}
           priority
@@ -71,7 +71,7 @@ const Thumbnail = ({ item, index, isSelected, onSelect }: ThumbnailProps) => {
             className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center"
           >
             <span className="flex size-7 items-center justify-center rounded-full bg-black/60">
-              <span className="ml-0.5 block h-0 w-0 border-y-[5px] border-l-[8px] border-y-transparent border-l-cosmic-white-1" />
+              <span className="border-l-8px ml-0.5 block h-0 w-0 border-y-[5px] border-y-transparent border-l-cosmic-white-1" />
             </span>
           </span>
         </>
@@ -98,7 +98,9 @@ const DesktopThumbnails = ({
   return (
     <div className="flex h-full w-24 flex-col gap-1.5">
       {media.map((item, index) => (
-        <Fragment key={`${item.type}-${item.src}`}>
+        <Fragment
+          key={`${item.type}-${item.type === "image" ? item.src.wide : item.src}`}
+        >
           {index > 0 &&
             item.type === "video" &&
             media[index - 1].type === "image" && <Separator className="my-1" />}
@@ -152,13 +154,14 @@ const MobileThumbnails = ({
     if (!emblaApi) return;
     emblaApi.scrollTo(selectedIndex);
   }, [emblaApi, selectedIndex]);
-  console.log(media);
   return (
     <div className="relative w-full">
       <div ref={viewportRef} className="overflow-x-hidden">
         <div className="flex touch-pan-y gap-1.5">
           {media.map((item, index) => (
-            <Fragment key={`${item.type}-${item.src}`}>
+            <Fragment
+              key={`${item.type}-${item.type === "image" ? item.src.wide : item.src}`}
+            >
               {index > 0 &&
                 item.type === "video" &&
                 media[index - 1].type === "image" && (

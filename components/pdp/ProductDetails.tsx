@@ -11,13 +11,13 @@ import ProductBenefits from "./ProductBenefits";
 
 type ProductDetailsProps = Pick<
   PDPProduct,
-  "name" | "eyebrow" | "description" | "price" | "benefits" | "badges"
+  "name" | "eyebrow" | "longDescription" | "price" | "benefits" | "badges"
 >;
 
 const ProductDetails = ({
   name,
   eyebrow,
-  description,
+  longDescription,
   price,
   benefits,
   badges,
@@ -33,7 +33,7 @@ const ProductDetails = ({
             <span className="pre-heading-product">{eyebrow}</span>
             <h1 className="h4-medium font-sans">{name}</h1>
           </div>
-          <p className="body mb-4">{description}</p>
+          <p className="body mb-4">{longDescription}</p>
           <div className="mb-5">
             <Price price={price} />
           </div>

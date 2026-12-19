@@ -1,6 +1,9 @@
 "use client";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import * as motion from "motion/react-client";
 import { useCart } from "../context/CartProvider";
+import { parsePrice } from "@/lib/price";
 import {
   cartCheckoutButtonVariants,
   cartDrawerTransition,
@@ -24,12 +27,58 @@ import Button from "../ui/Button";
 import { Fragment } from "react/jsx-runtime";
 import { useModalAccessibility } from "@/hooks/useModalAccessibility";
 
+const CHECKOUT_DELAY = 1000;
+const ORDER_NUMBER_STORAGE_KEY = "cosmic-order-number";
+
 const CartDrawerClient = () => {
-  const { isCartOpen, toggleCart, items } = useCart();
+  const router = useRouter();
+  const { isCartOpen, toggleCart, closeCart, items } = useCart();
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
+  const checkoutTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const drawerRef = useModalAccessibility<HTMLDivElement>({
     isOpen: isCartOpen,
     onClose: toggleCart,
   });
+
+  const subtotal = items.reduce(
+    (total, item) => total + parsePrice(item.price) * item.quantity,
+    0,
+  );
+  const shipping = 60;
+  const tax = subtotal * 0.2;
+  const total = subtotal + shipping + tax;
+
+  useEffect(() => {
+    return () => {
+      if (checkoutTimer.current) {
+        clearTimeout(checkoutTimer.current);
+      }
+    };
+  }, []);
+
+  const handleCheckout = () => {
+    if (isCheckingOut || items.length === 0) return;
+
+    setIsCheckingOut(true);
+    checkoutTimer.current = setTimeout(() => {
+      const orderNumber = `CF-${Math.floor(100000 + Math.random() * 900000)}`;
+
+      try {
+        window.sessionStorage.setItem(ORDER_NUMBER_STORAGE_KEY, orderNumber);
+      } catch {}
+
+      const params = new URLSearchParams({
+        subtotal: String(subtotal),
+        shipping: String(shipping),
+        tax: String(tax),
+        total: String(total),
+        items: JSON.stringify(items),
+      });
+
+      closeCart();
+      router.push(`/order-complete/${orderNumber}?${params.toString()}`);
+    }, CHECKOUT_DELAY);
+  };
 
   return (
     <motion.div
@@ -101,10 +150,16 @@ const CartDrawerClient = () => {
             >
               <Separator className="h-px" />
               <div className="px-4 pb-4">
-                <CartOrderSummary className="mb-1 py-4" />
+                <CartOrderSummary
+                  className="mb-1 py-4"
+                  subtotal={subtotal}
+                  shipping={shipping}
+                  tax={tax}
+                  total={total}
+                />
                 <Button
                   type="button"
-                  className="w-full cursor-pointer rounded-lg capitalize"
+                  className="w-full cursor-pointer rounded-lg capitalize disabled:cursor-wait disabled:opacity-70"
                   variant="primary"
                   animatedBorder={true}
                   borderWidth={3}
@@ -112,8 +167,13 @@ const CartDrawerClient = () => {
                   variants={cartCheckoutButtonVariants}
                   whileHover="hover"
                   whileTap="tap"
+                  onClick={handleCheckout}
+                  disabled={isCheckingOut}
+                  aria-busy={isCheckingOut}
                 >
-                  Instant galactic checkout
+                  {isCheckingOut
+                    ? "Preparing your order..."
+                    : "Instant galactic checkout"}
                 </Button>
               </div>
             </motion.div>

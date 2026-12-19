@@ -1,7 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Facet, FeatureFacet, PriceRangeFacet } from "@/types/plp";
+import type {
+  Facet,
+  FeatureFacet,
+  ModelFacet,
+  PriceRangeFacet,
+} from "@/types/plp";
 import { cn } from "@/lib/utils";
 import { formatPrice } from "@/lib/price";
 import Image from "next/image";
@@ -41,8 +46,10 @@ const PLPFacet = (facet: PLPFacetProps) => {
   );
 };
 
+type CheckboxFacet = FeatureFacet | ModelFacet;
+
 type CheckboxFacetOptionsProps = {
-  facet: FeatureFacet;
+  facet: CheckboxFacet;
   isModal: boolean;
 };
 
@@ -51,10 +58,10 @@ const CheckboxFacetOptions = ({
   isModal,
 }: CheckboxFacetOptionsProps) => {
   const [selectedOptions, setSelectedOptions] = useState<
-    FeatureFacet["options"][number]["value"][]
+    CheckboxFacet["options"][number]["value"][]
   >([]);
 
-  const toggleOption = (value: FeatureFacet["options"][number]["value"]) => {
+  const toggleOption = (value: CheckboxFacet["options"][number]["value"]) => {
     setSelectedOptions((current) =>
       current.includes(value)
         ? current.filter((option) => option !== value)

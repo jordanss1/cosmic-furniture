@@ -1,12 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import type { ProductMediaItem } from "@/types/product";
+import type {
+  ProductImages,
+  ProductMediaItem,
+} from "@/types/product";
 import ProductGalleryTrack from "./ProductGalleryTrack";
 import ProductThumbnails from "./ProductThumbnails";
 
 type ProductGalleryProps = {
-  images: string[];
+  images: ProductImages;
   videos: string[];
   name: string;
 };
@@ -14,8 +17,11 @@ type ProductGalleryProps = {
 const ProductGallery = ({ images, videos, name }: ProductGalleryProps) => {
   const [selectedMediaIndex, setSelectedMediaIndex] = useState(0);
 
+  const galleryImages =
+    images.images.length > 0 ? images.images : [images.defaultImage];
+
   const media: ProductMediaItem[] = [
-    ...images.map((src) => ({ type: "image" as const, src })),
+    ...galleryImages.map((src) => ({ type: "image" as const, src })),
     ...videos.map((src) => ({ type: "video" as const, src })),
   ];
 

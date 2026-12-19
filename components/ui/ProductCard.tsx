@@ -12,16 +12,16 @@ import type { PLPProduct } from "@/types/product";
 export type ProductCardProps = HTMLMotionProps<"article"> & PLPProduct;
 
 const ProductCard = ({
-  image,
+  images,
   name,
-  description,
+  shortDescription,
   price,
-  href,
+  slug,
   badges,
   className,
   ...rest
 }: ProductCardProps) => {
-  const src = `${process.env.NEXT_PUBLIC_MEDIA_URL}${image}`;
+  const src = `${process.env.NEXT_PUBLIC_MEDIA_URL}${images.defaultImage.tall}`;
   const headingId = useId();
 
   return (
@@ -35,7 +35,7 @@ const ProductCard = ({
     >
       <AppLink
         className="flex h-full flex-col"
-        href={href}
+        href={slug}
         aria-label={`View ${name}`}
       >
         <div className="flex h-full flex-1 flex-col">
@@ -53,7 +53,7 @@ const ProductCard = ({
             <h3 id={headingId} className="h4-medium font-sans">
               {name}
             </h3>
-            <p className="body font-sans">{description}</p>
+            <p className="body font-sans">{shortDescription}</p>
             <Price price={price} />
           </div>
         </div>

@@ -69,6 +69,10 @@ export default function CartProvider({ children }: { children: ReactNode }) {
     );
   }, []);
 
+  const clearCart = useCallback(() => {
+    setItems([]);
+  }, []);
+
   const removeItem = useCallback(
     async ({ id, name }: RemoveItemInput) => {
       try {
@@ -102,6 +106,7 @@ export default function CartProvider({ children }: { children: ReactNode }) {
         removeItem,
         updateQuantity,
         closeCart,
+        clearCart,
       }}
     >
       {children}

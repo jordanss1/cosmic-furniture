@@ -20,6 +20,7 @@ export type CartContextType = {
   items: CartItem[];
   removeItem: (item: RemoveItemInput) => Promise<void>;
   updateQuantity: (itemId: string, quantity: number) => void;
+  clearCart: () => void;
 };
 
 export type RemoveCartItemResult = { ok: true } | { ok: false; error: string };

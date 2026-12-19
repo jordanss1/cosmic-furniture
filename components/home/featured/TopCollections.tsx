@@ -22,6 +22,7 @@ import BenefitIconFrame from "@/components/ui/BenefitIconFrame";
 import ContentCarousel from "@/components/ui/ContentCarousel";
 import CarouselPillControls from "@/components/ui/CarouselPillControls";
 import useViewportWidth, { BREAKPOINTS } from "@/hooks/useViewportWidth";
+import type { ProductImage } from "@/types/product";
 
 const starThroneBenefits: BenefitValueName[] = [
   "orbittilt-balance",
@@ -36,18 +37,17 @@ const celestiaBenefits: BenefitValueName[] = [
 ];
 
 const TopCollections = () => {
-  const width = useViewportWidth();
-  const isMobile = width <= BREAKPOINTS.sm;
   const [activeIndex, setActiveIndex] = useState(0);
-
-  const imageUrlEnd = isMobile ? "-tall.webp" : ".webp";
 
   const collections: CollectionCardProps[] = [
     {
       title: "NOVAFLOAT II COLLECTION",
       description:
         "Float beyond ordinary with CloudCore Suspension™ that makes every moment feel weightless.",
-      image: `/sofas/novafloat-ii-soft/5${imageUrlEnd}`,
+      image: {
+        wide: "/sofas/novafloat-ii-soft/5.webp",
+        tall: "/sofas/novafloat-ii-soft/5-tall.webp",
+      },
       href: "/sofas",
       cta: "EXPLORE STARTHRONE NOVA",
       objectPosition: "center 65%",
@@ -63,7 +63,10 @@ const TopCollections = () => {
       title: "STARTHRONE NOVA",
       description:
         "Command seating engineered for deep-space comfort and effortless support.",
-      image: `/chairs/starthrone/6${imageUrlEnd}`,
+      image: {
+        wide: "/chairs/starthrone/6.webp",
+        tall: "/chairs/starthrone/6-tall.webp",
+      },
       href: "/chairs",
       cta: "EXPLORE STARTHRONE",
       objectPosition: "center 45%",
@@ -75,7 +78,10 @@ const TopCollections = () => {
       title: "CELESTIA FLOAT",
       description:
         "Drift into stillness with a bed designed to feel like zero gravity.",
-      image: `/beds/celestia-float/4${imageUrlEnd}`,
+      image: {
+        wide: "/beds/celestia-float/4.webp",
+        tall: "/beds/celestia-float/4-tall.webp",
+      },
       href: "/beds",
       cta: "EXPLORE CELESTIA",
       objectPosition: "90% 55%",
@@ -140,7 +146,7 @@ export default TopCollections;
 type CollectionCardProps = {
   title: string;
   description: string;
-  image: string;
+  image: ProductImage;
   href: string;
   cta: string;
   objectPosition?: string;
@@ -162,7 +168,9 @@ const CollectionCard = ({
   className,
   align = "left",
 }: CollectionCardProps) => {
-  const src = `${process.env.NEXT_PUBLIC_MEDIA_URL}${image}`;
+  const width = useViewportWidth();
+  const isMobile = width <= BREAKPOINTS.sm;
+  const src = `${process.env.NEXT_PUBLIC_MEDIA_URL}${isMobile ? image.tall : image.wide}`;
   const isRightAligned = align === "right";
   const titleId = useId();
 

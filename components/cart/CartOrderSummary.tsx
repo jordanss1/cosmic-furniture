@@ -1,29 +1,26 @@
 "use client";
 
 import { useId } from "react";
-import { useCart } from "@/components/context/CartProvider";
 import Separator from "@/components/ui/Separator";
-import { parsePrice } from "@/lib/price";
 import { cn } from "@/lib/utils";
 import Price from "../ui/Price";
 
 type CartOrderSummaryProps = {
   className?: string;
+  subtotal: number;
+  shipping: number;
+  tax: number;
+  total: number;
 };
 
-const CartOrderSummary = ({ className }: CartOrderSummaryProps) => {
-  const { items } = useCart();
+const CartOrderSummary = ({
+  className,
+  subtotal,
+  shipping,
+  tax,
+  total,
+}: CartOrderSummaryProps) => {
   const headingId = useId();
-
-  const subtotal = items.reduce(
-    (total, item) => total + parsePrice(item.price) * item.quantity,
-    0,
-  );
-
-  const shipping = 60;
-  const taxRate = 0.2;
-  const taxAmount = subtotal * taxRate;
-  const total = subtotal + shipping + taxAmount;
 
   return (
     <section
@@ -52,7 +49,7 @@ const CartOrderSummary = ({ className }: CartOrderSummaryProps) => {
         <div className="flex items-center justify-between gap-4">
           <dt className="body text-sm text-cosmic-white-3">Tax</dt>
           <dd className="body text-cosmic-white-1">
-            {<Price size="lg" price={taxAmount} />}
+            {<Price size="lg" price={tax} />}
           </dd>
         </div>
 
