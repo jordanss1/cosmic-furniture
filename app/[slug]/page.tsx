@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import CategoryPage from "@/components/plp/CategoryPage";
 import ProductPage from "@/components/pdp/ProductPage";
-import { mockProduct, PDPProduct } from "@/types/product";
+import { mockProduct } from "@/lib/mock-product";
+import type { PDPProduct } from "@/types/product";
 
 export const instant = false;
 

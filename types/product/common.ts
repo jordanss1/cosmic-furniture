@@ -1,0 +1,33 @@
+import { BenefitValueName } from "../benefit";
+
+export type ProductCategory = "beds" | "sofas" | "chairs";
+
+export type ProductCategoryObject = {
+  name: ProductCategory;
+  slug: string;
+};
+
+export type ProductCategoryFilter = ProductCategory | "all";
+
+export type ProductBadge = {
+  label: string;
+  variant: "new" | "bestseller" | "sale";
+};
+
+export type ProductImage = {
+  wide: string;
+  tall: string;
+};
+
+export type ProductImages = {
+  defaultImage: ProductImage;
+  images: ProductImage[];
+};
+
+export type ProductFeature = {
+  name: BenefitValueName;
+  image: string;
+};
+
+export type ProductModel =
+  "starthrone" | "novafloat" | "novafloat-ii" | "celestia";

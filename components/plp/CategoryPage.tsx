@@ -1,4 +1,11 @@
-import { Facet, SelectedFacets, SelectedSort, Sort } from "@/types/plp";
+import {
+  Facet,
+  ModelFacet,
+  SelectedFacets,
+  SelectedSort,
+  Sort,
+} from "@/types/plp";
+import type { ProductModel } from "@/types/product";
 import { BreadcrumbItem } from "@/types/breadcrumb";
 
 import { CategoryContent } from "@/app/[slug]/page";
@@ -22,7 +29,26 @@ const CategoryPage = ({ category }: CategoryPageProps) => {
     },
   ];
 
+  const modelLabels: Record<ProductModel, string> = {
+    starthrone: "StarThrone",
+    novafloat: "NovaFloat",
+    "novafloat-ii": "NovaFloat II",
+    celestia: "Celestia",
+  };
+
+  const modelFacet: ModelFacet = {
+    id: "model",
+    label: "Model",
+    type: "checkbox",
+    options: (Object.keys(modelLabels) as ProductModel[]).map((value) => ({
+      label: modelLabels[value],
+      value,
+      count: products.filter((product) => product.model === value).length,
+    })),
+  };
+
   const facets: Facet[] = [
+    modelFacet,
     {
       id: "features",
       label: "Features",

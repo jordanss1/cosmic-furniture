@@ -21,6 +21,7 @@ type ProductBenefitsProps = {
   selectedIndex?: number;
   handleClick?: (i: number) => void;
   listRef?: Ref<HTMLUListElement>;
+  isInView?: boolean;
 };
 
 const BenefitVisual = ({ visual }: { visual: PDPProductBenefit["visual"] }) => (
@@ -50,6 +51,7 @@ const ProductBenefits = ({
   handleClick,
   selectedIndex,
   listRef,
+  isInView = true,
 }: ProductBenefitsProps) => {
   if (benefits.length === 0) return null;
 
@@ -76,7 +78,11 @@ const ProductBenefits = ({
             key={benefit.title}
           >
             {selectedIndex !== undefined && (
-              <BenefitProgress index={i} selectedIndex={selectedIndex} />
+              <BenefitProgress
+                index={i}
+                selectedIndex={selectedIndex}
+                isInView={isInView}
+              />
             )}
 
             <li
@@ -113,9 +119,14 @@ export default ProductBenefits;
 type BenefitProgressProps = {
   selectedIndex: number;
   index: number;
+  isInView: boolean;
 };
 
-const BenefitProgress = ({ selectedIndex, index }: BenefitProgressProps) => {
+const BenefitProgress = ({
+  selectedIndex,
+  index,
+  isInView,
+}: BenefitProgressProps) => {
   const progress = useMotionValue(0);
   const previousSelectedIndex = useRef<number | null>(null);
   const width = useViewportWidth();
@@ -147,6 +158,11 @@ const BenefitProgress = ({ selectedIndex, index }: BenefitProgressProps) => {
       return;
     }
 
+    if (!isInView) {
+      progress.set(0);
+      return;
+    }
+
     const wrappedBackToStart =
       previousIndex !== null && previousIndex > selectedIndex;
 
@@ -160,7 +176,7 @@ const BenefitProgress = ({ selectedIndex, index }: BenefitProgressProps) => {
     });
 
     return () => controls.stop();
-  }, [selectedIndex, progress, index]);
+  }, [selectedIndex, progress, index, isInView]);
 
   return (
     <motion.div

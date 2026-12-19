@@ -20,7 +20,7 @@ export default function NotFound() {
   return (
     <main
       aria-labelledby="not-found-heading"
-      className="relative flex min-h-svh w-full flex-col overflow-hidden bg-black py-10 py-20 font-sans text-cosmic-white-1 sm:sm:py-36"
+      className="relative flex min-h-svh w-full flex-col overflow-hidden bg-black py-20 font-sans text-cosmic-white-1 sm:py-36"
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div

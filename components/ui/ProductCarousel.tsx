@@ -18,17 +18,16 @@ type ProductCarouselProps = {
   title?: string;
   products: PLPProduct[];
   className?: string;
+  showFilters?: boolean;
 };
 
 const FILTER_DELAY = 500;
-
-const formatCategory = (category: Exclude<ProductCategoryFilter, "all">) =>
-  category.charAt(0).toUpperCase() + category.slice(1) + "s";
 
 const ProductCarousel = ({
   title,
   products,
   className,
+  showFilters = true,
 }: ProductCarouselProps) => {
   const [emblaRef, emblaApi] = useEmblaCarousel({
     align: "start",
@@ -46,21 +45,19 @@ const ProductCarousel = ({
   const trackId = `${carouselId}-track`;
 
   const categories = Array.from(
-    new Set(products.map((product) => product.category)),
+    new Set(products.map((product) => product.category.name)),
   );
 
   const filteredProducts =
     activeCategory === "all"
       ? products
-      : products.filter((product) => product.category === activeCategory);
+      : products.filter((product) => product.category.name === activeCategory);
 
   const statusMessage = isFiltering
     ? "Updating products…"
     : activeCategory === "all"
       ? `Showing all ${filteredProducts.length} products.`
-      : `Showing ${filteredProducts.length} ${formatCategory(
-          activeCategory,
-        ).toLowerCase()}.`;
+      : `Showing ${filteredProducts.length} ${activeCategory}.`;
 
   const updateScrollButtons = useCallback(() => {
     if (!emblaApi) return;
@@ -132,12 +129,16 @@ const ProductCarousel = ({
     >
       <h2
         id={headingId}
-        className={cn("h2 text-cosmic-white-1", title ? "mb-6" : "sr-only")}
+        className={cn(
+          "text-cosmic-white-1",
+          title ? "mb-6" : "sr-only",
+          showFilters ? "h2" : "h3",
+        )}
       >
         {title ?? "Products"}
       </h2>
 
-      {categories.length > 0 && (
+      {showFilters && categories.length > 0 && (
         <div
           role="group"
           aria-label="Filter products by category"
@@ -172,7 +173,7 @@ const ProductCarousel = ({
                   isActive && "border-cosmic-blue-1",
                 )}
               >
-                {formatCategory(category)}
+                {category[0].toUpperCase() + category.slice(1, category.length)}
               </Button>
             );
           })}

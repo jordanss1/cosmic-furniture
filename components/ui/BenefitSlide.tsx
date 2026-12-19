@@ -41,7 +41,9 @@ const BenefitSlide = ({ benefits, images, className }: BenefitSlideProps) => {
   const viewportWidth = useViewportWidth();
   const isDesktop = viewportWidth >= BREAKPOINTS.lg;
 
-  const media: ProductMediaItem[] = images.map((src) => ({
+  const galleryImages =
+    images.images.length > 0 ? images.images : [images.defaultImage];
+  const media: ProductMediaItem[] = galleryImages.map((src) => ({
     type: "image",
     src,
   }));
@@ -236,6 +238,7 @@ const BenefitSlide = ({ benefits, images, className }: BenefitSlideProps) => {
               vertical
               carousel
               listRef={listRef}
+              isInView={isInView}
             />
           </motion.div>
         </div>

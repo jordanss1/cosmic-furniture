@@ -37,8 +37,9 @@ const ProductListingPage = ({
         className="full-bleed-bg pointer-events-none bg-black"
       />
       <div className="relative z-10 flex w-full flex-col items-center gap-16">
-        <BreadCrumbs items={breadCrumbs} />
-        <div className="mb-10 flex flex-col items-center gap-8 sm:gap-12">
+        <div className="mb-0 flex flex-col items-center gap-8 sm:mb-10 sm:gap-12">
+          <BreadCrumbs items={breadCrumbs} />
+
           <div className="w-fit">
             <div className="flex w-fit flex-col items-center gap-3.5">
               <h1 id="plp-header" className="h2-semibold">
@@ -47,7 +48,7 @@ const ProductListingPage = ({
               <div aria-hidden="true" className="h-1 w-8/10 bg-cosmic-blue-1" />
             </div>
           </div>
-          <div className="mb-6 max-w-4xl">
+          <div className="max-w-4xl">
             <p
               id="plp-description"
               className="sub-heading-expletus text-center"
@@ -68,7 +69,7 @@ const ProductListingPage = ({
           <PLPFilters facets={facets} />
           <PLPSort sort={sort} selectedSort={selectedSort} />
         </div>
-        <ProductGrid products={products} />
+        <ProductGrid className="mt-4 sm:mt-12" products={products} />
       </div>
     </section>
   );

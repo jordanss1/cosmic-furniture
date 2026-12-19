@@ -17,6 +17,7 @@ import {
   menuHeightTransition,
 } from "@/lib/animations/header";
 import { menuLinks } from "@/lib/menu-links";
+import type { MenuLink } from "@/types/menu";
 
 const Menu = () => {
   const { closeMenu, isMenuOpen } = useMenu();
@@ -33,11 +34,11 @@ const Menu = () => {
   const [ref, bounds] = useMeasure();
 
   const [hoveredLinkImage, setHoveredLinkImage] = useState<string>(
-    menuLinks[0].links[0].image,
+    menuLinks[0].links[0].image.tall,
   );
 
-  const onHoveredLink = useCallback((link: { image: string }) => {
-    setHoveredLinkImage(link?.image);
+  const onHoveredLink = useCallback((link: MenuLink) => {
+    setHoveredLinkImage(link.image.tall);
   }, []);
 
   const height = useMotionValue(0);
