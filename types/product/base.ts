@@ -22,3 +22,5 @@ export type Product = {
   category: ProductCategoryObject;
   badges?: ProductBadge[];
 };
+
+export type { ProductFeature } from "./common";
