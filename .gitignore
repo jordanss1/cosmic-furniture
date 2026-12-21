@@ -22,7 +22,8 @@
 
 # misc
 .DS_Store
-
+/drizzle
+drizzle.config.ts
 
 # debug
 npm-debug.log*
@@ -90,3 +91,4 @@ storageState*.json
 *.db
 *.dump
 dump.sql
+*.sql

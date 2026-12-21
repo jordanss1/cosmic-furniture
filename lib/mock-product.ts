@@ -121,7 +121,7 @@ export const pdpPromos: PDPPromo[] = [
   {
     model: "starthrone",
     heading: "Distinctive design, exceptional comfort and effortless movement",
-    preHeading: "Meet StarThrone",
+    eyebrow: "Meet StarThrone",
     image: "/chairs/promo.webp",
   },
 ];
