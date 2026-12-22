@@ -1,16 +1,9 @@
-export type PromoChairName = "starsoft" | "starthrone-elite" | "starthrone";
+export type PromoChairName =
+  "starsoft" | "starthrone-elite" | "starthrone-nova";
 
 export type PromoRimCustom = {
   delay: number;
   duration: number;
-};
-
-export type PromoChairProduct = {
-  eyebrow: string;
-  name: string;
-  description: string;
-  price: string | number;
-  href: string;
 };
 
 export type PromoChairConfig = {
@@ -23,5 +16,5 @@ export type PromoChairConfig = {
   shineClassName?: string;
   shineDelay: number;
   shineDuration: number;
-  product: PromoChairProduct;
+  description: string;
 };

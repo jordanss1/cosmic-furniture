@@ -10,14 +10,30 @@ import {
   navLinkColorTransition,
   navLinkColorVariants,
 } from "@/lib/animations/header";
+import type { NavLinksReturnType } from "@/types/db";
 
-const NavLinks = () => {
+type NavLinksProps = {
+  navLinks: NavLinksReturnType;
+};
+
+const formatNavLabel = (name: string) =>
+  name.charAt(0).toUpperCase() + name.slice(1);
+
+const formatNavHref = (slug: string) =>
+  slug.startsWith("/") ? slug : `/${slug}`;
+
+const NavLinks = ({ navLinks }: NavLinksProps) => {
   const { textScale, iconScale } = useHeader();
   const { isMenuOpen, openMenu, closeMenu } = useMenu();
 
   const iconCounterScale = useTransform<number, number>(
     [iconScale, textScale],
     ([icon, text]) => icon / text,
+  );
+
+  const categoryLinks = navLinks.filter(
+    ({ name, slug }) =>
+      name.toLowerCase() !== "all furniture" && slug !== "all-furniture",
   );
 
   return (
@@ -58,27 +74,22 @@ const NavLinks = () => {
             </motion.span>
           </AppLink>
         </li>
-        <li>
-          <AppLink className="link" href="/chairs" onClick={closeMenu}>
-            <motion.span className="inline-block" style={{ scale: textScale }}>
-              Chairs
-            </motion.span>
-          </AppLink>
-        </li>
-        <li>
-          <AppLink className="link" href="/sofas" onClick={closeMenu}>
-            <motion.span className="inline-block" style={{ scale: textScale }}>
-              Sofas
-            </motion.span>
-          </AppLink>
-        </li>
-        <li>
-          <AppLink className="link" href="/beds" onClick={closeMenu}>
-            <motion.span className="inline-block" style={{ scale: textScale }}>
-              Beds
-            </motion.span>
-          </AppLink>
-        </li>
+        {categoryLinks.map(({ name, slug }) => (
+          <li key={slug}>
+            <AppLink
+              className="link"
+              href={formatNavHref(slug)}
+              onClick={closeMenu}
+            >
+              <motion.span
+                className="inline-block"
+                style={{ scale: textScale }}
+              >
+                {formatNavLabel(name)}
+              </motion.span>
+            </AppLink>
+          </li>
+        ))}
       </ul>
     </motion.nav>
   );

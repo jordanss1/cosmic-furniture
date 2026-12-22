@@ -25,4 +25,16 @@ export const borderRingVariants: Variants = {
       },
     },
   }),
+  "hover-padding": (borderWidth: number) => ({
+    padding: [borderWidth, borderWidth + 3, borderWidth + 2],
+    scaleY: 1,
+    translateY: 0,
+    transition: {
+      padding: {
+        duration: 0.3,
+        type: "tween",
+        ease: "backIn",
+      },
+    },
+  }),
 };

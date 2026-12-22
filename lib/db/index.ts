@@ -21,6 +21,7 @@ const poolConnection = mysql.createPool({
   connectionLimit: 7,
   waitForConnections: true,
   queueLimit: 0,
+  allowPublicKeyRetrieval: true,
 });
 
 const db = drizzle({

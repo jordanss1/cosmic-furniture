@@ -10,7 +10,9 @@ import OverlayProvider from "@/components/context/OverlayProvider";
 import CartDrawer from "@/components/cart/CartDrawer";
 import GlobalOverlay from "@/components/layout/GlobalOverlay";
 import ErrorToast from "@/components/layout/ErrorToast";
-import MobileMenu from "@/components/layout/MobileMenu";
+import MobileMenuAsync from "@/components/layout/MobileMenuAsync";
+import MobileMenuSkeleton from "@/components/layout/MobileMenuSkeleton";
+import { Suspense } from "react";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
@@ -66,7 +68,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <OverlayProvider>
               <CartProvider>
                 <CartDrawer />
-                <MobileMenu />
+                <Suspense fallback={<MobileMenuSkeleton />}>
+                  <MobileMenuAsync />
+                </Suspense>
                 <GlobalOverlay />
                 <Header />
                 {children}

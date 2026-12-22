@@ -6,8 +6,9 @@ import Icon from "@/components/ui/icon";
 import Image from "next/image";
 import * as motion from "motion/react-client";
 import { cn } from "@/lib/utils";
-import BenefitIconList from "@/components/ui/BenefitIconList";
-import type { BenefitValueName } from "@/types/benefit";
+import FeatureIconList from "@/components/ui/FeatureIconList";
+import { benefitImages } from "@/lib/benefits";
+import type { ProductFeature, ProductImage } from "@/types/product";
 import {
   collectionArticleVariants,
   collectionArrowVariants,
@@ -22,18 +23,41 @@ import BenefitIconFrame from "@/components/ui/BenefitIconFrame";
 import ContentCarousel from "@/components/ui/ContentCarousel";
 import CarouselPillControls from "@/components/ui/CarouselPillControls";
 import useViewportWidth, { BREAKPOINTS } from "@/hooks/useViewportWidth";
-import type { ProductImage } from "@/types/product";
 
-const starThroneBenefits: BenefitValueName[] = [
-  "orbittilt-balance",
-  "aeromesh",
-  "starphase-cooling",
+const starThroneFeatures: ProductFeature[] = [
+  {
+    name: "orbittilt-balance",
+    label: "OrbitTilt Balance",
+    image: `/logos/orbittilt-balance/${benefitImages["orbittilt-balance"]}`,
+  },
+  {
+    name: "aeromesh",
+    label: "AeroMesh",
+    image: `/logos/aeromesh/${benefitImages.aeromesh}`,
+  },
+  {
+    name: "starphase-cooling",
+    label: "Starphase Cooling",
+    image: `/logos/starphase-cooling/${benefitImages["starphase-cooling"]}`,
+  },
 ];
 
-const celestiaBenefits: BenefitValueName[] = [
-  "lunasync",
-  "gravitynest",
-  "bouncecore",
+const celestiaFeatures: ProductFeature[] = [
+  {
+    name: "lunasync",
+    label: "LunaSync",
+    image: `/logos/lunasync/${benefitImages.lunasync}`,
+  },
+  {
+    name: "gravitynest",
+    label: "GravityNest",
+    image: `/logos/gravitynest/${benefitImages.gravitynest}`,
+  },
+  {
+    name: "bouncecore",
+    label: "BounceCore",
+    image: `/logos/bouncecore/${benefitImages.bouncecore}`,
+  },
 ];
 
 const TopCollections = () => {
@@ -52,7 +76,7 @@ const TopCollections = () => {
       cta: "EXPLORE STARTHRONE NOVA",
       objectPosition: "center 65%",
       sizes: "100vw",
-      benefitList: (
+      featureList: (
         <BenefitIconFrame className="body flex items-center justify-center gap-2 p-2.5 font-expletus font-medium">
           <Icon name="star" size={12} />
           Most Loved Collection
@@ -71,7 +95,7 @@ const TopCollections = () => {
       cta: "EXPLORE STARTHRONE",
       objectPosition: "center 45%",
       sizes: "(min-width: 1024px) 50vw, 100vw",
-      benefitList: <BenefitIconList benefits={starThroneBenefits} />,
+      featureList: <FeatureIconList features={starThroneFeatures} />,
       className: "lg:w-1/2",
     },
     {
@@ -86,7 +110,7 @@ const TopCollections = () => {
       cta: "EXPLORE CELESTIA",
       objectPosition: "90% 55%",
       sizes: "(min-width: 1024px) 50vw, 100vw",
-      benefitList: <BenefitIconList benefits={celestiaBenefits} />,
+      featureList: <FeatureIconList features={celestiaFeatures} />,
       className: "lg:w-1/2",
       align: "right",
     },
@@ -151,7 +175,7 @@ type CollectionCardProps = {
   cta: string;
   objectPosition?: string;
   sizes?: string;
-  benefitList?: ReactNode;
+  featureList?: ReactNode;
   className?: string;
   align?: "left" | "right";
 };
@@ -164,7 +188,7 @@ const CollectionCard = ({
   cta,
   objectPosition,
   sizes,
-  benefitList,
+  featureList,
   className,
   align = "left",
 }: CollectionCardProps) => {
@@ -199,7 +223,7 @@ const CollectionCard = ({
           >
             {title}
           </h3>
-          {benefitList}
+          {featureList}
         </div>
         <div
           className={cn(

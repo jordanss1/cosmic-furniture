@@ -1,9 +1,9 @@
 import type { ProductImage } from "./product";
 
 export type MenuLink = {
-  label: string;
-  href: string;
-  image: ProductImage;
+  name: string;
+  slug: string;
+  image: string;
 };
 
 export type MenuGroup = {

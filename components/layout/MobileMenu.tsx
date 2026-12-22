@@ -20,7 +20,7 @@ import {
   mobileMenuVariants,
 } from "@/lib/animations/header";
 import { cn } from "@/lib/utils";
-import { menuLinks } from "@/lib/menu-links";
+import type { CategoryLinksReturnType } from "@/types/db";
 import Separator from "@/components/ui/Separator";
 import CircleIcon from "@/components/ui/icon/CircleIcon";
 import Icon from "@/components/ui/icon";
@@ -34,27 +34,44 @@ type AllFurnitureButtonProps = {
   onToggle: () => void;
 };
 
+type MobileCategory = {
+  href: string;
+  label: string;
+  links: { href: string; label: string }[];
+};
+
 type MobileInnerMenuProps = {
+  categories: MobileCategory[];
   expanded: boolean;
   linksVisible: boolean;
   onLinkClick: () => void;
 };
 
 type CategoryItemProps = {
-  category: { href: string; label: string };
+  category: MobileCategory;
   expanded: boolean;
   linksVisible: boolean;
   onLinkClick: () => void;
 };
 
 type MobileSubmenuProps = {
+  categories: MobileCategory[];
   expanded: boolean;
   linksVisible: boolean;
   onLinkClick: () => void;
   onAnimationComplete: () => void;
 };
 
-export default function MobileMenu() {
+type MobileMenuProps = {
+  menuLinks: CategoryLinksReturnType;
+};
+
+const formatHref = (slug: string) => (slug.startsWith("/") ? slug : `/${slug}`);
+
+const formatLabel = (value: string) =>
+  value.charAt(0).toUpperCase() + value.slice(1);
+
+export default function MobileMenu({ menuLinks }: MobileMenuProps) {
   const [showAllFurniture, setShowAllFurniture] = useState(false);
   const [displayBack, setDisplayBack] = useState(false);
   const [linksVisible, setLinksVisible] = useState(false);
@@ -63,6 +80,17 @@ export default function MobileMenu() {
   const viewportWidth = useViewportWidth();
   const isDesktop = viewportWidth >= BREAKPOINTS.lg;
   const isOpen = isMenuOpen && !isDesktop;
+
+  const categories: MobileCategory[] = menuLinks.map(
+    ({ category, categorySlug, products }) => ({
+      label: formatLabel(category),
+      href: formatHref(categorySlug),
+      links: products.map((product) => ({
+        label: product.name,
+        href: formatHref(product.slug),
+      })),
+    }),
+  );
 
   useEffect(() => {
     showAllFurnitureRef.current = showAllFurniture;
@@ -125,6 +153,7 @@ export default function MobileMenu() {
             </li>
 
             <MobileSubmenu
+              categories={categories}
               expanded={showAllFurniture}
               linksVisible={linksVisible}
               onLinkClick={closeMenu}
@@ -157,12 +186,6 @@ export default function MobileMenu() {
     </motion.div>
   );
 }
-
-const categoryLinks = [
-  { href: "/chairs", label: "Chairs" },
-  { href: "/sofas", label: "Sofas" },
-  { href: "/beds", label: "Beds" },
-];
 
 function AllFurnitureButton({
   expanded,
@@ -208,6 +231,7 @@ function AllFurnitureButton({
 }
 
 function MobileInnerMenu({
+  categories,
   expanded,
   linksVisible,
   onLinkClick,
@@ -231,7 +255,7 @@ function MobileInnerMenu({
           </AppLink>
         </li>
       )}
-      {categoryLinks.map((category) => (
+      {categories.map((category) => (
         <CategoryItem
           key={category.href}
           category={category}
@@ -251,8 +275,7 @@ function CategoryItem({
   onLinkClick,
 }: CategoryItemProps) {
   const [ref, bounds] = useMeasure();
-  const links =
-    menuLinks.find((group) => group.title === category.label)?.links ?? [];
+  const links = category.links;
 
   return (
     <li>
@@ -300,6 +323,7 @@ function CategoryItem({
 }
 
 function MobileSubmenu({
+  categories,
   expanded,
   linksVisible,
   onLinkClick,
@@ -317,6 +341,7 @@ function MobileSubmenu({
       >
         <div ref={ref}>
           <MobileInnerMenu
+            categories={categories}
             expanded={expanded}
             linksVisible={linksVisible}
             onLinkClick={onLinkClick}

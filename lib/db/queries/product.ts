@@ -1,6 +1,8 @@
+import { cacheLife } from "next/cache";
 import db from "..";
 
-import { ProductCardRow, ProductListingRow } from "@/types/db";
+import { FacetAndSortObj, ProductCardRow, ProductListingRow } from "@/types/db";
+import { ProductFeature, ProductModel } from "@/types/product";
 
 const defaultImageSelection = {
   where: { isDefault: { eq: true } },
@@ -60,7 +62,11 @@ const mapProductCard = (row: ProductCardRow) => ({
   badges: row.badges,
   image: row.productImages[0]?.wide ?? null,
   eyebrow: row.productModel?.eyebrow ?? null,
-  features: row.productFeatures,
+  features: row.productFeatures.map((feature): ProductFeature => ({
+    name: feature.name as ProductFeature["name"],
+    label: feature.label as ProductFeature["label"],
+    image: feature.image,
+  })),
 });
 
 const mapProductListing = (row: ProductListingRow) => ({
@@ -73,6 +79,10 @@ const mapProductListing = (row: ProductListingRow) => ({
 });
 
 export const getProductByName = async (name: string) => {
+  "use cache";
+
+  cacheLife("hours");
+
   const productData = await db.query.product.findFirst({
     where: {
       name: { eq: name },
@@ -83,14 +93,71 @@ export const getProductByName = async (name: string) => {
   return productData ? mapProductCard(productData) : null;
 };
 
-export const getCategoryProducts = async () => {};
+export const getCategoryProducts = async (
+  categoryId: number,
+  facets?: FacetAndSortObj,
+) => {
+  "use cache";
 
-export const getProductsByModel = async (modelId: number) => {
+  cacheLife("hours");
+
+  const { featureIds, priceRange, modelIds, sort } = facets ?? {};
+
+  const conditions = [
+    {
+      productModel: {
+        category: {
+          id: { eq: categoryId },
+        },
+      },
+    },
+
+    ...(priceRange?.min != null ? [{ price: { gte: priceRange.min } }] : []),
+
+    ...(priceRange?.max != null ? [{ price: { lte: priceRange.max } }] : []),
+
+    ...(modelIds?.length ? [{ productModel: { id: { in: modelIds } } }] : []),
+
+    ...(featureIds?.length
+      ? [
+          {
+            productFeatureAssignments: {
+              productFeature: {
+                id: { in: featureIds },
+              },
+            },
+          },
+        ]
+      : []),
+  ];
+
   const rows = await db.query.product.findMany({
     where: {
-      productModel: {
-        id: modelId,
-      },
+      AND: conditions,
+    },
+    orderBy: (product, { asc, desc }) => {
+      switch (sort?.value) {
+        case "price-asc":
+          return [asc(product.price)];
+        case "price-desc":
+          return [desc(product.price)];
+        default:
+          return [];
+      }
+    },
+    ...productListingSelection,
+  });
+
+  return rows.map(mapProductListing);
+};
+
+const getProductsByModelQuery = async (where: {
+  id?: number;
+  name?: string;
+}) => {
+  const rows = await db.query.product.findMany({
+    where: {
+      productModel: where,
     },
     ...productCardSelection,
   });
@@ -98,7 +165,27 @@ export const getProductsByModel = async (modelId: number) => {
   return rows.map(mapProductCard);
 };
 
+export const getProductsByModelId = async (modelId: number) => {
+  "use cache";
+
+  cacheLife("hours");
+
+  return getProductsByModelQuery({ id: modelId });
+};
+
+export const getProductsByModelName = async (modelName: ProductModel) => {
+  "use cache";
+
+  cacheLife("hours");
+
+  return getProductsByModelQuery({ name: modelName });
+};
+
 export const getBestSellingProducts = async () => {
+  "use cache";
+
+  cacheLife("days");
+
   const rows = await db.query.product.findMany({
     where: {
       unitsSold: { gt: 10000 },
@@ -137,6 +224,10 @@ export const getSimilarProducts = async (
 };
 
 export const getProductBySlug = async (slug: string) => {
+  "use cache";
+
+  cacheLife("hours");
+
   const row = await db.query.product.findFirst({
     where: {
       slug: { eq: slug },

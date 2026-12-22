@@ -16,10 +16,16 @@ import {
   menuBlurVariants,
   menuHeightTransition,
 } from "@/lib/animations/header";
-import { menuLinks } from "@/lib/menu-links";
-import type { MenuLink } from "@/types/menu";
+import { CategoryLinksReturnType } from "@/types/db";
+import { LinkGroupItem } from "@/types/link";
 
-const Menu = () => {
+type MenuProps = {
+  menuLinks: CategoryLinksReturnType;
+};
+
+const formatHref = (slug: string) => (slug.startsWith("/") ? slug : `/${slug}`);
+
+const Menu = ({ menuLinks }: MenuProps) => {
   const { closeMenu, isMenuOpen } = useMenu();
   const viewportWidth = useViewportWidth();
   const isDesktop = viewportWidth >= BREAKPOINTS.lg;
@@ -34,11 +40,11 @@ const Menu = () => {
   const [ref, bounds] = useMeasure();
 
   const [hoveredLinkImage, setHoveredLinkImage] = useState<string>(
-    menuLinks[0].links[0].image.tall,
+    menuLinks[0]?.products[0]?.image ?? "",
   );
 
-  const onHoveredLink = useCallback((link: MenuLink) => {
-    setHoveredLinkImage(link.image.tall);
+  const onHoveredLink = useCallback((link: LinkGroupItem) => {
+    setHoveredLinkImage(link.image);
   }, []);
 
   const height = useMotionValue(0);
@@ -74,17 +80,25 @@ const Menu = () => {
           aria-label="Furniture categories"
           className="container-site mx-auto grid w-full grid-cols-4"
         >
-          {menuLinks.map(({ title, links }) => (
-            <LinkGroup
-              className="w-full"
-              key={title}
-              title={title}
-              links={links}
-              size="lg"
-              onLinkClick={closeMenu}
-              onLinkHover={onHoveredLink}
-            />
-          ))}
+          {menuLinks.map(({ category, products }) => {
+            const links: LinkGroupItem[] = products.map((prod) => ({
+              label: prod.name,
+              href: formatHref(prod.slug),
+              image: prod.image ?? "",
+            }));
+
+            return (
+              <LinkGroup
+                className="w-full"
+                key={category}
+                title={category}
+                links={links}
+                size="lg"
+                onLinkClick={closeMenu}
+                onLinkHover={onHoveredLink}
+              />
+            );
+          })}
           <div className="pointer-events-none" aria-hidden="true">
             <AnimatePresence mode="wait" initial={false}>
               {hoveredLinkImage && (

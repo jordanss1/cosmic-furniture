@@ -1,8 +1,13 @@
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import db from "..";
-import { category, product, productImage, productModel } from "../schema";
+import { category } from "../schema";
+import { cacheLife } from "next/cache";
 
 export const getNavCategories = async () => {
+  "use cache";
+
+  cacheLife("days");
+
   return await db
     .select({
       name: category.name,
@@ -11,10 +16,15 @@ export const getNavCategories = async () => {
     .from(category);
 };
 
-export const getMenuCategoriesAndProducts = async () => {
+export const getCategoryLinks = async () => {
+  "use cache";
+
+  cacheLife("days");
+
   const rows = await db.query.category.findMany({
     columns: {
       name: true,
+      slug: true,
     },
     with: {
       productModels: {
@@ -45,6 +55,7 @@ export const getMenuCategoriesAndProducts = async () => {
 
   return rows.map((category) => ({
     category: category.name,
+    categorySlug: category.slug,
     products: category.productModels.flatMap((model) =>
       model.products.map((product) => ({
         name: product.name,
@@ -56,6 +67,10 @@ export const getMenuCategoriesAndProducts = async () => {
 };
 
 export const getCategoryBySlug = async (slug: string) => {
+  "use cache";
+
+  cacheLife("days");
+
   return db
     .select({
       name: category.name,

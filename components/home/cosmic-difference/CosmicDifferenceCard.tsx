@@ -1,7 +1,12 @@
+"use client";
+
 import type { ReactNode } from "react";
+import * as motion from "motion/react-client";
 import Icon from "@/components/ui/icon";
-import type { IconName } from "@/types/icon";
+import { cosmicDifferenceCardVariants } from "@/lib/animations/cosmic-difference";
+import usePrefersReducedMotion from "@/hooks/usePrefersReducedMotion";
 import { cn } from "@/lib/utils";
+import type { IconName } from "@/types/icon";
 
 const cardShellClassName =
   "w-full overflow-hidden rounded-lg border border-cosmic-white-3 px-(--card-padding-x) py-(--card-padding-y)";
@@ -14,7 +19,19 @@ export const CardShell = ({
   children: ReactNode;
   className?: string;
 }) => {
-  return <div className={cn(cardShellClassName, className)}>{children}</div>;
+  const shouldReduceMotion = usePrefersReducedMotion();
+
+  return (
+    <motion.div
+      variants={cosmicDifferenceCardVariants}
+      initial="rest"
+      animate="rest"
+      whileHover={shouldReduceMotion ? undefined : "hover"}
+      className={cn(cardShellClassName, className)}
+    >
+      {children}
+    </motion.div>
+  );
 };
 
 export const CardHeading = ({
