@@ -17,7 +17,7 @@ export type Product = {
   shortDescription: string;
   longDescription: string;
   features: ProductFeature[];
-  price: string | number;
+  price: number;
   benefits: PDPProductBenefit[];
   images: ProductImages;
   videos: ProductVideo[];

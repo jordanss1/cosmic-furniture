@@ -6,7 +6,7 @@ export const products: PLPProduct[] = [
     name: "NovaFloat II Lux",
     shortDescription:
       "Adaptive comfort, weightless cushioning and cinematic atmosphere define an oversized sofa with unmistakable futuristic style.",
-    price: "9,800",
+    price: 9800,
     category: "sofas",
     slug: "/novafloat-ii-lux",
     model: "novafloat-ii",
@@ -19,7 +19,7 @@ export const products: PLPProduct[] = [
     name: "NovaFloat II",
     shortDescription:
       "Ultra-breathable fabric and floating support pockets deliver cloud-soft comfort while maintaining lasting shape and support.",
-    price: "8,400",
+    price: 8400,
     category: "sofas",
     slug: "/novafloat-ii",
     model: "novafloat-ii",
@@ -32,7 +32,7 @@ export const products: PLPProduct[] = [
     name: "Celestia Float",
     shortDescription:
       "Breathable cooling layers and adaptive support deliver deep, restorative comfort, paired with a soft, balanced feel that lasts.",
-    price: "7,900",
+    price: 7900,
     category: "beds",
     slug: "/celestia-float",
     model: "celestia",
@@ -45,7 +45,7 @@ export const products: PLPProduct[] = [
     name: "Celestia Dreammax",
     shortDescription:
       "Temperature-reactive fabrics and floating support deliver balanced, weightless comfort, finished with a calming ambient glow for restful nights.",
-    price: "9,400",
+    price: 9400,
     category: "beds",
     slug: "/celestia-dreammax",
     model: "celestia",
@@ -58,7 +58,7 @@ export const products: PLPProduct[] = [
     name: "NovaFloat Plus",
     shortDescription:
       "Oversized cushions deliver plush, inviting comfort, paired with relaxed proportions and laid-back futuristic lines for effortless lounging.",
-    price: "7,600",
+    price: 7600,
     category: "sofas",
     slug: "/novafloat-plus",
     model: "novafloat",
@@ -71,7 +71,7 @@ export const products: PLPProduct[] = [
     name: "NovaFloat Air",
     shortDescription:
       "Lightweight, breathable upholstery delivers effortless comfort, paired with clean modern lines and vibrant, playful styling.",
-    price: "5,900",
+    price: 5900,
     category: "sofas",
     slug: "/novasoft-air",
     model: "novafloat",
@@ -84,7 +84,7 @@ export const products: PLPProduct[] = [
     name: "NovaFloat One",
     shortDescription:
       "Breathable upholstery delivers effortless, lasting comfort, paired with minimal lines and versatile styling for relaxed everyday living.",
-    price: "5,400",
+    price: 5400,
     category: "sofas",
     slug: "/novasoft-one",
     model: "novafloat",
@@ -97,7 +97,7 @@ export const products: PLPProduct[] = [
     name: "StarThrone Nova",
     shortDescription:
       "Fluid contours and balanced support create an intuitive seating experience that moves effortlessly with the body.",
-    price: "5,400",
+    price: 5400,
     category: "chairs",
     slug: "/starthrone-nova",
     model: "starthrone",
@@ -110,7 +110,7 @@ export const products: PLPProduct[] = [
     name: "StarThrone Elite",
     shortDescription:
       "An enveloping design combines adaptive upholstery and a responsive frame for a bold, immersive seating experience.",
-    price: "5,400",
+    price: 5400,
     category: "chairs",
     slug: "/starthrone-elite",
     model: "starthrone",
@@ -123,7 +123,7 @@ export const products: PLPProduct[] = [
     name: "NovaFloat Plus",
     shortDescription:
       "Oversized cushions deliver plush, inviting comfort, paired with relaxed proportions and laid-back futuristic lines for effortless lounging.",
-    price: "7,600",
+    price: 7600,
     category: "sofas",
     slug: "/novafloat-plus",
     model: "novafloat",
@@ -136,7 +136,7 @@ export const products: PLPProduct[] = [
     name: "NovaFloat Air",
     shortDescription:
       "Lightweight, breathable upholstery delivers effortless comfort, paired with clean modern lines and vibrant, playful styling.",
-    price: "5,900",
+    price: 5900,
     category: "sofas",
     slug: "/novasoft-air",
     model: "novafloat",
@@ -149,7 +149,7 @@ export const products: PLPProduct[] = [
     name: "NovaFloat One",
     shortDescription:
       "Breathable upholstery delivers effortless, lasting comfort, paired with minimal lines and versatile styling for relaxed everyday living.",
-    price: "5,400",
+    price: 5400,
     category: "sofas",
     slug: "/novasoft-one",
     model: "novafloat",
@@ -162,7 +162,7 @@ export const products: PLPProduct[] = [
     name: "StarThrone Nova",
     shortDescription:
       "Fluid contours and balanced support create an intuitive seating experience that moves effortlessly with the body.",
-    price: "5,400",
+    price: 5400,
     category: "chairs",
     slug: "/starthrone-nova",
     model: "starthrone",
@@ -175,7 +175,7 @@ export const products: PLPProduct[] = [
     name: "StarThrone Elite",
     shortDescription:
       "An enveloping design combines adaptive upholstery and a responsive frame for a bold, immersive seating experience.",
-    price: "5,400",
+    price: 5400,
     category: "chairs",
     slug: "/starthrone-elite",
     model: "starthrone",
