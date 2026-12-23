@@ -209,7 +209,7 @@ const ProductCarouselClient = ({
                   transition={productSlideTransition}
                   className="w-full max-w-100 flex-[0_0_100%] origin-bottom sm:max-w-none sm:min-w-100 sm:flex-[0_0_400px]"
                 >
-                  <ProductCard {...product} />
+                  <ProductCard product={product} />
                 </motion.div>
               ))}
             </AnimatePresence>

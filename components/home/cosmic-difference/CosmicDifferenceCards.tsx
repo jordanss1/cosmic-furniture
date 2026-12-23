@@ -55,6 +55,7 @@ const MaterialTag = ({
           alt=""
           width={52}
           height={52}
+          style={{ width: "auto", height: "auto" }}
         />
         <span className="h4-medium">{name}</span>
       </div>

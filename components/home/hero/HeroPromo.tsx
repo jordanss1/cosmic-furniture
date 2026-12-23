@@ -1,6 +1,7 @@
 import { getProductsByModelName } from "@/lib/db/queries/product";
 import PromoChair from "./PromoChair";
 import type { PromoChairName } from "@/types/promo";
+import { connection } from "next/server";
 
 const chairOrder: PromoChairName[] = [
   "starsoft",
@@ -9,6 +10,7 @@ const chairOrder: PromoChairName[] = [
 ];
 
 const HeroPromo = async () => {
+  await connection();
   const chairs = await getProductsByModelName("starthrone");
 
   const chairsBySlug = new Map(

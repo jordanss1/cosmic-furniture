@@ -9,18 +9,12 @@ import * as motion from "motion/react-client";
 import { cn } from "@/lib/utils";
 import type { PLPProduct } from "@/types/product";
 
-export type ProductCardProps = HTMLMotionProps<"article"> & PLPProduct;
+export type ProductCardProps = HTMLMotionProps<"article"> & {
+  product: PLPProduct;
+};
 
-const ProductCard = ({
-  image,
-  name,
-  shortDescription,
-  price,
-  slug,
-  badges,
-  className,
-  ...rest
-}: ProductCardProps) => {
+const ProductCard = ({ product, className, ...rest }: ProductCardProps) => {
+  const { image, name, shortDescription, price, slug, badges } = product;
   const src = `${process.env.NEXT_PUBLIC_MEDIA_URL}${image}`;
   const headingId = useId();
 
