@@ -3,12 +3,12 @@ import { category } from "../schema";
 import { cacheLife } from "next/cache";
 import getDb from "..";
 
-const db = getDb();
-
 export const getCategories = async () => {
   "use cache";
 
   cacheLife("days");
+
+  const db = getDb();
 
   return await db
     .select({
@@ -22,6 +22,8 @@ export const getCategoryLinks = async () => {
   "use cache";
 
   cacheLife("days");
+
+  const db = getDb();
 
   const rows = await db.query.category.findMany({
     columns: {
@@ -75,6 +77,8 @@ export const getCategoryPageBySlug = async (slug: string) => {
   "use cache";
 
   cacheLife("days");
+
+  const db = getDb();
 
   return db
     .select({

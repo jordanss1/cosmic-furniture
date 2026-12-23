@@ -24,7 +24,7 @@ const HeroBackground = () => {
           className="relative z-20 mb-10 h-full w-full"
           style={{
             background:
-              "linear-gradient(to bottom,rgba(10, 204, 230, 0.15) 0%,rgba(0, 0, 0, 0.5) 52%,rgba(0, 0, 0, 0.29) 62%,rgb(9, 202, 229,.15) 69%,rgba(0,0,0,.0));",
+              "linear-gradient(to bottom,rgba(10, 204, 230, 0.15) 0%,rgba(0, 0, 0, 0.5) 52%,rgba(0, 0, 0, 0.29) 62%,rgb(9, 202, 229,.15) 69%,rgba(0,0,0,.0))",
           }}
         />
       </div>

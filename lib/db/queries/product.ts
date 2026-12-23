@@ -11,8 +11,6 @@ import {
 } from "@/types/product";
 import getDb from "..";
 
-const db = getDb();
-
 const defaultImageSelection = {
   where: { isDefault: { eq: true } },
 } as const;
@@ -25,8 +23,9 @@ const productFeatureSelection = {
   },
 } as const;
 
+type Database = ReturnType<typeof getDb>;
 type ProductQuerySelection = NonNullable<
-  Parameters<typeof db.query.product.findMany>[0]
+  Parameters<Database["query"]["product"]["findMany"]>[0]
 >;
 
 const productCardSelection = {
@@ -133,6 +132,8 @@ export const getProductsByNames = async (names: string[]) => {
 
   if (names.length === 0) return [];
 
+  const db = getDb();
+
   const products = await db.query.product.findMany({
     where: {
       name: { in: names },
@@ -152,6 +153,8 @@ export const getCategoryProducts = async (
   cacheLife("hours");
 
   const { featureIds, priceRange, modelIds, sort } = facets ?? {};
+
+  const db = getDb();
 
   const conditions = [
     {
@@ -205,6 +208,8 @@ const getProductsByModelQuery = async (where: {
   id?: number;
   name?: string;
 }) => {
+  const db = getDb();
+
   const rows = await db.query.product.findMany({
     where: {
       productModel: where,
@@ -236,6 +241,8 @@ export const getBestSellingProducts = async () => {
 
   cacheLife("days");
 
+  const db = getDb();
+
   const rows = await db.query.product.findMany({
     where: {
       unitsSold: { gt: 10000 },
@@ -250,6 +257,8 @@ export const getSimilarProducts = async (
   modelId: number,
   categoryId: number,
 ) => {
+  const db = getDb();
+
   const rows = await db.query.product.findMany({
     where: {
       OR: [
@@ -277,6 +286,8 @@ export const getProductBySlug = async (slug: string) => {
   "use cache";
 
   cacheLife("hours");
+
+  const db = getDb();
 
   const row = await db.query.product.findFirst({
     where: {

@@ -1,7 +1,9 @@
 import { getCategoryLinks } from "@/lib/db/queries/category";
 import MenuClient from "./MenuClient";
+import { connection } from "next/server";
 
 const Menu = async () => {
+  await connection();
   const menuLinks = await getCategoryLinks();
 
   return (

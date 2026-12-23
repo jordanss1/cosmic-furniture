@@ -21,7 +21,7 @@ const ProductGrid = ({ products, className }: ProductGridProps) => {
           <ProductCard
             className="max-w-140"
             key={product.slug + i}
-            {...product}
+            product={product}
           />
         ))}
     </div>
