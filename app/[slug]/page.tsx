@@ -1,72 +1,164 @@
 import { notFound } from "next/navigation";
 import CategoryPage from "@/components/plp/CategoryPage";
 import ProductPage from "@/components/pdp/ProductPage";
-import { mockProduct } from "@/lib/mock-product";
-import type { PDPProduct } from "@/types/product";
+import { getPageBySlug } from "@/lib/db/queries/page";
+import { capitalize, capitalizeWords } from "@/lib/utils";
+import type {
+  CategoryPageBySlugReturn,
+  ProductPageBySlugReturn,
+} from "@/types/db";
+import { Suspense } from "react";
+import type { Metadata } from "next";
 
-export const instant = false;
+type Props = PageProps<"/[slug]">;
 
-export const slugContent = {
-  chairs: {
-    heading: "Chairs",
-    description:
-      "Sit better and feel weightless with adaptive comfort and futuristic design made for effortless all-day seating.",
-    slug: "chairs",
-  },
-  beds: {
-    heading: "Beds",
-    description:
-      "Rest deeper with adaptive support, cooling comfort, and calming ambient light designed around restorative sleep.",
-    slug: "beds",
-  },
-  sofas: {
-    heading: "Sofas",
-    description:
-      "Sink into weightless comfort with oversized cushioning, breathable fabrics, and future-facing design for effortless lounging.",
-    slug: "sofas",
-  },
-  "all-furniture": {
-    heading: "All Furniture",
-    description:
-      "Explore the complete Cosmic collection, where adaptive comfort, futuristic materials, and bold design come together.",
-    slug: "all-furniture",
-  },
-} as const;
-
-export type CategoryContent = (typeof slugContent)[keyof typeof slugContent];
-
-export async function getCategoryBySlug(
-  slug: string,
-): Promise<CategoryContent | undefined> {
-  return slugContent[slug as keyof typeof slugContent];
-}
-
-export async function getProductBySlug(
-  slug: string,
-): Promise<PDPProduct | undefined> {
-  return mockProduct;
-}
-
-type Props = {
-  params: Promise<{ slug: string }>;
+type SharedMetadataOptions = {
+  metaTitle: string;
+  metaDescription: string;
+  ogImage: string;
+  path: string;
+  imageAlt: string;
 };
 
-const Page = async ({ params }: Props) => {
+const buildSharedMetadata = ({
+  metaTitle,
+  metaDescription,
+  ogImage,
+  path,
+  imageAlt,
+}: SharedMetadataOptions): Metadata => {
+  const image = new URL(ogImage, process.env.MEDIA_URL).toString();
+
+  return {
+    title: metaTitle,
+    description: metaDescription,
+    alternates: { canonical: path },
+    openGraph: {
+      title: metaTitle,
+      description: metaDescription,
+      url: path,
+      siteName: "Cosmic Furniture",
+      locale: "en_GB",
+      type: "website",
+      images: [{ url: image, alt: imageAlt }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: metaTitle,
+      description: metaDescription,
+      images: [image],
+    },
+  };
+};
+
+const buildCategoryMetadata = (
+  category: CategoryPageBySlugReturn,
+  slug: string,
+): Metadata => {
+  const { name, metaTitle, metaDescription, ogImage } = category;
+  const displayName = capitalize(name);
+
+  return {
+    ...buildSharedMetadata({
+      metaTitle,
+      metaDescription,
+      ogImage,
+      path: `/${slug}`,
+      imageAlt: `${displayName} collection`,
+    }),
+    category: name,
+    keywords: [
+      "Cosmic Furniture",
+      `${displayName} furniture`,
+      `luxury ${displayName}`,
+      `designer ${displayName}`,
+      `modern luxury ${displayName}`,
+      `futuristic ${displayName}`,
+      `premium ${displayName}`,
+    ],
+  };
+};
+
+const buildProductMetadata = (product: ProductPageBySlugReturn): Metadata => {
+  const {
+    name,
+    slug,
+    model,
+    modelLabel,
+    eyebrow,
+    category,
+    benefits,
+    metaTitle,
+    metaDescription,
+    ogImage,
+  } = product;
+
+  const categoryName = capitalize(category.name);
+  const displayName = capitalizeWords(name);
+  const displayEyebrow = capitalize(eyebrow);
+  const displayModel =
+    modelLabel.trim() || capitalizeWords(model.replace(/-/g, " "));
+
+  return {
+    ...buildSharedMetadata({
+      metaTitle,
+      metaDescription,
+      ogImage,
+      path: `/${slug}`,
+      imageAlt: `${displayName} - ${displayEyebrow}`,
+    }),
+    category: category.name,
+    keywords: [
+      "Cosmic Furniture",
+      displayName,
+      `${displayName} ${categoryName}`,
+      `${displayModel} ${categoryName}`,
+      displayEyebrow,
+      ...benefits.map(({ title }) => title),
+      `luxury ${categoryName}`,
+      "designer furniture",
+    ],
+  };
+};
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
+  const page = await getPageBySlug(slug);
 
-  const category = await getCategoryBySlug(slug);
+  if (!page) return {};
 
-  if (category) {
-    return <CategoryPage category={category} />;
+  if (page.type === "category") {
+    return buildCategoryMetadata(page.data, slug);
   }
 
-  const product = await getProductBySlug(slug);
+  return buildProductMetadata(page.data);
+}
 
-  if (product) {
-    return <ProductPage product={product} />;
+const PageContent = async ({ params, searchParams }: Props) => {
+  const { slug } = await params;
+  const page = await getPageBySlug(slug);
+
+  if (!page) notFound();
+
+  if (page.type === "category") {
+    return (
+      <CategoryPage
+        category={page.data}
+        slug={slug}
+        searchParams={searchParams}
+      />
+    );
   }
 
-  notFound();
+  return <ProductPage product={page.data} />;
+};
+
+const Page = (props: Props) => {
+  return (
+    <Suspense fallback={null}>
+      <PageContent {...props} />
+    </Suspense>
+  );
 };
 
 export default Page;

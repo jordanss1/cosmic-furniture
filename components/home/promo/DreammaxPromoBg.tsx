@@ -13,26 +13,25 @@ const HOVER_ROTATE_DURATION_A = 8;
 const HOVER_ROTATE_DURATION_B = 5;
 
 const BASE_BLUR = 120;
-const SHARP_FADE_DURATION = 0.7;
+const ACTIVE_BLUR = 0;
 
 const SCALE_A = [0.35, 1.4, 0.35];
 const SCALE_B = [1.25, 0.4, 1.25];
 const HOVER_SCALE_A = SCALE_A.map((value) => value + 0.5);
 const HOVER_SCALE_B = SCALE_B.map((value) => value + 0.5);
 
-// Rasterized from LoopergroupSvg so the hover layers are cached bitmaps instead
-// of large inline SVG trees being re-rasterized every animation frame.
+// Pre-rasterized from LoopergroupSvg so the animated blur filter operates on
+// cached bitmap textures instead of re-rasterizing large inline SVG path trees.
 const LOOPER_IMAGE = "/images/dreammax-loops.webp";
 const LOOPER_VIEWBOX = 1850;
 
-const LooperImage = ({ blurred = false }: { blurred?: boolean }) => (
+const LooperImage = () => (
   <svg
     viewBox={`0 0 ${LOOPER_VIEWBOX} ${LOOPER_VIEWBOX}`}
     preserveAspectRatio="xMidYMid slice"
     fill="none"
     aria-hidden="true"
     className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
-    style={blurred ? { filter: `blur(${BASE_BLUR}px)` } : undefined}
   >
     <image
       href={LOOPER_IMAGE}
@@ -96,17 +95,14 @@ const DreammaxPromoBg = ({ hovered, activeLayer }: DreammaxPromoBgProps) => {
     [hovered, shouldReduceMotion],
   );
 
-  const showSharpLayers = hovered && !shouldReduceMotion;
-  const isLayerAActive = showSharpLayers && activeLayer === 0;
-  const isLayerBActive = showSharpLayers && activeLayer === 1;
-  const sharpFadeTransition = {
-    duration: SHARP_FADE_DURATION,
-    ease: "easeInOut" as const,
-  };
-  const blurredOpacityTransition = {
-    duration: hovered ? SHARP_FADE_DURATION : 0,
-    ease: "easeInOut" as const,
-  };
+  const blurA =
+    !shouldReduceMotion && hovered && activeLayer === 0
+      ? ACTIVE_BLUR
+      : BASE_BLUR;
+  const blurB =
+    !shouldReduceMotion && hovered && activeLayer === 1
+      ? ACTIVE_BLUR
+      : BASE_BLUR;
 
   return (
     <div
@@ -122,61 +118,35 @@ const DreammaxPromoBg = ({ hovered, activeLayer }: DreammaxPromoBgProps) => {
       <div className="relative h-[60%] overflow-hidden">
         <div className="absolute inset-0">
           <motion.div
-            className="absolute inset-0 will-change-transform"
-            style={{ rotate: rotationA }}
+            className="absolute inset-0 transition-[filter] duration-700 ease-in-out"
+            style={{
+              filter: `blur(${blurA}px)`,
+              willChange: "filter, transform",
+            }}
             {...scaleAnimationA}
           >
             <motion.div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0"
-              style={{ filter: `blur(${BASE_BLUR}px)` }}
-              initial={false}
-              animate={{ opacity: isLayerAActive ? 0 : 1 }}
-              transition={blurredOpacityTransition}
+              className="absolute inset-0"
+              style={{ rotate: rotationA, willChange: "transform" }}
             >
-              <LooperImage blurred />
+              <LooperImage />
             </motion.div>
-
-            {showSharpLayers && (
-              <motion.div
-                aria-hidden="true"
-                className="will-change-opacity pointer-events-none absolute inset-0"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: isLayerAActive ? 1 : 0 }}
-                transition={sharpFadeTransition}
-              >
-                <LooperImage />
-              </motion.div>
-            )}
           </motion.div>
 
           <motion.div
-            className="absolute inset-0 will-change-transform"
-            style={{ rotate: rotationB }}
+            className="absolute inset-0 transition-[filter] duration-700 ease-in-out"
+            style={{
+              filter: `blur(${blurB}px)`,
+              willChange: "filter, transform",
+            }}
             {...scaleAnimationB}
           >
             <motion.div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0"
-              style={{ filter: `blur(${BASE_BLUR}px)` }}
-              initial={false}
-              animate={{ opacity: isLayerBActive ? 0 : 1 }}
-              transition={blurredOpacityTransition}
+              className="absolute inset-0"
+              style={{ rotate: rotationB, willChange: "transform" }}
             >
-              <LooperImage blurred />
+              <LooperImage />
             </motion.div>
-
-            {showSharpLayers && (
-              <motion.div
-                aria-hidden="true"
-                className="will-change-opacity pointer-events-none absolute inset-0"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: isLayerBActive ? 1 : 0 }}
-                transition={sharpFadeTransition}
-              >
-                <LooperImage />
-              </motion.div>
-            )}
           </motion.div>
         </div>
 

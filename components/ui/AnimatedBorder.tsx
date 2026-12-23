@@ -35,6 +35,8 @@ type BorderRingProps = {
   active?: boolean;
   /** Keep the border visible and animate it while its parent is hovered. */
   animateOnHover?: boolean;
+  /** Scale and bounce the ring while hovered. Padding still animates. Defaults to true. */
+  scaleOnHover?: boolean;
   /** Border thickness in pixels. */
   borderWidth?: number;
   /** Seconds for one full revolution. */
@@ -47,6 +49,7 @@ export const BorderRing = ({
   visible,
   active = false,
   animateOnHover = false,
+  scaleOnHover = true,
   borderWidth = 1,
   duration = 3,
 }: BorderRingProps) => {
@@ -68,7 +71,9 @@ export const BorderRing = ({
 
     const previousTransition = parent.style.transition;
 
-    parent.style.transition = "scale 250ms ease-out";
+    if (scaleOnHover) {
+      parent.style.transition = "scale 250ms ease-out";
+    }
 
     const onEnter = () => {
       setHovered(true);
@@ -86,7 +91,7 @@ export const BorderRing = ({
       parent.removeEventListener("pointerleave", onLeave);
       parent.style.transition = previousTransition;
     };
-  }, [animateOnHover, isVisible]);
+  }, [animateOnHover, isVisible, scaleOnHover]);
 
   useAnimationFrame((_, delta) => {
     if (!isAnimating) return;
@@ -101,7 +106,13 @@ export const BorderRing = ({
       className={cn(ringClassName, ringGradientClassNames[gradient], className)}
       variants={borderRingVariants}
       custom={borderWidth}
-      animate={hovered && !shouldReduceMotion ? "hover" : "idle"}
+      animate={
+        hovered && !shouldReduceMotion
+          ? scaleOnHover
+            ? "hover"
+            : "hover-padding"
+          : "idle"
+      }
       style={
         {
           "--border-angle": borderAngle,
@@ -123,6 +134,8 @@ export type AnimatedBorderProps = {
   animateOnSuccess?: boolean;
   /** Keep the border visible and animate it while hovered. */
   animateOnHover?: boolean;
+  /** Scale and bounce the ring while hovered. Padding still animates. Defaults to true. */
+  scaleOnHover?: boolean;
   /** Border thickness in pixels. */
   borderWidth?: number;
   /** Seconds for one full revolution. */
@@ -137,6 +150,7 @@ const AnimatedBorder = ({
   visible,
   animateOnSuccess = false,
   animateOnHover = false,
+  scaleOnHover = true,
   borderWidth = 1,
   duration = 3,
 }: AnimatedBorderProps) => {
@@ -149,6 +163,7 @@ const AnimatedBorder = ({
         visible={isVisible}
         active={animateOnSuccess}
         animateOnHover={animateOnHover}
+        scaleOnHover={scaleOnHover}
         borderWidth={borderWidth}
         duration={duration}
       />

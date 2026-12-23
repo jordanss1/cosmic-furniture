@@ -25,7 +25,8 @@ import PromoShine from "./PromoShine";
 import Button from "@/components/ui/Button";
 import CircleIcon from "@/components/ui/icon/CircleIcon";
 import Icon from "@/components/ui/icon";
-import BenefitIconList, { benefitNames } from "@/components/ui/BenefitIconList";
+import FeatureIconList from "@/components/ui/FeatureIconList";
+import type { ProductsByModelReturn } from "@/types/db";
 import type { PromoChairConfig, PromoChairName } from "@/types/promo";
 
 let suppressPreviewOpenUntil = 0;
@@ -42,14 +43,8 @@ const chairConfigs: Record<PromoChairName, PromoChairConfig> = {
     shineClassName: "-scale-x-100",
     shineDelay: 0,
     shineDuration: 4,
-    product: {
-      eyebrow: "Command Seating",
-      name: "StarSoft",
-      description:
-        "STARSOFT™ is pure comfort and clean futuristic styling. The breathable upholstery keeps the chair cool, soft, and inviting while the silhouette stays bold and sculptural.",
-      price: "6400",
-      href: "/starsoft",
-    },
+    description:
+      "STARSOFT™ is pure comfort and clean futuristic styling. The breathable upholstery keeps the chair cool, soft, and inviting while the silhouette stays bold and sculptural.",
   },
   "starthrone-elite": {
     image: `/chairs/starthrone-elite/svg/promo1.webp`,
@@ -62,16 +57,10 @@ const chairConfigs: Record<PromoChairName, PromoChairConfig> = {
     shineClassName: "translate-x-6",
     shineDelay: 0.8,
     shineDuration: 5,
-    product: {
-      eyebrow: "Command Seating",
-      name: "StarThrone Elite",
-      description:
-        "The STARTHRONE ELITE™ is true command seating from a luxury spacecraft lounge. The adaptive upholstery keeps the chair perfectly breathable, while the balancing core subtly shifts with your posture to create a “floating recline” effect.",
-      price: "9800",
-      href: "/starthrone-elite",
-    },
+    description:
+      "The STARTHRONE ELITE™ is true command seating from a luxury spacecraft lounge. The adaptive upholstery keeps the chair perfectly breathable, while the balancing core subtly shifts with your posture to create a “floating recline” effect.",
   },
-  starthrone: {
+  "starthrone-nova": {
     image: `/chairs/starthrone/svg/promo1.webp`,
     wrapperClassName:
       "-right-8 bottom-12 z-10 xs:bottom-4 sm:-bottom-8 lg:right-0 lg:bottom-20 xl:-right-14 xl:bottom-14 2xl:-right-18 2xl:bottom-20",
@@ -82,19 +71,20 @@ const chairConfigs: Record<PromoChairName, PromoChairConfig> = {
     shineClassName: "-scale-x-100",
     shineDelay: 1.4,
     shineDuration: 4,
-    product: {
-      eyebrow: "Command Seating",
-      name: "StarThrone",
-      description:
-        "The STARTHRONE™ is ergonomic comfort and fluid movement. The OrbitTilt™ system creates a naturally balanced seating experience that responds smoothly to every shift in posture, making the chair feel impossibly supportive without stiffness.",
-      price: "7800",
-      href: "/starthrone",
-    },
+    description:
+      "The STARTHRONE™ is ergonomic comfort and fluid movement. The OrbitTilt™ system creates a naturally balanced seating experience that responds smoothly to every shift in posture, making the chair feel impossibly supportive without stiffness.",
   },
 };
 
-const PromoChair = ({ name }: { name: PromoChairName }) => {
+const PromoChair = ({
+  name,
+  chair,
+}: {
+  name: PromoChairName;
+  chair: ProductsByModelReturn[number];
+}) => {
   const config = chairConfigs[name];
+  const chairHref = chair.slug.startsWith("/") ? chair.slug : `/${chair.slug}`;
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewMounted, setPreviewMounted] = useState(false);
   const [previewLeft, setPreviewLeft] = useState<number | null>(null);
@@ -277,7 +267,7 @@ const PromoChair = ({ name }: { name: PromoChairName }) => {
           type="button"
           onClick={handleChairClick}
           onPointerDown={handleChairPointerDown}
-          aria-label={`Preview ${config.product.name}`}
+          aria-label={`Preview ${chair.name}`}
           aria-expanded={previewOpen}
           aria-controls={previewId}
           className="block w-fit cursor-pointer border-0 bg-transparent p-0 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cosmic-blue-1"
@@ -351,30 +341,28 @@ const PromoChair = ({ name }: { name: PromoChairName }) => {
               />
               <div className="flex min-w-0 flex-col gap-5 *:shrink-0 max-sm:shrink-0 sm:flex-1">
                 <div className="flex flex-col gap-1">
-                  <span className="pre-heading-product">
-                    {config.product.eyebrow}
-                  </span>
+                  <span className="pre-heading-product">{chair.eyebrow}</span>
                   <h2
                     id={previewHeadingId}
                     className="h1-heavy text-3xl text-cosmic-white-1"
                   >
-                    {config.product.name}
+                    {chair.name}
                   </h2>
                   <div className="mt-3">
-                    <BenefitIconList benefits={benefitNames} />
+                    <FeatureIconList features={chair.features} />
                   </div>
                 </div>
                 <p className="body font-expletus text-cosmic-white-2">
-                  {config.product.description}
+                  {config.description}
                 </p>
                 <Button
-                  href={config.product.href}
+                  href={chairHref}
                   variant="primary-cta"
                   className="w-full p-3 text-center text-lg leading-5 whitespace-normal"
                   animatedBorder
                   borderWidth={4}
                 >
-                  Discover {config.product.name}
+                  Discover {chair.name}
                 </Button>
               </div>
             </div>

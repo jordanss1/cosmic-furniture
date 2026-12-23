@@ -41,9 +41,7 @@ const BenefitSlide = ({ benefits, images, className }: BenefitSlideProps) => {
   const viewportWidth = useViewportWidth();
   const isDesktop = viewportWidth >= BREAKPOINTS.lg;
 
-  const galleryImages =
-    images.images.length > 0 ? images.images : [images.defaultImage];
-  const media: ProductMediaItem[] = galleryImages.map((src) => ({
+  const media: ProductMediaItem[] = images.map((src) => ({
     type: "image",
     src,
   }));

@@ -1,0 +1,88 @@
+import { eq } from "drizzle-orm";
+import db from "..";
+import { category } from "../schema";
+import { cacheLife } from "next/cache";
+
+export const getCategories = async () => {
+  "use cache";
+
+  cacheLife("days");
+
+  return await db
+    .select({
+      name: category.name,
+      slug: category.slug,
+    })
+    .from(category);
+};
+
+export const getCategoryLinks = async () => {
+  "use cache";
+
+  cacheLife("days");
+
+  const rows = await db.query.category.findMany({
+    columns: {
+      name: true,
+      slug: true,
+    },
+    with: {
+      productModels: {
+        columns: {
+          name: true,
+          label: true,
+        },
+        with: {
+          products: {
+            columns: {
+              name: true,
+              slug: true,
+            },
+            with: {
+              productImages: {
+                columns: {
+                  tall: true,
+                },
+                where: {
+                  isDefault: { eq: true },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  return rows.map((category) => ({
+    category: category.name,
+    categorySlug: category.slug,
+    products: category.productModels.flatMap((model) =>
+      model.products.map((product) => ({
+        name: product.name,
+        slug: product.slug,
+        image: product.productImages[0]?.tall ?? null,
+        model: model.name,
+        modelLabel: model.label,
+      })),
+    ),
+  }));
+};
+
+export const getCategoryPageBySlug = async (slug: string) => {
+  "use cache";
+
+  cacheLife("days");
+
+  return db
+    .select({
+      id: category.id,
+      name: category.name,
+      description: category.description,
+      ogImage: category.ogImage,
+      metaDescription: category.metaDescription,
+      metaTitle: category.metaTitle,
+    })
+    .from(category)
+    .where(eq(category.slug, slug));
+};

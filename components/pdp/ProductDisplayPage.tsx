@@ -1,5 +1,5 @@
 import type { BreadcrumbItem } from "@/types/breadcrumb";
-import type { PDPProduct } from "@/types/product";
+import type { PDPProduct, PLPProduct } from "@/types/product";
 import { mockProduct } from "@/lib/mock-product";
 import BreadCrumbs from "../ui/BreadCrumbs";
 import Separator from "../ui/Separator";
@@ -7,7 +7,7 @@ import ProductDetails from "./ProductDetails";
 import ProductGallery from "./ProductGallery";
 import ProductPromo from "./ProductPromo";
 import BenefitSlide from "../ui/BenefitSlide";
-import ProductCarousel from "../ui/ProductCarousel";
+import ProductCarouselClient from "../ui/ProductCarouselClient";
 
 type ProductDisplayPageProps = PDPProduct & {
   breadCrumbs: BreadcrumbItem[];
@@ -25,7 +25,18 @@ const ProductDisplayPage = ({
   badges,
   model,
 }: ProductDisplayPageProps) => {
-  const products = Array(3).fill(mockProduct);
+  const products: PLPProduct[] = Array.from({ length: 3 }, () => ({
+    name: mockProduct.name,
+    slug: mockProduct.slug,
+    shortDescription: mockProduct.shortDescription,
+    price: mockProduct.price,
+    badges: mockProduct.badges,
+    image: mockProduct.images.defaultImage.tall,
+    category: mockProduct.category.name,
+    model: mockProduct.model,
+    modelLabel: mockProduct.modelLabel,
+    features: mockProduct.features,
+  }));
 
   return (
     <div className="relative flex w-full min-w-0 flex-col">
@@ -54,16 +65,12 @@ const ProductDisplayPage = ({
           <div className="flex gap-6">
             <BenefitSlide
               benefits={benefits.slice(0, 4)}
-              images={{
-                ...images,
-                images: images.images.slice(0, 4),
-              }}
+              images={images.slice(0, 4)}
             />
           </div>
           <div className="mt-32">
-            <ProductCarousel
+            <ProductCarouselClient
               title="Similar"
-
               products={products}
               showFilters={false}
             />

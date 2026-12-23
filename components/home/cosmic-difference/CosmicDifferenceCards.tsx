@@ -149,12 +149,18 @@ const CosmicDifferenceCards = ({
       label: "Signature designs",
       mobileClassName: "w-full",
       content: (
-        <CardShell className="xl relative col-span-12 flex h-fit items-center border-none sm:h-95 xl:col-span-8 xl:h-full">
+        <CardShell className="xl relative col-span-12 flex h-fit items-center overflow-visible border-none sm:h-95 xl:col-span-8 xl:h-full">
           <CardHeading className="relative z-40 max-w-56 px-0.5 sm:max-w-xs">
             50+ signature designs & something extraordinary for every space
           </CardHeading>
-          <BorderRing visible className="z-100" borderWidth={1} />
-          <div className="absolute inset-0">
+          <BorderRing
+            visible
+            animateOnHover
+            scaleOnHover={false}
+            className="z-100"
+            borderWidth={1}
+          />
+          <div className="absolute inset-0 overflow-hidden rounded-[inherit]">
             <div className="relative z-20 h-full w-full bg-linear-to-l from-[#66666600] from-40% to-black/50 to-70%" />
             <Image fill className="z-10 object-cover" src={cardSrcUrl} alt="" />
           </div>

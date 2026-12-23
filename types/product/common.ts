@@ -1,8 +1,9 @@
-import { BenefitValueName } from "../benefit";
+import { BenefitLabelName, BenefitValueName } from "../benefit";
 
 export type ProductCategory = "beds" | "sofas" | "chairs";
 
 export type ProductCategoryObject = {
+  id: number;
   name: ProductCategory;
   slug: string;
 };
@@ -24,10 +25,21 @@ export type ProductImages = {
   images: ProductImage[];
 };
 
+export type ProductVideo = {
+  src: string;
+};
+
 export type ProductFeature = {
   name: BenefitValueName;
+  label: BenefitLabelName;
   image: string;
 };
 
 export type ProductModel =
   "starthrone" | "novafloat" | "novafloat-ii" | "celestia";
+
+export type ProductModelObject = {
+  id: number;
+  name: ProductModel;
+  label: string;
+};

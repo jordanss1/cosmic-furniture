@@ -2,27 +2,27 @@
 
 import { useState } from "react";
 import type {
-  ProductImages,
+  ProductImage,
   ProductMediaItem,
+  ProductVideo,
 } from "@/types/product";
 import ProductGalleryTrack from "./ProductGalleryTrack";
 import ProductThumbnails from "./ProductThumbnails";
 
 type ProductGalleryProps = {
-  images: ProductImages;
-  videos: string[];
+  images: ProductImage[];
+  videos: ProductVideo[];
   name: string;
 };
 
 const ProductGallery = ({ images, videos, name }: ProductGalleryProps) => {
   const [selectedMediaIndex, setSelectedMediaIndex] = useState(0);
 
-  const galleryImages =
-    images.images.length > 0 ? images.images : [images.defaultImage];
+  const galleryImages = images;
 
   const media: ProductMediaItem[] = [
     ...galleryImages.map((src) => ({ type: "image" as const, src })),
-    ...videos.map((src) => ({ type: "video" as const, src })),
+    ...videos.map(({ src }) => ({ type: "video" as const, src })),
   ];
 
   return (

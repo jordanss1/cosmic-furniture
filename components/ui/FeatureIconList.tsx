@@ -5,30 +5,27 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import * as motion from "motion/react-client";
 import BenefitIconFrame from "./BenefitIconFrame";
-import { benefitImages, benefitNames } from "@/lib/benefits";
-import type { BenefitValueName } from "@/types/benefit";
+import type { ProductFeature } from "@/types/product";
 
-export { benefitNames };
-
-type BenefitIconListProps = {
-  benefits: BenefitValueName[];
+type FeatureIconListProps = {
+  features: ProductFeature[];
 };
 
-const BenefitIconList = ({ benefits }: BenefitIconListProps) => {
-  const [activeBenefit, setActiveBenefit] = useState<BenefitValueName | null>(
-    null,
-  );
+const FeatureIconList = ({ features }: FeatureIconListProps) => {
+  const [activeFeature, setActiveFeature] = useState<
+    ProductFeature["name"] | null
+  >(null);
   const listRef = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
-    if (!activeBenefit) return;
+    if (!activeFeature) return;
 
     const handlePointerDown = (event: globalThis.PointerEvent) => {
       const target = event.target as Node | null;
 
       if (target && listRef.current?.contains(target)) return;
 
-      setActiveBenefit(null);
+      setActiveFeature(null);
     };
 
     document.addEventListener("pointerdown", handlePointerDown);
@@ -36,23 +33,23 @@ const BenefitIconList = ({ benefits }: BenefitIconListProps) => {
     return () => {
       document.removeEventListener("pointerdown", handlePointerDown);
     };
-  }, [activeBenefit]);
+  }, [activeFeature]);
 
   return (
     <ul
       ref={listRef}
       role="list"
-      aria-label="Product benefits"
+      aria-label="Product features"
       className="flex flex-wrap gap-2"
     >
-      {benefits.map((benefit) => (
-        <li key={benefit} className="flex">
-          <BenefitIcon
-            name={benefit}
-            isLabelOpen={activeBenefit === benefit}
+      {features.map((feature) => (
+        <li key={feature.name} className="flex">
+          <FeatureIcon
+            feature={feature}
+            isLabelOpen={activeFeature === feature.name}
             onSelect={() => {
-              setActiveBenefit((current) =>
-                current === benefit ? null : benefit,
+              setActiveFeature((current) =>
+                current === feature.name ? null : feature.name,
               );
             }}
           />
@@ -62,37 +59,31 @@ const BenefitIconList = ({ benefits }: BenefitIconListProps) => {
   );
 };
 
-export default BenefitIconList;
+export default FeatureIconList;
 
-const largeBenefitIcons = new Set<BenefitValueName>([
+const largeFeatureIcons = new Set<ProductFeature["name"]>([
   "cloudcore-suspension",
   "orbittilt-balance",
   "starphase-cooling",
 ]);
 
-const formatBenefitName = (name: BenefitValueName) =>
-  name
-    .split("-")
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
-
-const BenefitIcon = ({
-  name,
+const FeatureIcon = ({
+  feature,
   isLabelOpen,
   onSelect,
 }: {
-  name: BenefitValueName;
+  feature: ProductFeature;
   isLabelOpen: boolean;
   onSelect: () => void;
 }) => {
-  const image = `${process.env.NEXT_PUBLIC_MEDIA_URL}/logos/${name}/${benefitImages[name]}`;
-  const isLarge = largeBenefitIcons.has(name);
+  const image = `${process.env.NEXT_PUBLIC_MEDIA_URL}${feature.image}`;
+  const isLarge = largeFeatureIcons.has(feature.name);
 
   return (
     <button
       type="button"
       onClick={onSelect}
-      aria-label={formatBenefitName(name)}
+      aria-label={feature.label}
       className="group relative size-9 cursor-pointer rounded-full border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cosmic-blue-1"
     >
       <span
@@ -102,7 +93,7 @@ const BenefitIcon = ({
           isLabelOpen ? "opacity-100" : "opacity-0",
         )}
       >
-        {name}
+        {feature.label}
       </span>
       <motion.div whileHover={{ scale: 1.3 }} className="relative size-full">
         <BenefitIconFrame
