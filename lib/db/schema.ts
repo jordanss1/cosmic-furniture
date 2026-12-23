@@ -10,7 +10,6 @@ import {
   index,
   uniqueIndex,
 } from "drizzle-orm/mysql-core";
-import { sql } from "drizzle-orm";
 
 export const productModelPromo = mysqlTable("product_model_promo", {
   id: int().autoincrement().primaryKey(),

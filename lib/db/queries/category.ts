@@ -1,7 +1,9 @@
 import { eq } from "drizzle-orm";
-import db from "..";
 import { category } from "../schema";
 import { cacheLife } from "next/cache";
+import getDb from "..";
+
+const db = getDb();
 
 export const getCategories = async () => {
   "use cache";
