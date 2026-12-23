@@ -1,5 +1,4 @@
 import { cacheLife } from "next/cache";
-import db from "..";
 
 import { FacetAndSortObj, ProductCardRow, ProductListingRow } from "@/types/db";
 import {
@@ -10,6 +9,9 @@ import {
   ProductFeature,
   ProductModel,
 } from "@/types/product";
+import getDb from "..";
+
+const db = getDb();
 
 const defaultImageSelection = {
   where: { isDefault: { eq: true } },

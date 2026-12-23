@@ -5,29 +5,44 @@ import mysql from "mysql2/promise";
 import * as schema from "./schema";
 import { relations } from "./relations";
 
-const requiredEnv = ["DB_HOST", "DB_USERNAME", "DB_PASS", "DB_NAME"] as const;
+const getDatabaseConfig = () => {
+  const requiredEnv = ["DB_HOST", "DB_USERNAME", "DB_PASS", "DB_NAME"] as const;
 
-for (const key of requiredEnv) {
-  if (!process.env[key]) {
-    throw new Error(`Missing required environment variable: ${key}`);
+  for (const key of requiredEnv) {
+    if (!process.env[key]) {
+      throw new Error(`Missing required environment variable: ${key}`);
+    }
   }
-}
 
-const poolConnection = mysql.createPool({
-  host: process.env.DB_HOST!,
-  user: process.env.DB_USERNAME!,
-  password: process.env.DB_PASS!,
-  database: process.env.DB_NAME!,
-  connectionLimit: 7,
-  waitForConnections: true,
-  queueLimit: 0,
-  allowPublicKeyRetrieval: true,
-});
+  return {
+    host: process.env.DB_HOST!,
+    user: process.env.DB_USERNAME!,
+    password: process.env.DB_PASS!,
+    database: process.env.DB_NAME!,
+  };
+};
 
-const db = drizzle({
-  client: poolConnection,
-  relations,
-  ...schema,
-});
+const createDatabase = () => {
+  const poolConnection = mysql.createPool({
+    ...getDatabaseConfig(),
+    connectionLimit: 7,
+    waitForConnections: true,
+    queueLimit: 0,
+    allowPublicKeyRetrieval: true,
+  });
 
-export default db;
+  return drizzle({
+    client: poolConnection,
+    relations,
+    ...schema,
+  });
+};
+
+let db: ReturnType<typeof createDatabase> | undefined;
+
+const getDb = () => {
+  db ??= createDatabase();
+  return db;
+};
+
+export default getDb;
