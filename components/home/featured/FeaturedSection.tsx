@@ -1,7 +1,8 @@
-import ProductCarousel from "@/components/ui/ProductCarousel";
 import ScrollReveal, { ScrollRevealItem } from "@/components/ui/ScrollReveal";
 import TopCollections from "./TopCollections";
-import { products } from "@/lib/products";
+import { Suspense } from "react";
+import ProductCarousel from "@/components/ui/ProductCarousel";
+import { getBestSellingProducts } from "@/lib/db/queries/product";
 
 const FeaturedSection = () => {
   return (
@@ -24,10 +25,17 @@ const FeaturedSection = () => {
         />
         <div className="z-10 w-full">
           <ScrollRevealItem delay={0.1}>
-            <TopCollections />
+            <Suspense>
+              <TopCollections />
+            </Suspense>
           </ScrollRevealItem>
           <ScrollRevealItem delay={0.2} className="mt-32">
-            <ProductCarousel title="Bestsellers" products={products} />
+            <Suspense>
+              <ProductCarousel
+                title="Bestsellers"
+                getProducts={getBestSellingProducts}
+              />
+            </Suspense>
           </ScrollRevealItem>
         </div>
       </ScrollReveal>

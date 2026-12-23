@@ -48,6 +48,7 @@ const PromoShine = ({
         fill
         sizes="(min-width: 1024px) 50vw, 100vw"
         loading="eager"
+        fetchPriority="low"
         style={{ filter: rimFilter }}
         className="object-contain"
       />

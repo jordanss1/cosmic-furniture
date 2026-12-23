@@ -2,23 +2,24 @@ import type {
   ProductBadge,
   ProductCategoryObject,
   ProductFeature,
-  ProductImage,
+  ProductImages,
   ProductModel,
   ProductVideo,
 } from "./common";
-import { PDPProductBenefit } from "./pdp";
+import type { PDPProductBenefit } from "./pdp";
 
 export type Product = {
   name: string;
   slug: string;
   model: ProductModel;
+  modelLabel: string;
   eyebrow: string;
   shortDescription: string;
   longDescription: string;
   features: ProductFeature[];
   price: string | number;
   benefits: PDPProductBenefit[];
-  images: ProductImage[];
+  images: ProductImages;
   videos: ProductVideo[];
   category: ProductCategoryObject;
   badges?: ProductBadge[];

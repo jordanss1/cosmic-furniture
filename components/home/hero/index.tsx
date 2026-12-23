@@ -1,7 +1,7 @@
 import HeaderSpacer from "@/components/layout/header/HeaderSpacer";
 import HeroBackground from "./HeroBackground";
 import HeroCTA from "./HeroCTA";
-import HeroPromoAsync from "./HeroPromoAsync";
+import HeroPromo from "./HeroPromo";
 import HeroPromoSkeleton from "./HeroPromoSkeleton";
 import { Suspense } from "react";
 
@@ -18,7 +18,7 @@ const Hero = () => {
         <HeroCTA />
 
         <Suspense fallback={<HeroPromoSkeleton />}>
-          <HeroPromoAsync />
+          <HeroPromo />
         </Suspense>
       </div>
     </section>

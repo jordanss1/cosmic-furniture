@@ -11,7 +11,7 @@ type PLPSortProps = {
 
 const PLPSort = ({ sort, selectedSort }: PLPSortProps) => {
   const [selected, setSelected] = useState<SortOption | null>(
-    selectedSort ?? sort[0] ?? null,
+    selectedSort ?? null,
   );
 
   return (

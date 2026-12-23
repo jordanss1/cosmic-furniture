@@ -3,10 +3,10 @@ import CartButton from "@/components/cart/CartButton";
 import HeaderClient from "./HeaderClient";
 import HeaderLogo from "./HeaderLogo";
 import MenuButton from "./MenuButton";
-import MenuAsync from "./MenuAsync";
+import Menu from "./Menu";
 import MenuSkeleton from "./MenuSkeleton";
 import { Suspense } from "react";
-import NavLinksAsync from "./NavLinksAsync";
+import NavLinks from "./NavLinks";
 import NavLinksSkeleton from "./NavLinksSkeleton";
 
 const Header = () => {
@@ -15,7 +15,7 @@ const Header = () => {
       <HeaderClient
         menu={
           <Suspense fallback={<MenuSkeleton />}>
-            <MenuAsync />
+            <Menu />
           </Suspense>
         }
       >
@@ -24,7 +24,7 @@ const Header = () => {
           <CompanyLogo />
         </HeaderLogo>
         <Suspense fallback={<NavLinksSkeleton />}>
-          <NavLinksAsync />
+          <NavLinks />
         </Suspense>
         <CartButton />
       </HeaderClient>

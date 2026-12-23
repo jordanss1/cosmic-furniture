@@ -1,4 +1,4 @@
-import { IconName } from "../icon";
+import type { IconName } from "../icon";
 import type { Product } from "./base";
 import type { ProductImage } from "./common";
 
@@ -11,12 +11,6 @@ export type ProductMediaItem =
       type: "video";
       src: string;
     };
-
-export type PDPPromo = {
-  eyebrow: string;
-  heading: string;
-  image: string;
-};
 
 export type PDPProductBenefit = {
   title: string;
@@ -37,13 +31,17 @@ export type PDPProduct = Pick<
   | "name"
   | "slug"
   | "model"
+  | "modelLabel"
   | "eyebrow"
   | "longDescription"
   | "price"
   | "benefits"
-  | "images"
   | "videos"
   | "category"
   | "badges"
-> &
-  PDPPromo;
+  | "metaTitle"
+  | "metaDescription"
+  | "ogImage"
+> & {
+  images: ProductImage[];
+};

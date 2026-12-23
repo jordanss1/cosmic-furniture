@@ -41,17 +41,21 @@ export const mockProduct: Product = {
   name: "StarThrone Elite",
   slug: "/starthrone-elite",
   model: "starthrone",
+  modelLabel: "StarThrone",
   features: [
     {
       name: "cloudcore-suspension",
+      label: "CloudCore Suspension",
       image: "/logos/cloudcore-suspension/cloudcore-suspension1.webp",
     },
     {
       name: "aeromesh",
+      label: "AeroMesh",
       image: "/logos/aeromesh/aeromesh.webp",
     },
     {
       name: "neutron-weave",
+      label: "NeutronWeave",
       image: "/logos/neutron-weave/neutron-weave.webp",
     },
   ],
@@ -62,6 +66,7 @@ export const mockProduct: Product = {
     "Adaptive upholstery and a responsive balancing core create a weightless recline, delivering an immersive seating experience inspired by luxury spacecraft lounges. A reactive frame responds to movement and ambient light, giving this sculptural statement piece a commanding presence in any interior.",
   price: 9800,
   category: {
+    id: 1,
     name: "chairs",
     slug: "chairs",
   },
@@ -114,7 +119,12 @@ export const mockProduct: Product = {
     },
   ],
   images: starthroneProductImages,
-  videos: ["/chairs/starthrone-elite/videos/1.mp4"],
+  videos: [{ src: "/chairs/starthrone-elite/videos/1.mp4" }],
+  metaTitle: "StarThrone Elite | Designer Premium Chair",
+  metaDescription:
+    "Discover StarThrone Elite, a statement chair featuring adaptive NeutronWeave upholstery, OrbitTilt Balance support and reactive HaloPulse lighting.",
+  ogImage: "/chairs/starthrone-elite/1.webp",
+  unitsSold: 17596,
 };
 
 export const pdpPromos: PDPPromo[] = [

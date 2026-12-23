@@ -2,7 +2,14 @@ import { cacheLife } from "next/cache";
 import db from "..";
 
 import { FacetAndSortObj, ProductCardRow, ProductListingRow } from "@/types/db";
-import { ProductFeature, ProductModel } from "@/types/product";
+import {
+  PDPProductBenefit,
+  PLPProduct,
+  ProductBadge,
+  ProductCategory,
+  ProductFeature,
+  ProductModel,
+} from "@/types/product";
 
 const defaultImageSelection = {
   where: { isDefault: { eq: true } },
@@ -16,6 +23,10 @@ const productFeatureSelection = {
   },
 } as const;
 
+type ProductQuerySelection = NonNullable<
+  Parameters<typeof db.query.product.findMany>[0]
+>;
+
 const productCardSelection = {
   columns: {
     name: true,
@@ -25,6 +36,8 @@ const productCardSelection = {
   with: {
     productModel: {
       columns: {
+        name: true,
+        label: true,
         eyebrow: true,
       },
     },
@@ -36,7 +49,7 @@ const productCardSelection = {
     },
     productFeatures: productFeatureSelection,
   },
-} as const;
+} as const satisfies ProductQuerySelection;
 
 const productListingSelection = {
   columns: {
@@ -53,8 +66,38 @@ const productListingSelection = {
         tall: true,
       },
     },
+    productModel: {
+      columns: {
+        name: true,
+        label: true,
+      },
+      with: {
+        category: {
+          columns: {
+            name: true,
+          },
+        },
+      },
+    },
   },
-} as const;
+} as const satisfies ProductQuerySelection;
+
+const categoryProductListingSelection = {
+  ...productListingSelection,
+  with: {
+    ...productListingSelection.with,
+    productFeatures: productFeatureSelection,
+  },
+} as const satisfies ProductQuerySelection;
+
+const mapProductFeatures = (
+  features: { name: string; label: string; image: string }[],
+): ProductFeature[] =>
+  features.map((feature) => ({
+    name: feature.name as ProductFeature["name"],
+    label: feature.label as ProductFeature["label"],
+    image: feature.image,
+  }));
 
 const mapProductCard = (row: ProductCardRow) => ({
   name: row.name,
@@ -62,35 +105,40 @@ const mapProductCard = (row: ProductCardRow) => ({
   badges: row.badges,
   image: row.productImages[0]?.wide ?? null,
   eyebrow: row.productModel?.eyebrow ?? null,
-  features: row.productFeatures.map((feature): ProductFeature => ({
-    name: feature.name as ProductFeature["name"],
-    label: feature.label as ProductFeature["label"],
-    image: feature.image,
-  })),
+  model: row.productModel?.name ?? null,
+  modelLabel: row.productModel?.label ?? null,
+  features: mapProductFeatures(row.productFeatures),
 });
 
-const mapProductListing = (row: ProductListingRow) => ({
+const mapProductListing = (row: ProductListingRow): PLPProduct => ({
   name: row.name,
   slug: row.slug,
-  badges: row.badges,
+  badges: (row.badges as ProductBadge[] | null) ?? undefined,
   price: row.price,
   shortDescription: row.shortDescription,
-  image: row.productImages[0]?.tall ?? null,
+  image: row.productImages[0]?.tall ?? "",
+  category:
+    (row.productModel?.category?.name as ProductCategory | null) ?? null,
+  model: row.productModel?.name as ProductModel,
+  modelLabel: row.productModel?.label ?? "",
+  features: row.productFeatures ? mapProductFeatures(row.productFeatures) : [],
 });
 
-export const getProductByName = async (name: string) => {
+export const getProductsByNames = async (names: string[]) => {
   "use cache";
 
   cacheLife("hours");
 
-  const productData = await db.query.product.findFirst({
+  if (names.length === 0) return [];
+
+  const products = await db.query.product.findMany({
     where: {
-      name: { eq: name },
+      name: { in: names },
     },
     ...productCardSelection,
   });
 
-  return productData ? mapProductCard(productData) : null;
+  return products.map(mapProductCard);
 };
 
 export const getCategoryProducts = async (
@@ -145,7 +193,7 @@ export const getCategoryProducts = async (
           return [];
       }
     },
-    ...productListingSelection,
+    ...categoryProductListingSelection,
   });
 
   return rows.map(mapProductListing);
@@ -237,6 +285,8 @@ export const getProductBySlug = async (slug: string) => {
       slug: true,
       badges: true,
       ogImage: true,
+      price: true,
+      longDescription: true,
       metaDescription: true,
       metaTitle: true,
       benefits: true,
@@ -247,6 +297,7 @@ export const getProductBySlug = async (slug: string) => {
           id: true,
           eyebrow: true,
           name: true,
+          label: true,
         },
         with: {
           category: {
@@ -287,27 +338,36 @@ export const getProductBySlug = async (slug: string) => {
 
   if (!row) return null;
 
+  const productModel = row.productModel;
+
+  if (!productModel?.category) return null;
+
+  const productImages = row.productImages.map(({ wide, tall }) => ({
+    wide,
+    tall,
+  }));
+
   return {
     name: row.name,
     slug: row.slug,
-    eyebrow: row.productModel?.eyebrow,
+    model: productModel.name as ProductModel,
+    modelLabel: productModel.label,
+    eyebrow: productModel.eyebrow,
+    longDescription: row.longDescription,
+    price: row.price,
     category: {
-      id: row.productModel?.category?.id,
-      name: row.productModel?.category?.name,
-      slug: row.productModel?.category?.slug,
+      id: productModel.category.id,
+      name: productModel.category.name as ProductCategory,
+      slug: productModel.category.slug,
     },
-    model: {
-      id: row.productModel?.id,
-      name: row.productModel?.name,
-    },
-    benefits: row.benefits,
-    badges: row.badges,
-    images: row.productImages,
+    benefits: row.benefits as PDPProductBenefit[],
+    badges: (row.badges as ProductBadge[] | null) ?? undefined,
+    images: productImages,
     videos: row.productVideos,
     promo: {
-      eyebrow: row.productModel?.productModelPromo?.eyebrow,
-      heading: row.productModel?.productModelPromo?.heading,
-      image: row.productModel?.productModelPromo?.image,
+      eyebrow: productModel.productModelPromo?.eyebrow,
+      heading: productModel.productModelPromo?.heading,
+      image: productModel.productModelPromo?.image,
     },
     metaTitle: row.metaTitle,
     metaDescription: row.metaDescription,

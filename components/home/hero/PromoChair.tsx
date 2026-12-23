@@ -26,7 +26,7 @@ import Button from "@/components/ui/Button";
 import CircleIcon from "@/components/ui/icon/CircleIcon";
 import Icon from "@/components/ui/icon";
 import FeatureIconList from "@/components/ui/FeatureIconList";
-import type { ProductsByModelReturnType } from "@/types/db";
+import type { ProductsByModelReturn } from "@/types/db";
 import type { PromoChairConfig, PromoChairName } from "@/types/promo";
 
 let suppressPreviewOpenUntil = 0;
@@ -81,7 +81,7 @@ const PromoChair = ({
   chair,
 }: {
   name: PromoChairName;
-  chair: ProductsByModelReturnType[number];
+  chair: ProductsByModelReturn[number];
 }) => {
   const config = chairConfigs[name];
   const chairHref = chair.slug.startsWith("/") ? chair.slug : `/${chair.slug}`;

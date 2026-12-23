@@ -41,6 +41,17 @@ export const relations = defineRelations(schema, (r) => ({
       to: r.product.id,
     }),
   },
+  productModel: {
+    products: r.many.product(),
+    productModelPromo: r.one.productModelPromo({
+      from: r.productModel.promoId,
+      to: r.productModelPromo.id,
+    }),
+    category: r.one.category({
+      from: r.productModel.categoryId,
+      to: r.category.id,
+    }),
+  },
   productModelPromo: {
     categories: r.many.category({
       from: r.productModelPromo.id.through(r.productModel.promoId),
@@ -51,16 +62,5 @@ export const relations = defineRelations(schema, (r) => ({
   category: {
     productModelPromos: r.many.productModelPromo(),
     productModels: r.many.productModel(),
-  },
-  productModel: {
-    productModelPromo: r.one.productModelPromo({
-      from: r.productModel.promoId,
-      to: r.productModelPromo.id,
-    }),
-    category: r.one.category({
-      from: r.productModel.categoryId,
-      to: r.category.id,
-    }),
-    products: r.many.product(),
   },
 }));

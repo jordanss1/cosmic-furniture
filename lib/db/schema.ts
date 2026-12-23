@@ -1,5 +1,6 @@
 import {
   mysqlTable,
+  mysqlSchema,
   int,
   varchar,
   json,
@@ -9,6 +10,7 @@ import {
   index,
   uniqueIndex,
 } from "drizzle-orm/mysql-core";
+import { sql } from "drizzle-orm";
 
 export const productModelPromo = mysqlTable("product_model_promo", {
   id: int().autoincrement().primaryKey(),
@@ -92,31 +94,6 @@ export const category = mysqlTable(
   (table) => [uniqueIndex("slug").on(table.slug)],
 );
 
-export const productModel = mysqlTable(
-  "product_model",
-  {
-    id: int().autoincrement().primaryKey(),
-    name: varchar({ length: 100 }).notNull(),
-    promoId: int("promo_id").notNull(),
-    categoryId: int("category_id").notNull(),
-    eyebrow: varchar({ length: 100 }).notNull(),
-  },
-  (table) => [
-    uniqueIndex("name").on(table.name),
-    index("category_id").on(table.categoryId),
-    foreignKey({
-      columns: [table.promoId],
-      foreignColumns: [productModelPromo.id],
-      name: "fk_product_model_promo",
-    }),
-    foreignKey({
-      columns: [table.categoryId],
-      foreignColumns: [category.id],
-      name: "product_model_ibfk_1",
-    }),
-  ],
-);
-
 export const product = mysqlTable(
   "product",
   {
@@ -155,4 +132,30 @@ export const productFeature = mysqlTable(
     image: varchar({ length: 100 }).notNull(),
   },
   (table) => [uniqueIndex("name").on(table.name)],
+);
+
+export const productModel = mysqlTable(
+  "product_model",
+  {
+    id: int().autoincrement().primaryKey(),
+    name: varchar({ length: 100 }).notNull(),
+    promoId: int("promo_id").notNull(),
+    categoryId: int("category_id").notNull(),
+    eyebrow: varchar({ length: 100 }).notNull(),
+    label: varchar({ length: 100 }).default("").notNull(),
+  },
+  (table) => [
+    uniqueIndex("name").on(table.name),
+    index("category_id").on(table.categoryId),
+    foreignKey({
+      columns: [table.promoId],
+      foreignColumns: [productModelPromo.id],
+      name: "fk_product_model_promo",
+    }),
+    foreignKey({
+      columns: [table.categoryId],
+      foreignColumns: [category.id],
+      name: "product_model_ibfk_1",
+    }),
+  ],
 );

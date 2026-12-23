@@ -1,10 +1,6 @@
+import { getProductsByModelName } from "@/lib/db/queries/product";
 import PromoChair from "./PromoChair";
-import type { ProductsByModelReturnType } from "@/types/db";
 import type { PromoChairName } from "@/types/promo";
-
-type HeroPromoProps = {
-  chairs: ProductsByModelReturnType;
-};
 
 const chairOrder: PromoChairName[] = [
   "starsoft",
@@ -12,7 +8,9 @@ const chairOrder: PromoChairName[] = [
   "starthrone-nova",
 ];
 
-const HeroPromo = ({ chairs }: HeroPromoProps) => {
+const HeroPromo = async () => {
+  const chairs = await getProductsByModelName("starthrone");
+
   const chairsBySlug = new Map(
     chairs.map((chair) => [chair.slug.replace(/^\//, ""), chair]),
   );

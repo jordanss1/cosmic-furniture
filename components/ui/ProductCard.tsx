@@ -12,7 +12,7 @@ import type { PLPProduct } from "@/types/product";
 export type ProductCardProps = HTMLMotionProps<"article"> & PLPProduct;
 
 const ProductCard = ({
-  images,
+  image,
   name,
   shortDescription,
   price,
@@ -21,7 +21,7 @@ const ProductCard = ({
   className,
   ...rest
 }: ProductCardProps) => {
-  const src = `${process.env.NEXT_PUBLIC_MEDIA_URL}${images.defaultImage.tall}`;
+  const src = `${process.env.NEXT_PUBLIC_MEDIA_URL}${image}`;
   const headingId = useId();
 
   return (

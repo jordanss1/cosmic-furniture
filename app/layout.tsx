@@ -10,7 +10,7 @@ import OverlayProvider from "@/components/context/OverlayProvider";
 import CartDrawer from "@/components/cart/CartDrawer";
 import GlobalOverlay from "@/components/layout/GlobalOverlay";
 import ErrorToast from "@/components/layout/ErrorToast";
-import MobileMenuAsync from "@/components/layout/MobileMenuAsync";
+import MobileMenu from "@/components/layout/MobileMenu";
 import MobileMenuSkeleton from "@/components/layout/MobileMenuSkeleton";
 import { Suspense } from "react";
 
@@ -69,7 +69,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <CartProvider>
                 <CartDrawer />
                 <Suspense fallback={<MobileMenuSkeleton />}>
-                  <MobileMenuAsync />
+                  <MobileMenu />
                 </Suspense>
                 <GlobalOverlay />
                 <Header />

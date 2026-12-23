@@ -20,6 +20,11 @@ export type ProductImage = {
   tall: string;
 };
 
+export type ProductImages = {
+  defaultImage: ProductImage;
+  images: ProductImage[];
+};
+
 export type ProductVideo = {
   src: string;
 };
@@ -36,4 +41,5 @@ export type ProductModel =
 export type ProductModelObject = {
   id: number;
   name: ProductModel;
+  label: string;
 };

@@ -2,6 +2,7 @@ import { PDPProduct } from "@/types/product";
 import ProductDisplayPage from "./ProductDisplayPage";
 import HeaderSpacer from "../layout/header/HeaderSpacer";
 import { BreadcrumbItem } from "@/types/breadcrumb";
+import { capitalize } from "@/lib/utils";
 
 type ProductPageProps = { product: PDPProduct };
 
@@ -15,9 +16,7 @@ const ProductPage = ({ product }: ProductPageProps) => {
     },
     {
       link: `/${product.category.slug}`,
-      label:
-        categoryName[0].toUpperCase() +
-        categoryName.slice(1, categoryName.length),
+      label: categoryName[0].toUpperCase() + capitalize(categoryName),
     },
     {
       link: `/${product.category.slug}/${product.slug}`,
