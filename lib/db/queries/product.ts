@@ -1,6 +1,8 @@
 import { cacheLife } from "next/cache";
 
 import { FacetAndSortObj, ProductCardRow, ProductListingRow } from "@/types/db";
+import type { BenefitLabelName, BenefitValueName } from "@/types/benefit";
+import type { Facet } from "@/types/plp";
 import {
   PDPProductBenefit,
   PLPProduct,
@@ -17,6 +19,7 @@ const defaultImageSelection = {
 
 const productFeatureSelection = {
   columns: {
+    id: true,
     name: true,
     label: true,
     image: true,
@@ -37,6 +40,7 @@ const productCardSelection = {
   with: {
     productModel: {
       columns: {
+        id: true,
         name: true,
         label: true,
         eyebrow: true,
@@ -69,11 +73,12 @@ const productListingSelection = {
     },
     productModel: {
       columns: {
+        id: true,
         name: true,
         label: true,
       },
       with: {
-        category: {
+        categories: {
           columns: {
             name: true,
           },
@@ -92,9 +97,10 @@ const categoryProductListingSelection = {
 } as const satisfies ProductQuerySelection;
 
 const mapProductFeatures = (
-  features: { name: string; label: string; image: string }[],
+  features: { id: number; name: string; label: string; image: string }[],
 ): ProductFeature[] =>
   features.map((feature) => ({
+    id: feature.id,
     name: feature.name as ProductFeature["name"],
     label: feature.label as ProductFeature["label"],
     image: feature.image,
@@ -106,8 +112,11 @@ const mapProductCard = (row: ProductCardRow) => ({
   badges: row.badges,
   image: row.productImages[0]?.wide ?? null,
   eyebrow: row.productModel?.eyebrow ?? null,
-  model: row.productModel?.name ?? null,
-  modelLabel: row.productModel?.label ?? null,
+  model: {
+    id: row.productModel?.id as number,
+    label: row.productModel?.label as string,
+    name: row.productModel?.name as ProductModel,
+  },
   features: mapProductFeatures(row.productFeatures),
 });
 
@@ -118,12 +127,30 @@ const mapProductListing = (row: ProductListingRow): PLPProduct => ({
   price: row.price,
   shortDescription: row.shortDescription,
   image: row.productImages[0]?.tall ?? "",
-  category:
-    (row.productModel?.category?.name as ProductCategory | null) ?? null,
-  model: row.productModel?.name as ProductModel,
-  modelLabel: row.productModel?.label ?? "",
+  categories: (row.productModel?.categories ?? []).map(
+    ({ name }) => name as ProductCategory,
+  ),
+  model: {
+    id: row.productModel?.id as number,
+    label: row.productModel?.label as string,
+    name: row.productModel?.name as ProductModel,
+  },
   features: row.productFeatures ? mapProductFeatures(row.productFeatures) : [],
 });
+
+export const getSitemapProducts = async () => {
+  "use cache";
+
+  cacheLife("days");
+
+  const db = getDb();
+
+  return db.query.product.findMany({
+    columns: {
+      slug: true,
+    },
+  });
+};
 
 export const getProductsByNames = async (names: string[]) => {
   "use cache";
@@ -144,23 +171,159 @@ export const getProductsByNames = async (names: string[]) => {
   return products.map(mapProductCard);
 };
 
+export const getCategoryFacets = async (
+  categoryId: number,
+  facets?: FacetAndSortObj | null,
+): Promise<Facet[]> => {
+  "use cache";
+
+  cacheLife("hours");
+
+  const {
+    models: selectedModels = [],
+    features: selectedFeatures = [],
+    priceRange,
+  } = facets ?? {};
+  const db = getDb();
+
+  const rows = await db.query.product.findMany({
+    where: {
+      productModel: {
+        productModelCategories: {
+          categoryId: { eq: categoryId },
+        },
+      },
+    },
+    ...categoryProductListingSelection,
+  });
+  const products = rows.map(mapProductListing);
+
+  const selectedModelIds = new Set(selectedModels);
+  const selectedFeatureIds = new Set(selectedFeatures);
+  const modelMap = new Map<
+    number,
+    { id: number; name: ProductModel; label: string; count: number }
+  >();
+  const featureMap = new Map<
+    number,
+    {
+      id: number;
+      name: BenefitValueName;
+      label: BenefitLabelName;
+      count: number;
+    }
+  >();
+
+  for (const product of products) {
+    if (!modelMap.has(product.model.id)) {
+      modelMap.set(product.model.id, {
+        id: product.model.id,
+        name: product.model.name,
+        label: product.model.label,
+        count: 0,
+      });
+    }
+
+    for (const feature of product.features) {
+      if (!featureMap.has(feature.id)) {
+        featureMap.set(feature.id, {
+          id: feature.id,
+          name: feature.name,
+          label: feature.label,
+          count: 0,
+        });
+      }
+    }
+  }
+
+  let min = Infinity;
+  let max = -Infinity;
+
+  for (const product of products) {
+    const matchesModels =
+      selectedModelIds.size === 0 || selectedModelIds.has(product.model.id);
+    const matchesFeatures =
+      selectedFeatureIds.size === 0 ||
+      product.features.some((feature) => selectedFeatureIds.has(feature.id));
+    const matchesPrice =
+      (priceRange?.min == null || product.price >= priceRange.min) &&
+      (priceRange?.max == null || product.price <= priceRange.max);
+
+    if (matchesFeatures && matchesPrice) {
+      const model = modelMap.get(product.model.id);
+      if (model) model.count += 1;
+    }
+
+    if (matchesModels && matchesPrice) {
+      for (const feature of product.features) {
+        const option = featureMap.get(feature.id);
+        if (option) option.count += 1;
+      }
+    }
+
+    if (matchesModels && matchesFeatures) {
+      min = Math.min(min, product.price);
+      max = Math.max(max, product.price);
+    }
+  }
+
+  const models = Array.from(modelMap.values()).sort((a, b) =>
+    a.label.localeCompare(b.label),
+  );
+  const features = Array.from(featureMap.values()).sort((a, b) =>
+    a.label.localeCompare(b.label),
+  );
+
+  return [
+    {
+      id: "models",
+      label: "Models",
+      type: "checkbox",
+      options: models.map((model) => ({
+        id: String(model.id),
+        label: model.label,
+        value: model.name,
+        count: model.count,
+      })),
+    },
+    {
+      id: "features",
+      label: "Features",
+      type: "checkbox",
+      options: features.map((feature) => ({
+        id: String(feature.id),
+        label: feature.label,
+        value: feature.name,
+        count: feature.count,
+      })),
+    },
+    {
+      id: "price-range",
+      label: "Price",
+      type: "range",
+      min: min === Infinity ? 0 : min,
+      max: max === -Infinity ? 0 : max,
+    },
+  ];
+};
+
 export const getCategoryProducts = async (
   categoryId: number,
-  facets?: FacetAndSortObj,
+  facets?: FacetAndSortObj | null,
 ) => {
   "use cache";
 
   cacheLife("hours");
 
-  const { featureIds, priceRange, modelIds, sort } = facets ?? {};
+  const { features, priceRange, models, sort } = facets ?? {};
 
   const db = getDb();
 
   const conditions = [
     {
       productModel: {
-        category: {
-          id: { eq: categoryId },
+        productModelCategories: {
+          categoryId: { eq: categoryId },
         },
       },
     },
@@ -169,14 +332,14 @@ export const getCategoryProducts = async (
 
     ...(priceRange?.max != null ? [{ price: { lte: priceRange.max } }] : []),
 
-    ...(modelIds?.length ? [{ productModel: { id: { in: modelIds } } }] : []),
+    ...(models?.length ? [{ productModel: { id: { in: models } } }] : []),
 
-    ...(featureIds?.length
+    ...(features?.length
       ? [
           {
             productFeatureAssignments: {
               productFeature: {
-                id: { in: featureIds },
+                id: { in: features },
               },
             },
           },
@@ -255,26 +418,29 @@ export const getBestSellingProducts = async () => {
 
 export const getSimilarProducts = async (
   modelId: number,
-  categoryId: number,
+  categoryId: number | null,
 ) => {
   const db = getDb();
 
-  const rows = await db.query.product.findMany({
-    where: {
-      OR: [
-        {
-          productModel: {
-            id: { eq: modelId },
-          },
-        },
-        {
-          productModel: {
-            category: {
-              id: categoryId,
+  const orConditions = [
+    ...(modelId != null ? [{ productModel: { id: { eq: modelId } } }] : []),
+
+    ...(categoryId != null
+      ? [
+          {
+            productModel: {
+              productModelCategories: {
+                categoryId: { eq: categoryId },
+              },
             },
           },
-        },
-      ],
+        ]
+      : []),
+  ];
+
+  const rows = await db.query.product.findMany({
+    where: {
+      OR: orConditions,
     },
     ...productListingSelection,
   });
@@ -313,7 +479,7 @@ export const getProductBySlug = async (slug: string) => {
           label: true,
         },
         with: {
-          category: {
+          categories: {
             columns: {
               id: true,
               name: true,
@@ -353,7 +519,7 @@ export const getProductBySlug = async (slug: string) => {
 
   const productModel = row.productModel;
 
-  if (!productModel?.category) return null;
+  if (!productModel) return null;
 
   const productImages = row.productImages.map(({ wide, tall }) => ({
     wide,
@@ -363,24 +529,27 @@ export const getProductBySlug = async (slug: string) => {
   return {
     name: row.name,
     slug: row.slug,
-    model: productModel.name as ProductModel,
-    modelLabel: productModel.label,
+    model: {
+      id: productModel.id,
+      name: productModel.name as ProductModel,
+      label: productModel.label,
+    },
     eyebrow: productModel.eyebrow,
     longDescription: row.longDescription,
     price: row.price,
-    category: {
-      id: productModel.category.id,
-      name: productModel.category.name as ProductCategory,
-      slug: productModel.category.slug,
-    },
+    categories: productModel.categories.map((category) => ({
+      id: category.id,
+      name: category.name as ProductCategory,
+      slug: category.slug,
+    })),
     benefits: row.benefits as PDPProductBenefit[],
     badges: (row.badges as ProductBadge[] | null) ?? undefined,
     images: productImages,
     videos: row.productVideos,
     promo: {
-      eyebrow: productModel.productModelPromo?.eyebrow,
-      heading: productModel.productModelPromo?.heading,
-      image: productModel.productModelPromo?.image,
+      eyebrow: productModel.productModelPromo?.eyebrow as string,
+      heading: productModel.productModelPromo?.heading as string,
+      image: productModel.productModelPromo?.image as string,
     },
     metaTitle: row.metaTitle,
     metaDescription: row.metaDescription,

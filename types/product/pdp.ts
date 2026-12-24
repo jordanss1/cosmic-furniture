@@ -31,17 +31,17 @@ export type PDPProduct = Pick<
   | "name"
   | "slug"
   | "model"
-  | "modelLabel"
   | "eyebrow"
   | "longDescription"
   | "price"
   | "benefits"
   | "videos"
-  | "category"
+  | "categories"
   | "badges"
   | "metaTitle"
   | "metaDescription"
   | "ogImage"
+  | "promo"
 > & {
   images: ProductImage[];
 };

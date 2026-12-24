@@ -40,20 +40,22 @@ const starthroneProductImages: ProductImages = {
 export const mockProduct: Product = {
   name: "StarThrone Elite",
   slug: "/starthrone-elite",
-  model: "starthrone",
-  modelLabel: "StarThrone",
+  model: { id: 1, name: "starthrone", label: "StarThrone" },
   features: [
     {
+      id: 2,
       name: "cloudcore-suspension",
       label: "CloudCore Suspension",
       image: "/logos/cloudcore-suspension/cloudcore-suspension1.webp",
     },
     {
+      id: 1,
       name: "aeromesh",
       label: "AeroMesh",
       image: "/logos/aeromesh/aeromesh.webp",
     },
     {
+      id: 11,
       name: "neutron-weave",
       label: "NeutronWeave",
       image: "/logos/neutron-weave/neutron-weave.webp",
@@ -65,11 +67,19 @@ export const mockProduct: Product = {
   longDescription:
     "Adaptive upholstery and a responsive balancing core create a weightless recline, delivering an immersive seating experience inspired by luxury spacecraft lounges. A reactive frame responds to movement and ambient light, giving this sculptural statement piece a commanding presence in any interior.",
   price: 9800,
-  category: {
-    id: 1,
-    name: "chairs",
-    slug: "chairs",
+  promo: {
+    model: "starthrone",
+    heading: "Distinctive design, exceptional comfort and effortless movement",
+    eyebrow: "Meet StarThrone",
+    image: "/chairs/promo.webp",
   },
+  categories: [
+    {
+      id: 1,
+      name: "chairs",
+      slug: "chairs",
+    },
+  ],
   badges: [{ label: "new", variant: "new" }],
   benefits: [
     {

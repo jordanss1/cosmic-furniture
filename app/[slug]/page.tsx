@@ -1,13 +1,19 @@
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import CategoryFallback from "@/components/plp/CategoryFallback";
 import CategoryPage from "@/components/plp/CategoryPage";
+import ErrorPage from "@/components/layout/ErrorPage";
+import ProductFallback from "@/components/pdp/ProductFallback";
 import ProductPage from "@/components/pdp/ProductPage";
+import PageFallback from "@/components/layout/PageFallback";
 import { getPageBySlug } from "@/lib/db/queries/page";
+import { getCategoryPageBySlug } from "@/lib/db/queries/category";
+import { getProductBySlug } from "@/lib/db/queries/product";
 import { capitalize, capitalizeWords } from "@/lib/utils";
 import type {
   CategoryPageBySlugReturn,
   ProductPageBySlugReturn,
 } from "@/types/db";
-import { Suspense } from "react";
 import type { Metadata } from "next";
 
 type Props = PageProps<"/[slug]">;
@@ -30,7 +36,7 @@ const buildSharedMetadata = ({
   const image = new URL(ogImage, process.env.MEDIA_URL).toString();
 
   return {
-    title: metaTitle,
+    title: { absolute: metaTitle },
     description: metaDescription,
     alternates: { canonical: path },
     openGraph: {
@@ -84,20 +90,24 @@ const buildProductMetadata = (product: ProductPageBySlugReturn): Metadata => {
     name,
     slug,
     model,
-    modelLabel,
     eyebrow,
-    category,
+    categories,
     benefits,
     metaTitle,
     metaDescription,
     ogImage,
   } = product;
 
-  const categoryName = capitalize(category.name);
+  const filteredCategories = categories.filter(
+    ({ name, slug }) =>
+      slug !== "all-furniture" && name.toLowerCase() !== "all furniture",
+  );
+  const categoryNames = filteredCategories.map(({ name }) => capitalize(name));
+  const primaryCategory = categoryNames[0] ?? "Furniture";
   const displayName = capitalizeWords(name);
   const displayEyebrow = capitalize(eyebrow);
   const displayModel =
-    modelLabel.trim() || capitalizeWords(model.replace(/-/g, " "));
+    model.label.trim() || capitalizeWords(model.name.replace(/-/g, " "));
 
   return {
     ...buildSharedMetadata({
@@ -107,15 +117,15 @@ const buildProductMetadata = (product: ProductPageBySlugReturn): Metadata => {
       path: `/${slug}`,
       imageAlt: `${displayName} - ${displayEyebrow}`,
     }),
-    category: category.name,
+    category: filteredCategories.map(({ name }) => name).join(", "),
     keywords: [
       "Cosmic Furniture",
       displayName,
-      `${displayName} ${categoryName}`,
-      `${displayModel} ${categoryName}`,
+      `${displayName} ${primaryCategory}`,
+      `${displayModel} ${primaryCategory}`,
       displayEyebrow,
       ...benefits.map(({ title }) => title),
-      `luxury ${categoryName}`,
+      ...categoryNames.map((category) => `luxury ${category}`),
       "designer furniture",
     ],
   };
@@ -123,39 +133,86 @@ const buildProductMetadata = (product: ProductPageBySlugReturn): Metadata => {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const page = await getPageBySlug(slug);
 
-  if (!page) return {};
+  try {
+    const page = await getPageBySlug(slug);
 
-  if (page.type === "category") {
-    return buildCategoryMetadata(page.data, slug);
+    if (!page) return {};
+
+    if (page.type === "category") {
+      return buildCategoryMetadata(page.data, slug);
+    }
+
+    return buildProductMetadata(page.data);
+  } catch (error) {
+    console.error("Failed to generate metadata", error);
+    return {};
   }
-
-  return buildProductMetadata(page.data);
 }
 
-const PageContent = async ({ params, searchParams }: Props) => {
-  const { slug } = await params;
-  const page = await getPageBySlug(slug);
+const ProductContent = async ({ slug }: { slug: string }) => {
+  let product: Awaited<ReturnType<typeof getProductBySlug>>;
 
-  if (!page) notFound();
+  try {
+    product = await getProductBySlug(slug);
+  } catch (error) {
+    console.error("Failed to load product", error);
 
-  if (page.type === "category") {
     return (
-      <CategoryPage
-        category={page.data}
-        slug={slug}
-        searchParams={searchParams}
+      <ErrorPage
+        eyebrow="Product unavailable"
+        title="This piece drifted out of orbit"
+        description="We couldn't load this product. It may no longer be available, its link may have changed, or this may be a temporary error. Explore the collection to find your next statement piece."
       />
     );
   }
 
-  return <ProductPage product={page.data} />;
+  if (!product) notFound();
+
+  return <ProductPage product={product} />;
+};
+
+const PageContent = async ({ params, searchParams }: Props) => {
+  const { slug } = await params;
+  let category:
+    Awaited<ReturnType<typeof getCategoryPageBySlug>>[number] | undefined;
+
+  try {
+    [category] = await getCategoryPageBySlug(slug);
+  } catch (error) {
+    console.error("Failed to load category", error);
+
+    return (
+      <ErrorPage
+        eyebrow="Server error"
+        title="We couldn’t load this page"
+        description="Something went wrong while loading this page. Please try again or explore the full furniture collection."
+      />
+    );
+  }
+
+  if (category) {
+    return (
+      <Suspense fallback={<CategoryFallback />}>
+        <CategoryPage
+          category={category}
+          slug={slug}
+          searchParams={searchParams}
+        />
+      </Suspense>
+    );
+  }
+
+  return (
+    <Suspense fallback={<ProductFallback />}>
+      <ProductContent slug={slug} />
+    </Suspense>
+  );
 };
 
 const Page = (props: Props) => {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<PageFallback />}>
       <PageContent {...props} />
     </Suspense>
   );

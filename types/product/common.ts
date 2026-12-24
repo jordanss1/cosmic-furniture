@@ -30,6 +30,7 @@ export type ProductVideo = {
 };
 
 export type ProductFeature = {
+  id: number;
   name: BenefitValueName;
   label: BenefitLabelName;
   image: string;

@@ -1,6 +1,5 @@
 import {
   mysqlTable,
-  mysqlSchema,
   int,
   varchar,
   json,
@@ -139,22 +138,37 @@ export const productModel = mysqlTable(
     id: int().autoincrement().primaryKey(),
     name: varchar({ length: 100 }).notNull(),
     promoId: int("promo_id").notNull(),
-    categoryId: int("category_id").notNull(),
     eyebrow: varchar({ length: 100 }).notNull(),
     label: varchar({ length: 100 }).default("").notNull(),
   },
   (table) => [
     uniqueIndex("name").on(table.name),
-    index("category_id").on(table.categoryId),
     foreignKey({
       columns: [table.promoId],
       foreignColumns: [productModelPromo.id],
       name: "fk_product_model_promo",
     }),
+  ],
+);
+
+export const productModelCategory = mysqlTable(
+  "product_model_category",
+  {
+    productModelId: int("product_model_id").notNull(),
+    categoryId: int("category_id").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.productModelId, table.categoryId] }),
+    index("idx_category_id").on(table.categoryId),
     foreignKey({
       columns: [table.categoryId],
       foreignColumns: [category.id],
-      name: "product_model_ibfk_1",
-    }),
+      name: "fk_pmc_category",
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [table.productModelId],
+      foreignColumns: [productModel.id],
+      name: "fk_pmc_product_model",
+    }).onDelete("cascade"),
   ],
 );

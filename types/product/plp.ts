@@ -2,7 +2,7 @@ import type {
   ProductBadge,
   ProductCategory,
   ProductFeature,
-  ProductModel,
+  ProductModelObject,
 } from "./common";
 
 export type PLPProduct = {
@@ -13,7 +13,6 @@ export type PLPProduct = {
   badges?: ProductBadge[];
   image: string;
   features: ProductFeature[];
-  category: ProductCategory | null;
-  model: ProductModel;
-  modelLabel: string;
+  categories: ProductCategory[];
+  model: ProductModelObject;
 };

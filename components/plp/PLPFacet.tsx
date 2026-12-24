@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type {
   Facet,
   FeatureFacet,
@@ -11,6 +11,14 @@ import { cn } from "@/lib/utils";
 import { formatPrice } from "@/lib/price";
 import Image from "next/image";
 import { PLPDropdown, PLPOptionList, PLPOptionRow } from "./PLPDropdown";
+import { useError } from "@/components/context/ErrorProvider";
+import {
+  parseAsArrayOf,
+  parseAsInteger,
+  parseAsString,
+  useQueryState,
+  useQueryStates,
+} from "nuqs";
 
 type PLPFacetProps = Facet & {
   className?: string;
@@ -57,33 +65,62 @@ const CheckboxFacetOptions = ({
   facet,
   isModal,
 }: CheckboxFacetOptionsProps) => {
-  const [selectedOptions, setSelectedOptions] = useState<
-    CheckboxFacet["options"][number]["value"][]
-  >([]);
+  const { showError } = useError();
+  const [selectedOptions, setSelectedOptions] = useQueryState(
+    facet.id,
+    parseAsArrayOf(parseAsString).withDefault([]).withOptions({
+      shallow: false,
+    }),
+  );
 
-  const toggleOption = (value: CheckboxFacet["options"][number]["value"]) => {
-    setSelectedOptions((current) =>
-      current.includes(value)
-        ? current.filter((option) => option !== value)
-        : [...current, value],
-    );
+  const toggleOption = async (
+    value: CheckboxFacet["options"][number]["id"],
+  ) => {
+    try {
+      await setSelectedOptions((current) =>
+        current.includes(value)
+          ? current.filter((option) => option !== value)
+          : [...current, value],
+      );
+    } catch (error) {
+      console.error("Failed to update filter", error);
+      showError({
+        title: "Couldn’t update filters",
+        details: "Something went wrong while updating your selected filters.",
+      });
+    }
   };
 
   return (
     <PLPOptionList label={`${facet.label} options`}>
-      {facet.options.map((option) => (
-        <PLPOptionRow
-          key={option.value}
-          selected={selectedOptions.includes(option.value)}
-          onSelect={() => toggleOption(option.value)}
-          variant={isModal ? "modal" : "toolbar"}
-        >
-          {option.label}
-          <span className="eyebrow ml-1.5 font-expletus text-sm transition-colors duration-200 group-hover:text-cosmic-white-2 sm:text-[16px]">
-            ({option.count})
-          </span>
-        </PLPOptionRow>
-      ))}
+      {facet.options.map((option) => {
+        const isSelected = selectedOptions.includes(String(option.id));
+        const isDisabled = !isSelected && option.count === 0;
+
+        return (
+          <PLPOptionRow
+            key={option.id}
+            selected={isSelected}
+            disabled={isDisabled}
+            role="checkbox"
+            onSelect={() => {
+              if (isDisabled) return;
+              toggleOption(String(option.id));
+            }}
+            variant={isModal ? "modal" : "toolbar"}
+          >
+            {option.label}
+            <span
+              className={cn(
+                "eyebrow ml-1.5 font-expletus text-sm transition-colors duration-200 sm:text-[16px]",
+                !isDisabled && "group-hover:text-cosmic-white-2",
+              )}
+            >
+              ({option.count})
+            </span>
+          </PLPOptionRow>
+        );
+      })}
     </PLPOptionList>
   );
 };
@@ -128,19 +165,76 @@ const rangeInputClassName =
   "absolute inset-0 z-20 h-6 w-full pointer-events-none appearance-none bg-transparent outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cosmic-blue-1 [&::-moz-range-progress]:bg-transparent [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:box-border [&::-moz-range-thumb]:size-6 [&::-moz-range-thumb]:cursor-pointer [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-cosmic-blue-1 [&::-moz-range-thumb]:shadow-[0_2px_4px_#AAAACC] [&::-moz-range-track]:bg-transparent [&::-webkit-slider-runnable-track]:bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:box-border [&::-webkit-slider-thumb]:size-6 [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:[-webkit-appearance:none] [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-cosmic-blue-1 [&::-webkit-slider-thumb]:shadow-[0_2px_4px_#AAAACC]";
 
 const RangeFacetOptions = ({ facet, isModal }: RangeFacetOptionsProps) => {
-  const [range, setRange] = useState({
-    min: facet.min,
-    max: facet.max,
+  const { showError } = useError();
+  const [range, setRange] = useQueryStates({
+    minPrice: parseAsInteger
+      .withOptions({ shallow: false })
+      .withDefault(facet.min),
+    maxPrice: parseAsInteger
+      .withOptions({ shallow: false })
+      .withDefault(facet.max),
   });
+
   const [activeHandle, setActiveHandle] = useState<"min" | "max" | null>(null);
+  const [draftRange, setDraftRange] = useState<{
+    minPrice: number;
+    maxPrice: number;
+  } | null>(null);
+
+  const clampToFacet = (value: number) =>
+    Math.min(Math.max(value, facet.min), facet.max);
+  const queryMin = clampToFacet(range?.minPrice ?? facet.min);
+  const queryMax = clampToFacet(range?.maxPrice ?? facet.max);
+  const minPrice = draftRange?.minPrice ?? queryMin;
+  const maxPrice = draftRange?.maxPrice ?? queryMax;
   const span = facet.max - facet.min;
-  const minProgress = span === 0 ? 0 : ((range.min - facet.min) / span) * 100;
-  const maxProgress = span === 0 ? 100 : ((range.max - facet.min) / span) * 100;
+  const minProgress = span === 0 ? 0 : ((minPrice - facet.min) / span) * 100;
+  const maxProgress = span === 0 ? 100 : ((maxPrice - facet.min) / span) * 100;
+
+  const startInteraction = (handle: "min" | "max") => {
+    setActiveHandle(handle);
+    setDraftRange(
+      (current) => current ?? { minPrice: queryMin, maxPrice: queryMax },
+    );
+  };
+
+  const updateDraftRange = (handle: "min" | "max", next: number) => {
+    setActiveHandle(handle);
+    setDraftRange((current) => {
+      const base = current ?? { minPrice: queryMin, maxPrice: queryMax };
+
+      return handle === "min"
+        ? { ...base, minPrice: Math.min(next, base.maxPrice) }
+        : { ...base, maxPrice: Math.max(next, base.minPrice) };
+    });
+  };
+
+  const commitDraftRange = useCallback(async () => {
+    if (!draftRange) return;
+
+    try {
+      await setRange((current) => ({
+        ...current,
+        minPrice: draftRange.minPrice,
+        maxPrice: draftRange.maxPrice,
+      }));
+      setDraftRange(null);
+    } catch (error) {
+      console.error("Failed to update price filter", error);
+      showError({
+        title: "Couldn’t update price filter",
+        details: "Something went wrong while updating the price range.",
+      });
+    }
+  }, [draftRange, setRange, showError]);
 
   useEffect(() => {
     if (!activeHandle) return;
 
-    const clearActiveHandle = () => setActiveHandle(null);
+    const clearActiveHandle = () => {
+      setActiveHandle(null);
+      commitDraftRange();
+    };
 
     document.addEventListener("pointerup", clearActiveHandle);
     document.addEventListener("pointercancel", clearActiveHandle);
@@ -149,21 +243,21 @@ const RangeFacetOptions = ({ facet, isModal }: RangeFacetOptionsProps) => {
       document.removeEventListener("pointerup", clearActiveHandle);
       document.removeEventListener("pointercancel", clearActiveHandle);
     };
-  }, [activeHandle]);
+  }, [activeHandle, commitDraftRange]);
 
   return (
     <div role="group" aria-label={`${facet.label} range`} className="px-4 py-1">
       <div className="relative mb-2">
         {activeHandle === "min" && (
           <RangeValueBubble
-            value={range.min}
+            value={minPrice}
             progress={minProgress}
             isModal={isModal}
           />
         )}
         {activeHandle === "max" && (
           <RangeValueBubble
-            value={range.max}
+            value={maxPrice}
             progress={maxProgress}
             isModal={isModal}
           />
@@ -183,19 +277,18 @@ const RangeFacetOptions = ({ facet, isModal }: RangeFacetOptionsProps) => {
           type="range"
           min={facet.min}
           max={facet.max}
-          value={range.min}
+          value={minPrice}
           aria-label={`Minimum ${facet.label}`}
-          aria-valuetext={formatPrice(range.min)}
-          onFocus={() => setActiveHandle("min")}
-          onBlur={() => setActiveHandle(null)}
-          onPointerDown={() => setActiveHandle("min")}
+          aria-valuetext={formatPrice(minPrice)}
+          onFocus={() => startInteraction("min")}
+          onBlur={() => {
+            setActiveHandle(null);
+            commitDraftRange();
+          }}
+          onPointerDown={() => startInteraction("min")}
+          onKeyUp={commitDraftRange}
           onChange={(event) => {
-            setActiveHandle("min");
-            const next = Number(event.target.value);
-            setRange((current) => ({
-              ...current,
-              min: Math.min(next, current.max),
-            }));
+            updateDraftRange("min", Number(event.target.value));
           }}
           className={rangeInputClassName}
           style={{ zIndex: minProgress > 50 ? 30 : 20 }}
@@ -205,19 +298,18 @@ const RangeFacetOptions = ({ facet, isModal }: RangeFacetOptionsProps) => {
           type="range"
           min={facet.min}
           max={facet.max}
-          value={range.max}
+          value={maxPrice}
           aria-label={`Maximum ${facet.label}`}
-          aria-valuetext={formatPrice(range.max)}
-          onFocus={() => setActiveHandle("max")}
-          onBlur={() => setActiveHandle(null)}
-          onPointerDown={() => setActiveHandle("max")}
+          aria-valuetext={formatPrice(maxPrice)}
+          onFocus={() => startInteraction("max")}
+          onBlur={() => {
+            setActiveHandle(null);
+            commitDraftRange();
+          }}
+          onPointerDown={() => startInteraction("max")}
+          onKeyUp={commitDraftRange}
           onChange={(event) => {
-            setActiveHandle("max");
-            const next = Number(event.target.value);
-            setRange((current) => ({
-              ...current,
-              max: Math.max(next, current.min),
-            }));
+            updateDraftRange("max", Number(event.target.value));
           }}
           className={rangeInputClassName}
         />

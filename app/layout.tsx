@@ -13,6 +13,7 @@ import ErrorToast from "@/components/layout/ErrorToast";
 import MobileMenu from "@/components/layout/MobileMenu";
 import MobileMenuSkeleton from "@/components/layout/MobileMenuSkeleton";
 import { Suspense } from "react";
+import { NuqsAdapter } from "nuqs/adapters/next";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
@@ -73,7 +74,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 </Suspense>
                 <GlobalOverlay />
                 <Header />
-                {children}
+                <NuqsAdapter>{children}</NuqsAdapter>
                 <Footer />
               </CartProvider>
             </OverlayProvider>

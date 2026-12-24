@@ -103,8 +103,8 @@ const TopCollectionsClient = ({ products }: TopCollectionsClientProps) => {
         wide: "/sofas/novafloat-ii-soft/5.webp",
         tall: "/sofas/novafloat-ii-soft/5-tall.webp",
       },
-      href: "/sofas",
-      cta: "EXPLORE STARTHRONE NOVA",
+      href: "/novafloat-ii",
+      cta: "EXPLORE NOVAFLOAT II",
       objectPosition: "center 65%",
       sizes:
         "(min-width: 1536px) 1440px, (min-width: 768px) calc(100vw - 112px), calc(100vw - 40px)",

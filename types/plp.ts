@@ -9,6 +9,7 @@ export type CheckboxFacet<
   label: string;
   type: "checkbox";
   options: {
+    id: string;
     label: U;
     value: T;
     count: number;
