@@ -47,15 +47,21 @@ const ProductCarouselClient = ({
   const categories = Array.from(
     new Set(
       products
-        .map((product) => product.category)
-        .filter((category) => category !== null),
+        .flatMap((product) => product.categories)
+        .filter(
+          (category) =>
+            category.toLowerCase() !== "all furniture" &&
+            category.toLowerCase() !== "all-furniture",
+        ),
     ),
   );
 
   const filteredProducts =
     activeCategory === "all"
       ? products
-      : products.filter((product) => product.category === activeCategory);
+      : products.filter((product) =>
+          product.categories.includes(activeCategory),
+        );
 
   const statusMessage = isFiltering
     ? "Updating products…"
@@ -201,7 +207,7 @@ const ProductCarouselClient = ({
                   key={product.name + index}
                   role="group"
                   aria-roledescription="slide"
-                  aria-label={`${index + 1} of ${filteredProducts.length}`}
+                  aria-label={`${product.name}, ${index + 1} of ${filteredProducts.length}`}
                   variants={productSlideVariants}
                   initial="initial"
                   animate="animate"

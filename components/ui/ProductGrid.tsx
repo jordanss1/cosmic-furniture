@@ -9,6 +9,24 @@ type ProductGridProps = {
 };
 
 const ProductGrid = ({ products, className }: ProductGridProps) => {
+  if (products.length === 0) {
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        className={cn(
+          "flex min-h-64 w-full flex-col items-center justify-center gap-4 rounded-xl text-center",
+          className,
+        )}
+      >
+        <h3 className="h3 text-cosmic-white-1">No products found</h3>
+        <p className="body max-w-md text-cosmic-white-2">
+          Try adjusting or clearing your filters to see more furniture.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div
       className={cn(
@@ -16,14 +34,13 @@ const ProductGrid = ({ products, className }: ProductGridProps) => {
         className,
       )}
     >
-      {products.length &&
-        products.map((product, i) => (
-          <ProductCard
-            className="max-w-140"
-            key={product.slug + i}
-            product={product}
-          />
-        ))}
+      {products.map((product, i) => (
+        <ProductCard
+          className="max-w-140"
+          key={product.slug + i}
+          product={product}
+        />
+      ))}
     </div>
   );
 };

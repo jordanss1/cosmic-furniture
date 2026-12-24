@@ -31,7 +31,9 @@ const ProductDetails = ({
           <Badges badges={badges} className="mb-5" />
           <div className="mb-6">
             <span className="pre-heading-product">{eyebrow}</span>
-            <h1 className="h4-medium font-sans">{name}</h1>
+            <h1 id="product-heading" className="h4-medium font-sans">
+              {name}
+            </h1>
           </div>
           <p className="body mb-4">{longDescription}</p>
           <div className="mb-5">
@@ -40,6 +42,7 @@ const ProductDetails = ({
           <div className="flex gap-4">
             <QuantityStepper
               value={quantity}
+              label={name}
               onChange={(value) => setQuantity(value)}
             />
             <Button
@@ -47,6 +50,7 @@ const ProductDetails = ({
               borderWidth={3}
               animatedBorder
               variant="primary"
+              aria-label={`Add ${name} to cart`}
             >
               Add to Cart
             </Button>

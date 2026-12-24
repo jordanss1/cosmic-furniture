@@ -1,95 +1,78 @@
-import {
-  Facet,
-  ModelFacet,
-  SelectedFacets,
-  SelectedSort,
-  Sort,
-} from "@/types/plp";
-import type { PLPProduct, ProductModel } from "@/types/product";
+import type { Sort } from "@/types/plp";
 import { BreadcrumbItem } from "@/types/breadcrumb";
 import ProductListingPage from "./ProductListingPage";
 import HeaderSpacer from "../layout/header/HeaderSpacer";
-import { products } from "@/lib/products";
-import { CategoryPageBySlugReturn } from "@/types/db";
+import ErrorPage from "@/components/layout/ErrorPage";
+import { CategoryPageBySlugReturn, FacetAndSortObj } from "@/types/db";
 import { capitalize } from "@/lib/utils";
-import { getCategoryProducts } from "@/lib/db/queries/product";
-import { BenefitLabelName, BenefitValueName } from "@/types/benefit";
+import {
+  getCategoryFacets,
+  getCategoryProducts,
+} from "@/lib/db/queries/product";
+
+type SearchParams = PageProps<"/[slug]">["searchParams"];
 
 type CategoryPageProps = {
   category: CategoryPageBySlugReturn;
-  searchParams: PageProps<"/[slug]">["searchParams"];
+  searchParams: SearchParams;
   slug: string;
 };
 
-const getFacets = (products: PLPProduct[]): Facet[] => {
-  const result = products.reduce(
-    (acc, cur) => {
-      const model = acc.models.find((mod) => mod.value === cur.model);
+const parseIdParam = (param: string | string[] | undefined) => {
+  if (!param) return [];
 
-      if (model) {
-        model.count++;
-      } else {
-        acc.models.push({
-          label: cur.modelLabel,
-          value: cur.model,
-          count: 1,
-        });
-      }
-
-      cur.features.forEach((feature) => {
-        const existing = acc.features.find((fea) => fea.value === feature.name);
-
-        if (existing) {
-          existing.count++;
-        } else {
-          acc.features.push({
-            label: feature.label,
-            value: feature.name,
-            count: 1,
-          });
-        }
-      });
-
-      acc.priceRange.min = Math.min(acc.priceRange.min, cur.price);
-      acc.priceRange.max = Math.max(acc.priceRange.max, cur.price);
-
-      return acc;
-    },
-    {
-      models: [] as { label: string; value: ProductModel; count: number }[],
-      features: [] as {
-        label: BenefitLabelName;
-        value: BenefitValueName;
-        count: number;
-      }[],
-      priceRange: {
-        min: Infinity,
-        max: -Infinity,
-      },
-    },
-  );
+  const values = Array.isArray(param)
+    ? param.flatMap((value) => value.split(","))
+    : param.split(",");
 
   return [
-    {
-      id: "models",
-      label: "Models",
-      type: "checkbox",
-      options: result.models,
-    },
-    {
-      id: "features",
-      label: "Features",
-      type: "checkbox",
-      options: result.features,
-    },
-    {
-      id: "price-range",
-      label: "Price",
-      type: "range",
-      min: result.priceRange.min === Infinity ? 0 : result.priceRange.min,
-      max: result.priceRange.max === -Infinity ? 0 : result.priceRange.max,
-    },
+    ...new Set(
+      values
+        .map((value) => Number(value))
+        .filter((value) => Number.isInteger(value)),
+    ),
   ];
+};
+
+const parseNumberParam = (param: string | string[] | undefined) => {
+  if (typeof param !== "string" || param.trim() === "") return null;
+
+  const value = Number(param);
+
+  return Number.isFinite(value) ? value : null;
+};
+
+const getSelectedFilters = (
+  searchParams: Record<string, string | string[] | undefined>,
+): FacetAndSortObj => {
+  const selectedFilters: FacetAndSortObj = {};
+
+  const models = parseIdParam(searchParams.models);
+  if (models.length > 0) selectedFilters.models = models;
+
+  const features = parseIdParam(searchParams.features);
+  if (features.length > 0) selectedFilters.features = features;
+
+  const min = parseNumberParam(searchParams.minPrice);
+  const max = parseNumberParam(searchParams.maxPrice);
+
+  if (min !== null || max !== null) {
+    selectedFilters.priceRange = { min, max };
+  }
+
+  const validSortOptions = ["price-asc", "price-desc"] as const;
+  const sortParam = searchParams.sort;
+
+  if (
+    typeof sortParam === "string" &&
+    (validSortOptions as readonly string[]).includes(sortParam)
+  ) {
+    selectedFilters.sort = {
+      value: sortParam as (typeof validSortOptions)[number],
+    };
+  }
+
+  return selectedFilters;
 };
 
 const CategoryPage = async ({
@@ -98,10 +81,46 @@ const CategoryPage = async ({
   searchParams,
 }: CategoryPageProps) => {
   const { name, description, id } = category;
+  let facets: Awaited<ReturnType<typeof getCategoryFacets>>;
+  let products: Awaited<ReturnType<typeof getCategoryProducts>>;
 
-  const products = await getCategoryProducts(id);
+  const params = await searchParams;
+  const parsedFilters = getSelectedFilters(params);
+  facets = await getCategoryFacets(id, parsedFilters);
+  const priceFacet = facets.find((facet) => facet.type === "range");
+  const selectedFilters = { ...parsedFilters };
 
-  const facets = getFacets(products);
+  if (priceFacet && selectedFilters.priceRange) {
+    const clampPrice = (value: number | null, min: number, max: number) =>
+      value === null ? null : Math.min(Math.max(value, min), max);
+
+    selectedFilters.priceRange = {
+      min: clampPrice(
+        selectedFilters.priceRange.min,
+        priceFacet.min,
+        priceFacet.max,
+      ),
+      max: clampPrice(
+        selectedFilters.priceRange.max,
+        priceFacet.min,
+        priceFacet.max,
+      ),
+    };
+  }
+
+  try {
+    products = await getCategoryProducts(id, selectedFilters);
+  } catch (error) {
+    console.error("Failed to load category products", error);
+
+    return (
+      <ErrorPage
+        eyebrow="Server error"
+        title="We couldn’t load this collection"
+        description="Something went wrong while loading these products. Please try again or explore the full furniture collection."
+      />
+    );
+  }
 
   const sortOptions: Sort = [
     {
@@ -125,7 +144,6 @@ const CategoryPage = async ({
     },
   ];
 
-  const selectedFacets: SelectedFacets = { features: ["gravitynest"] };
   return (
     <div className="flex flex-1 flex-col items-center justify-center bg-black font-sans">
       <HeaderSpacer />
@@ -135,8 +153,6 @@ const CategoryPage = async ({
           heading={capitalize(name)}
           description={description}
           products={products}
-          selectedFacets={selectedFacets}
-          selectedSort={null}
           breadCrumbs={breadCrumbs}
           facets={facets}
           sort={sortOptions}

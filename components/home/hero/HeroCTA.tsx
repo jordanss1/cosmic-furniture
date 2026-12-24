@@ -28,7 +28,7 @@ const HeroCTA = () => {
           your seat among the stars.
         </p>
         <Button
-          href="/chairs?models=starthrone"
+          href="/chairs?models=1"
           variant="primary-cta"
           borderWidth={5}
           className="z-50 w-fit px-8 sm:px-12 sm:py-5"

@@ -26,9 +26,14 @@ export type ProductCardRow = {
   name: string;
   slug: string;
   badges: unknown;
-  productModel?: { name: string; label: string; eyebrow: string } | null;
+  productModel?: {
+    id: number;
+    name: string;
+    label: string;
+    eyebrow: string;
+  } | null;
   productImages: { wide: string }[];
-  productFeatures: { name: string; label: string; image: string }[];
+  productFeatures: { id: number; name: string; label: string; image: string }[];
 };
 
 export type ProductListingRow = {
@@ -39,11 +44,17 @@ export type ProductListingRow = {
   badges: unknown;
   productImages: { tall: string }[];
   productModel: {
+    id: number;
     name: string;
     label: string;
-    category: { name: string } | null;
+    categories: { name: string }[];
   } | null;
-  productFeatures?: { name: string; label: string; image: string }[];
+  productFeatures?: {
+    id: number;
+    name: string;
+    label: string;
+    image: string;
+  }[];
 };
 
 export type NavLinksReturn = Awaited<ReturnType<typeof getCategories>>;
@@ -64,15 +75,15 @@ export type ProductPageBySlugReturn = NonNullable<
 >;
 
 export type ModelFacet = {
-  modelIds: number[];
+  models?: number[];
 };
 export type FeatureFacet = {
-  featureIds: number[];
+  features?: number[];
 };
 export type PriceFacet = {
-  priceRange: { min: number; max: number };
+  priceRange?: { min: number | null; max: number | null };
 };
 
 export type FacetAndSortObj = ModelFacet &
   FeatureFacet &
-  PriceFacet & { sort: Pick<SortOption, "value"> };
+  PriceFacet & { sort?: Pick<SortOption, "value"> };

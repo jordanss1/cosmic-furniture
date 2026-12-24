@@ -55,8 +55,6 @@ const ProductBenefits = ({
 }: ProductBenefitsProps) => {
   if (benefits.length === 0) return null;
 
-  const _handleClick = handleClick ? (i: number) => handleClick(i) : () => {};
-
   return (
     <ul
       ref={listRef}
@@ -68,9 +66,31 @@ const ProductBenefits = ({
         className,
       )}
     >
-      {benefits.map((benefit, i) =>
-        vertical ? (
-          <div
+      {benefits.map((benefit, i) => {
+        const isSelected = selectedIndex === i;
+        const content = (
+          <>
+            <div
+              className={cn(
+                "flex gap-3",
+                vertical ? "flex-col items-start" : "items-center",
+              )}
+            >
+              <BenefitVisual visual={benefit.visual} />
+              <h3 className="body font-semibold">{benefit.title}</h3>
+            </div>
+            <p className="body text-cosmic-white-2">{benefit.description}</p>
+          </>
+        );
+        const contentClassName = cn(
+          "flex h-full w-full flex-col gap-2",
+          vertical && "justify-center",
+          handleClick &&
+            "cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cosmic-blue-1",
+        );
+
+        return vertical ? (
+          <li
             className={cn(
               "grid h-full grid-cols-1 gap-4 lg:grid-cols-[auto_1fr]",
               carousel && "w-full shrink-0 sm:w-69 lg:w-auto",
@@ -85,31 +105,36 @@ const ProductBenefits = ({
               />
             )}
 
-            <li
-              onClick={() => _handleClick(i)}
-              className="flex h-full flex-col justify-center gap-2"
-            >
-              <div className="flex flex-col items-start gap-3">
-                <BenefitVisual visual={benefit.visual} />
-                <h3 className="body font-semibold">{benefit.title}</h3>
-              </div>
-              <p className="body text-cosmic-white-2">{benefit.description}</p>
-            </li>
-          </div>
-        ) : (
-          <li
-            key={benefit.title}
-            onClick={() => _handleClick(i)}
-            className="flex h-full flex-col gap-2"
-          >
-            <div className="flex items-center gap-3">
-              <BenefitVisual visual={benefit.visual} />
-              <h3 className="body font-semibold">{benefit.title}</h3>
-            </div>
-            <p className="body text-cosmic-white-2">{benefit.description}</p>
+            {handleClick ? (
+              <button
+                type="button"
+                aria-current={isSelected ? "true" : undefined}
+                onClick={() => handleClick(i)}
+                className={cn(contentClassName, "text-left")}
+              >
+                {content}
+              </button>
+            ) : (
+              <div className={contentClassName}>{content}</div>
+            )}
           </li>
-        ),
-      )}
+        ) : (
+          <li key={benefit.title} className="h-full">
+            {handleClick ? (
+              <button
+                type="button"
+                aria-current={isSelected ? "true" : undefined}
+                onClick={() => handleClick(i)}
+                className={cn(contentClassName, "text-left")}
+              >
+                {content}
+              </button>
+            ) : (
+              <div className={contentClassName}>{content}</div>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 };
@@ -180,6 +205,7 @@ const BenefitProgress = ({
 
   return (
     <motion.div
+      aria-hidden="true"
       style={{ background }}
       className="h-px w-full lg:h-full lg:w-0.5"
     />

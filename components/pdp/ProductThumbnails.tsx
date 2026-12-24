@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { Fragment, useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
-import CircleIcon from "@/components/ui/icon/CircleIcon";
 import Icon from "@/components/ui/icon";
 import useViewportWidth, { BREAKPOINTS } from "@/hooks/useViewportWidth";
 import { cn } from "@/lib/utils";
@@ -96,7 +95,11 @@ const DesktopThumbnails = ({
   onSelect,
 }: ProductThumbnailsProps) => {
   return (
-    <div className="flex h-full w-24 flex-col gap-1.5">
+    <div
+      role="group"
+      aria-label="Product media thumbnails"
+      className="flex h-full w-24 flex-col gap-1.5"
+    >
       {media.map((item, index) => (
         <Fragment
           key={`${item.type}-${item.type === "image" ? item.src.wide : item.src}`}
@@ -155,7 +158,11 @@ const MobileThumbnails = ({
     emblaApi.scrollTo(selectedIndex);
   }, [emblaApi, selectedIndex]);
   return (
-    <div className="relative w-full">
+    <div
+      role="group"
+      aria-label="Product media thumbnails"
+      className="relative w-full"
+    >
       <div ref={viewportRef} className="overflow-x-hidden">
         <div className="flex touch-pan-y gap-1.5">
           {media.map((item, index) => (

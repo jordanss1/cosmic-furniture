@@ -1,5 +1,5 @@
 import { PLPProduct } from "@/types/product";
-import { Facet, SelectedFacets, SelectedSort, Sort } from "@/types/plp";
+import { Facet, Sort } from "@/types/plp";
 import { BreadcrumbItem } from "@/types/breadcrumb";
 import BreadCrumbs from "../ui/BreadCrumbs";
 import PLPFilters from "./PLPFilters";
@@ -12,8 +12,6 @@ type PLPProps = {
   description: string;
   facets: Facet[];
   sort: Sort;
-  selectedFacets: SelectedFacets;
-  selectedSort: SelectedSort;
   products: PLPProduct[];
 };
 
@@ -23,7 +21,6 @@ const ProductListingPage = ({
   description,
   facets,
   sort,
-  selectedSort,
   products,
 }: PLPProps) => {
   return (
@@ -67,8 +64,9 @@ const ProductListingPage = ({
             className="full-bleed-bg pointer-events-none bg-cosmic-white-1"
           />
           <PLPFilters facets={facets} />
-          <PLPSort sort={sort} selectedSort={selectedSort} />
+          <PLPSort sort={sort} />
         </div>
+        <h2 className="sr-only">Products</h2>
         <ProductGrid className="mt-4 sm:mt-12" products={products} />
       </div>
     </section>

@@ -36,8 +36,9 @@ const PLPDropdown = ({
   const isModal = variant === "modal";
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const [triggerRef, setTriggerRef] = useState<HTMLButtonElement | null>(null);
   const panelId = `plp-dropdown-${id}-panel`;
+  const triggerId = `${panelId}-trigger`;
 
   useEffect(() => {
     if (!isOpen || isModal) return;
@@ -51,7 +52,7 @@ const PLPDropdown = ({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setIsOpen(false);
-        triggerRef.current?.focus();
+        triggerRef?.focus();
       }
     };
 
@@ -62,13 +63,13 @@ const PLPDropdown = ({
       document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen, isModal]);
+  }, [isOpen, isModal, triggerRef]);
 
   const close = (restoreFocus = false) => {
     setIsOpen(false);
 
     if (restoreFocus) {
-      triggerRef.current?.focus();
+      triggerRef?.focus();
     }
   };
 
@@ -84,8 +85,10 @@ const PLPDropdown = ({
       )}
     >
       <Button
-        ref={triggerRef}
+        ref={setTriggerRef}
+        id={triggerId}
         variant="transparent"
+        aria-haspopup="true"
         aria-expanded={isOpen}
         aria-controls={panelId}
         aria-label={ariaLabel}
@@ -123,6 +126,8 @@ const PLPDropdown = ({
 
       <div
         id={panelId}
+        role="region"
+        aria-labelledby={triggerId}
         aria-hidden={!isOpen}
         className={cn(
           "z-30 shadow-[0_12px_30px_rgba(0,0,0,0.25)]",
@@ -164,18 +169,20 @@ const PLPOptionList = ({
 
 type PLPOptionRowProps = {
   selected: boolean;
+  disabled?: boolean;
   onSelect: () => void;
   children: ReactNode;
   variant?: PLPDropdownVariant;
-  role?: "switch" | "radio";
+  role?: "checkbox" | "switch" | "radio";
 };
 
 const PLPOptionRow = ({
   selected,
+  disabled = false,
   onSelect,
   children,
   variant = "toolbar",
-  role = "switch",
+  role = "checkbox",
 }: PLPOptionRowProps) => {
   const isModal = variant === "modal";
 
@@ -185,16 +192,22 @@ const PLPOptionRow = ({
         type="button"
         role={role}
         aria-checked={selected}
+        aria-disabled={disabled}
+        disabled={disabled}
         onClick={onSelect}
         className={cn(
-          "group flex min-h-11 w-full cursor-pointer items-center justify-between gap-6 px-5 py-4 text-left transition-colors duration-200 hover:bg-cosmic-blue-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cosmic-blue-1 sm:px-3",
+          "group flex min-h-11 w-full items-center justify-between gap-6 px-5 py-4 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cosmic-blue-1 sm:px-3",
           !isModal && "p-3",
+          disabled
+            ? "cursor-not-allowed opacity-40"
+            : "cursor-pointer hover:bg-cosmic-blue-1",
         )}
       >
         <span
           className={cn(
-            "facet-font-sm font-normal whitespace-nowrap transition-colors duration-200 group-hover:text-cosmic-white-1",
+            "facet-font-sm font-normal whitespace-nowrap transition-colors duration-200",
             isModal && "text-cosmic-white-1",
+            !disabled && "group-hover:text-cosmic-white-1",
           )}
         >
           {children}
@@ -205,8 +218,12 @@ const PLPOptionRow = ({
           className={cn(
             "relative shrink-0 rounded-full transition-all duration-200",
             selected
-              ? "size-5 border-2 border-white bg-cosmic-blue-1 shadow-[0_2px_4px_#AAAACC] group-hover:shadow-[0_2px_6px_#AAAACC] sm:size-6"
-              : "size-4 -translate-x-0.5 border border-[#B5B5B5] bg-[#b8b9c1] shadow-[inset_2px_2px_4px_rgba(0,0,0,0.15),inset_0_-1px_1px_rgba(255,255,255,0.75),0_2px_4px_#AAAACC] group-hover:shadow-[inset_0_2px_4px_rgba(0,0,0,0.45),inset_0_-1px_1px_rgba(255,255,255,0.75),0_2px_6px_#AAAACC] sm:size-5",
+              ? "size-5 border-2 border-white bg-cosmic-blue-1 shadow-[0_2px_4px_#AAAACC] sm:size-6"
+              : "size-4 -translate-x-0.5 border border-[#B5B5B5] bg-[#b8b9c1] shadow-[inset_2px_2px_4px_rgba(0,0,0,0.15),inset_0_-1px_1px_rgba(255,255,255,0.75),0_2px_4px_#AAAACC] sm:size-5",
+            !disabled &&
+              (selected
+                ? "group-hover:shadow-[0_2px_6px_#AAAACC]"
+                : "group-hover:shadow-[inset_0_2px_4px_rgba(0,0,0,0.45),inset_0_-1px_1px_rgba(255,255,255,0.75),0_2px_6px_#AAAACC]"),
           )}
         />
       </button>

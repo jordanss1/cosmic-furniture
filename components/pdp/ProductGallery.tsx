@@ -26,7 +26,11 @@ const ProductGallery = ({ images, videos, name }: ProductGalleryProps) => {
   ];
 
   return (
-    <div className="flex min-w-0 flex-col-reverse gap-2 lg:flex-1 lg:flex-row">
+    <div
+      role="group"
+      aria-label="Product gallery"
+      className="flex min-w-0 flex-col-reverse gap-2 lg:flex-1 lg:flex-row"
+    >
       <ProductThumbnails
         media={media}
         selectedIndex={selectedMediaIndex}
