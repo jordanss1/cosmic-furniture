@@ -11,9 +11,15 @@ import type { PLPProduct } from "@/types/product";
 
 export type ProductCardProps = HTMLMotionProps<"article"> & {
   product: PLPProduct;
+  priority?: boolean;
 };
 
-const ProductCard = ({ product, className, ...rest }: ProductCardProps) => {
+const ProductCard = ({
+  product,
+  className,
+  priority = false,
+  ...rest
+}: ProductCardProps) => {
   const { image, name, shortDescription, price, slug, badges } = product;
   const src = `${process.env.NEXT_PUBLIC_MEDIA_URL}${image}`;
   const headingId = useId();
@@ -40,7 +46,7 @@ const ProductCard = ({ product, className, ...rest }: ProductCardProps) => {
               className="scale-105 object-cover object-center"
               src={src}
               alt=""
-              priority
+              priority={priority}
             />
           </div>
           <div className="flex flex-1 flex-col items-center justify-between gap-4 rounded-b-lg bg-[#0E0E0E] p-3 text-center xs:p-5 sm:gap-6">

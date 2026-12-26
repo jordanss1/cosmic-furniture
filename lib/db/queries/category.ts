@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { eq } from "drizzle-orm";
 import { category } from "../schema";
 import { cacheLife } from "next/cache";
@@ -72,6 +73,8 @@ export const getCategoryLinks = async () => {
     ),
   }));
 };
+
+export const getMenuLinks = cache(getCategoryLinks);
 
 export const getCategoryPageBySlug = async (slug: string) => {
   "use cache";

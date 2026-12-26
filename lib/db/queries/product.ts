@@ -4,6 +4,12 @@ import { FacetAndSortObj, ProductCardRow, ProductListingRow } from "@/types/db";
 import type { BenefitLabelName, BenefitValueName } from "@/types/benefit";
 import type { Facet } from "@/types/plp";
 import {
+  CATEGORY_PAGE_SIZE,
+  MAX_CATEGORY_PAGE,
+  MAX_CATEGORY_PRICE,
+  sanitizeCategoryIds,
+} from "@/lib/plp-limits";
+import {
   PDPProductBenefit,
   PLPProduct,
   ProductBadge,
@@ -171,19 +177,35 @@ export const getProductsByNames = async (names: string[]) => {
   return products.map(mapProductCard);
 };
 
-export const getCategoryFacets = async (
-  categoryId: number,
-  facets?: FacetAndSortObj | null,
-): Promise<Facet[]> => {
+const productFacetFeatureSelection = {
+  columns: {
+    id: true,
+    name: true,
+    label: true,
+  },
+} as const;
+
+const categoryFacetSelection = {
+  columns: {
+    price: true,
+  },
+  with: {
+    productModel: {
+      columns: {
+        id: true,
+        name: true,
+        label: true,
+      },
+    },
+    productFeatures: productFacetFeatureSelection,
+  },
+} as const satisfies ProductQuerySelection;
+
+const getCategoryFacetProducts = async (categoryId: number) => {
   "use cache";
 
   cacheLife("hours");
 
-  const {
-    models: selectedModels = [],
-    features: selectedFeatures = [],
-    priceRange,
-  } = facets ?? {};
   const db = getDb();
 
   const rows = await db.query.product.findMany({
@@ -194,12 +216,44 @@ export const getCategoryFacets = async (
         },
       },
     },
-    ...categoryProductListingSelection,
+    ...categoryFacetSelection,
   });
-  const products = rows.map(mapProductListing);
 
-  const selectedModelIds = new Set(selectedModels);
-  const selectedFeatureIds = new Set(selectedFeatures);
+  return rows.flatMap((row) => {
+    if (!row.productModel) return [];
+
+    return [
+      {
+        price: row.price,
+        model: {
+          id: row.productModel.id,
+          name: row.productModel.name as ProductModel,
+          label: row.productModel.label,
+        },
+        features: row.productFeatures.map((feature) => ({
+          id: feature.id,
+          name: feature.name as BenefitValueName,
+          label: feature.label as BenefitLabelName,
+        })),
+      },
+    ];
+  });
+};
+
+export const getCategoryFacets = async (
+  categoryId: number,
+  facets?: FacetAndSortObj | null,
+): Promise<Facet[]> => {
+  const {
+    models: selectedModels = [],
+    features: selectedFeatures = [],
+    priceRange,
+  } = facets ?? {};
+
+  const products = await getCategoryFacetProducts(categoryId);
+
+  const selectedModelIds = new Set(sanitizeCategoryIds(selectedModels));
+  const selectedFeatureIds = new Set(sanitizeCategoryIds(selectedFeatures));
   const modelMap = new Map<
     number,
     { id: number; name: ProductModel; label: string; count: number }
@@ -315,9 +369,21 @@ export const getCategoryProducts = async (
 
   cacheLife("hours");
 
-  const { features, priceRange, models, sort } = facets ?? {};
+  const { features, priceRange, models, sort, page = 1 } = facets ?? {};
 
   const db = getDb();
+
+  const currentPage =
+    Number.isInteger(page) && page > 0 ? Math.min(page, MAX_CATEGORY_PAGE) : 1;
+  const productsThroughPage = currentPage * CATEGORY_PAGE_SIZE;
+  const safeModels = sanitizeCategoryIds(models);
+  const safeFeatures = sanitizeCategoryIds(features);
+  const clampPrice = (value: number | null | undefined) =>
+    value != null && Number.isFinite(value)
+      ? Math.min(Math.max(value, 0), MAX_CATEGORY_PRICE)
+      : null;
+  const minPrice = clampPrice(priceRange?.min);
+  const maxPrice = clampPrice(priceRange?.max);
 
   const conditions = [
     {
@@ -328,18 +394,20 @@ export const getCategoryProducts = async (
       },
     },
 
-    ...(priceRange?.min != null ? [{ price: { gte: priceRange.min } }] : []),
+    ...(minPrice != null ? [{ price: { gte: minPrice } }] : []),
 
-    ...(priceRange?.max != null ? [{ price: { lte: priceRange.max } }] : []),
+    ...(maxPrice != null ? [{ price: { lte: maxPrice } }] : []),
 
-    ...(models?.length ? [{ productModel: { id: { in: models } } }] : []),
+    ...(safeModels.length
+      ? [{ productModel: { id: { in: safeModels } } }]
+      : []),
 
-    ...(features?.length
+    ...(safeFeatures.length
       ? [
           {
             productFeatureAssignments: {
               productFeature: {
-                id: { in: features },
+                id: { in: safeFeatures },
               },
             },
           },
@@ -362,9 +430,14 @@ export const getCategoryProducts = async (
       }
     },
     ...categoryProductListingSelection,
+    limit: productsThroughPage + 1,
+    offset: 0,
   });
 
-  return rows.map(mapProductListing);
+  const hasMore = rows.length > productsThroughPage;
+  const results = rows.slice(0, productsThroughPage);
+
+  return { products: results.map(mapProductListing), hasMore };
 };
 
 const getProductsByModelQuery = async (where: {
@@ -419,7 +492,12 @@ export const getBestSellingProducts = async () => {
 export const getSimilarProducts = async (
   modelId: number,
   categoryId: number | null,
+  productId: number,
 ) => {
+  "use cache";
+
+  cacheLife("hours");
+
   const db = getDb();
 
   const orConditions = [
@@ -440,7 +518,7 @@ export const getSimilarProducts = async (
 
   const rows = await db.query.product.findMany({
     where: {
-      OR: orConditions,
+      AND: [{ id: { ne: productId } }, { OR: orConditions }],
     },
     ...productListingSelection,
   });
@@ -460,6 +538,7 @@ export const getProductBySlug = async (slug: string) => {
       slug: { eq: slug },
     },
     columns: {
+      id: true,
       name: true,
       slug: true,
       badges: true,
@@ -527,6 +606,7 @@ export const getProductBySlug = async (slug: string) => {
   }));
 
   return {
+    id: row.id,
     name: row.name,
     slug: row.slug,
     model: {

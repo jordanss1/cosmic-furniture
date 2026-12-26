@@ -44,6 +44,7 @@ type ButtonAsButtonProps = ButtonBaseProps &
 type ButtonAsLinkProps = ButtonBaseProps &
   HTMLMotionProps<"a"> & {
     href: string;
+    prefetch?: boolean;
   };
 
 export type ButtonProps = ButtonAsButtonProps | ButtonAsLinkProps;
@@ -79,12 +80,18 @@ const Button = (props: ButtonProps) => {
   ) : null;
 
   if ("href" in props && typeof props.href === "string") {
-    const { href, ...linkProps } = rest as HTMLMotionProps<"a"> & {
+    const { href, prefetch, ...linkProps } = rest as HTMLMotionProps<"a"> & {
       href: string;
+      prefetch?: boolean;
     };
 
     return (
-      <MotionLink href={href} className={classes} {...linkProps}>
+      <MotionLink
+        href={href}
+        prefetch={prefetch}
+        className={classes}
+        {...linkProps}
+      >
         {children}
         {border}
       </MotionLink>

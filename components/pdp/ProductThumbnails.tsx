@@ -51,7 +51,7 @@ const Thumbnail = ({ item, index, isSelected, onSelect }: ThumbnailProps) => {
           src={`${process.env.NEXT_PUBLIC_MEDIA_URL}${item.src.wide}`}
           width={73}
           height={54}
-          priority
+          sizes="96px"
           draggable={false}
         />
       ) : (

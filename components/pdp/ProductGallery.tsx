@@ -41,6 +41,7 @@ const ProductGallery = ({ images, videos, name }: ProductGalleryProps) => {
         selectedIndex={selectedMediaIndex}
         onSelectedIndexChange={setSelectedMediaIndex}
         name={name}
+        priority
       />
     </div>
   );

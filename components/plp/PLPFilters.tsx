@@ -19,9 +19,10 @@ import PLPFacet from "./PLPFacet";
 
 type PLPFiltersProps = {
   facets: Facet[];
+  onPendingChange: (isPending: boolean) => void;
 };
 
-const PLPFilters = ({ facets }: PLPFiltersProps) => {
+const PLPFilters = ({ facets, onPendingChange }: PLPFiltersProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isClient, setIsClient] = useState(false);
 
@@ -57,7 +58,11 @@ const PLPFilters = ({ facets }: PLPFiltersProps) => {
         className="hidden min-w-0 flex-wrap items-center gap-8 sm:flex"
       >
         {facets.map((facet) => (
-          <PLPFacet key={facet.id} {...facet} />
+          <PLPFacet
+            key={facet.id}
+            {...facet}
+            onPendingChange={onPendingChange}
+          />
         ))}
       </div>
 
@@ -130,7 +135,12 @@ const PLPFilters = ({ facets }: PLPFiltersProps) => {
 
                 <div className="flex flex-col divide-y divide-cosmic-white-1/15 pb-6">
                   {facets.map((facet) => (
-                    <PLPFacet key={facet.id} {...facet} variant="modal" />
+                    <PLPFacet
+                      key={facet.id}
+                      {...facet}
+                      variant="modal"
+                      onPendingChange={onPendingChange}
+                    />
                   ))}
                 </div>
               </div>

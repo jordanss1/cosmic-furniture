@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import type {
   Facet,
   FeatureFacet,
@@ -23,10 +23,20 @@ import {
 type PLPFacetProps = Facet & {
   className?: string;
   variant?: "toolbar" | "modal";
+  onPendingChange: (isPending: boolean) => void;
 };
 
+const FILTER_REQUEST_DELAY = 250;
+
 const PLPFacet = (facet: PLPFacetProps) => {
-  const { type, id, label, className, variant = "toolbar" } = facet;
+  const {
+    type,
+    id,
+    label,
+    className,
+    variant = "toolbar",
+    onPendingChange,
+  } = facet;
   const isModal = variant === "modal";
 
   return (
@@ -46,9 +56,17 @@ const PLPFacet = (facet: PLPFacetProps) => {
       )}
     >
       {type === "checkbox" ? (
-        <CheckboxFacetOptions facet={facet} isModal={isModal} />
+        <CheckboxFacetOptions
+          facet={facet}
+          isModal={isModal}
+          onPendingChange={onPendingChange}
+        />
       ) : (
-        <RangeFacetOptions facet={facet} isModal={isModal} />
+        <RangeFacetOptions
+          facet={facet}
+          isModal={isModal}
+          onPendingChange={onPendingChange}
+        />
       )}
     </PLPDropdown>
   );
@@ -59,35 +77,65 @@ type CheckboxFacet = FeatureFacet | ModelFacet;
 type CheckboxFacetOptionsProps = {
   facet: CheckboxFacet;
   isModal: boolean;
+  onPendingChange: (isPending: boolean) => void;
 };
 
 const CheckboxFacetOptions = ({
   facet,
   isModal,
+  onPendingChange,
 }: CheckboxFacetOptionsProps) => {
   const { showError } = useError();
+  const [isTransitionPending, startTransition] = useTransition();
+  const [isDelaying, setIsDelaying] = useState(false);
+  const isPending = isDelaying || isTransitionPending;
+
+  useEffect(() => {
+    onPendingChange(isPending);
+  }, [isPending, onPendingChange]);
+
+  useEffect(() => {
+    return () => onPendingChange(false);
+  }, [onPendingChange]);
+
   const [selectedOptions, setSelectedOptions] = useQueryState(
     facet.id,
     parseAsArrayOf(parseAsString).withDefault([]).withOptions({
       shallow: false,
+      startTransition,
     }),
+  );
+  const [, setPage] = useQueryState(
+    "p",
+    parseAsInteger.withOptions({ shallow: false, startTransition }),
   );
 
   const toggleOption = async (
     value: CheckboxFacet["options"][number]["id"],
   ) => {
+    if (isPending) return;
+
+    setIsDelaying(true);
+
     try {
-      await setSelectedOptions((current) =>
+      await new Promise<void>((resolve) =>
+        setTimeout(resolve, FILTER_REQUEST_DELAY),
+      );
+      const optionsUpdate = setSelectedOptions((current) =>
         current.includes(value)
           ? current.filter((option) => option !== value)
           : [...current, value],
       );
+      const pageUpdate = setPage(null);
+      await Promise.all([optionsUpdate, pageUpdate]);
     } catch (error) {
       console.error("Failed to update filter", error);
       showError({
-        title: "Couldn’t update filters",
+        title: "Couldn't update filters",
         details: "Something went wrong while updating your selected filters.",
       });
+    } finally {
+      setIsDelaying(false);
     }
   };
 
@@ -95,7 +143,7 @@ const CheckboxFacetOptions = ({
     <PLPOptionList label={`${facet.label} options`}>
       {facet.options.map((option) => {
         const isSelected = selectedOptions.includes(String(option.id));
-        const isDisabled = !isSelected && option.count === 0;
+        const isDisabled = (!isSelected && option.count === 0) || isPending;
 
         return (
           <PLPOptionRow
@@ -128,6 +176,7 @@ const CheckboxFacetOptions = ({
 type RangeFacetOptionsProps = {
   facet: PriceRangeFacet;
   isModal: boolean;
+  onPendingChange: (isPending: boolean) => void;
 };
 
 type RangeValueBubbleProps = {
@@ -164,16 +213,37 @@ const RangeValueBubble = ({
 const rangeInputClassName =
   "absolute inset-0 z-20 h-6 w-full pointer-events-none appearance-none bg-transparent outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cosmic-blue-1 [&::-moz-range-progress]:bg-transparent [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:box-border [&::-moz-range-thumb]:size-6 [&::-moz-range-thumb]:cursor-pointer [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-cosmic-blue-1 [&::-moz-range-thumb]:shadow-[0_2px_4px_#AAAACC] [&::-moz-range-track]:bg-transparent [&::-webkit-slider-runnable-track]:bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:box-border [&::-webkit-slider-thumb]:size-6 [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:[-webkit-appearance:none] [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-cosmic-blue-1 [&::-webkit-slider-thumb]:shadow-[0_2px_4px_#AAAACC]";
 
-const RangeFacetOptions = ({ facet, isModal }: RangeFacetOptionsProps) => {
+const RangeFacetOptions = ({
+  facet,
+  isModal,
+  onPendingChange,
+}: RangeFacetOptionsProps) => {
   const { showError } = useError();
+  const [isTransitionPending, startTransition] = useTransition();
+  const [isDelaying, setIsDelaying] = useState(false);
+  const isPending = isDelaying || isTransitionPending;
+  const isCommittingRef = useRef(false);
+
+  useEffect(() => {
+    onPendingChange(isPending);
+  }, [isPending, onPendingChange]);
+
+  useEffect(() => {
+    return () => onPendingChange(false);
+  }, [onPendingChange]);
+
   const [range, setRange] = useQueryStates({
     minPrice: parseAsInteger
-      .withOptions({ shallow: false })
+      .withOptions({ shallow: false, startTransition })
       .withDefault(facet.min),
     maxPrice: parseAsInteger
-      .withOptions({ shallow: false })
+      .withOptions({ shallow: false, startTransition })
       .withDefault(facet.max),
   });
+  const [, setPage] = useQueryState(
+    "p",
+    parseAsInteger.withOptions({ shallow: false, startTransition }),
+  );
 
   const [activeHandle, setActiveHandle] = useState<"min" | "max" | null>(null);
   const [draftRange, setDraftRange] = useState<{
@@ -210,14 +280,24 @@ const RangeFacetOptions = ({ facet, isModal }: RangeFacetOptionsProps) => {
   };
 
   const commitDraftRange = useCallback(async () => {
-    if (!draftRange) return;
+    if (!draftRange || isCommittingRef.current) return;
+
+    isCommittingRef.current = true;
+    setIsDelaying(true);
+    const nextRange = draftRange;
 
     try {
-      await setRange((current) => ({
+      await new Promise<void>((resolve) =>
+        setTimeout(resolve, FILTER_REQUEST_DELAY),
+      );
+
+      const rangeUpdate = setRange((current) => ({
         ...current,
-        minPrice: draftRange.minPrice,
-        maxPrice: draftRange.maxPrice,
+        minPrice: nextRange.minPrice,
+        maxPrice: nextRange.maxPrice,
       }));
+      const pageUpdate = setPage(null);
+      await Promise.all([rangeUpdate, pageUpdate]);
       setDraftRange(null);
     } catch (error) {
       console.error("Failed to update price filter", error);
@@ -225,8 +305,11 @@ const RangeFacetOptions = ({ facet, isModal }: RangeFacetOptionsProps) => {
         title: "Couldn’t update price filter",
         details: "Something went wrong while updating the price range.",
       });
+    } finally {
+      isCommittingRef.current = false;
+      setIsDelaying(false);
     }
-  }, [draftRange, setRange, showError]);
+  }, [draftRange, setPage, setRange, showError]);
 
   useEffect(() => {
     if (!activeHandle) return;
@@ -246,7 +329,12 @@ const RangeFacetOptions = ({ facet, isModal }: RangeFacetOptionsProps) => {
   }, [activeHandle, commitDraftRange]);
 
   return (
-    <div role="group" aria-label={`${facet.label} range`} className="px-4 py-1">
+    <div
+      role="group"
+      aria-label={`${facet.label} range`}
+      aria-busy={isPending || undefined}
+      className="px-4 py-1"
+    >
       <div className="relative mb-2">
         {activeHandle === "min" && (
           <RangeValueBubble
@@ -278,6 +366,7 @@ const RangeFacetOptions = ({ facet, isModal }: RangeFacetOptionsProps) => {
           min={facet.min}
           max={facet.max}
           value={minPrice}
+          disabled={isPending}
           aria-label={`Minimum ${facet.label}`}
           aria-valuetext={formatPrice(minPrice)}
           onFocus={() => startInteraction("min")}
@@ -299,6 +388,7 @@ const RangeFacetOptions = ({ facet, isModal }: RangeFacetOptionsProps) => {
           min={facet.min}
           max={facet.max}
           value={maxPrice}
+          disabled={isPending}
           aria-label={`Maximum ${facet.label}`}
           aria-valuetext={formatPrice(maxPrice)}
           onFocus={() => startInteraction("max")}

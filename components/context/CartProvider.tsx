@@ -8,31 +8,12 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { removeCartItem } from "@/actions/cart/remove-item";
-import { useError } from "./ErrorProvider";
 import { useMenu } from "./MenuProvider";
-import type { CartContextType, CartItem, RemoveItemInput } from "@/types/cart";
-
-const initialCartItems: CartItem[] = [
-  {
-    id: "2",
-    name: "StarThrone Elite",
-    price: "9800",
-    quantity: 1,
-    image: "/chairs/starthrone-elite/1.webp",
-    href: "",
-  },
-  {
-    id: "3",
-    name: "StarThrone Elite",
-    price: "9800",
-    quantity: 1,
-    image: "/chairs/starthrone-elite/1.webp",
-    href: "",
-  },
-];
+import type { CartContextType, CartItem } from "@/types/cart";
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
+
+const ADD_TO_CART_DELAY = 250;
 
 export function useCart() {
   const context = useContext(CartContext);
@@ -46,10 +27,10 @@ export function useCart() {
 
 export default function CartProvider({ children }: { children: ReactNode }) {
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [items, setItems] = useState<CartItem[]>(initialCartItems);
-  const { closeMenu } = useMenu();
+  const [items, setItems] = useState<CartItem[]>([]);
+  const [isLoaded, setIsLoaded] = useState(false);
 
-  const { showError } = useError();
+  const { closeMenu } = useMenu();
 
   const toggleCart = useCallback(() => {
     setIsCartOpen((prev) => !prev);
@@ -60,8 +41,53 @@ export default function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    try {
+      const storedCart = localStorage.getItem("cart");
+
+      if (storedCart) {
+        setItems(JSON.parse(storedCart));
+      }
+    } catch {
+      localStorage.removeItem("cart");
+    } finally {
+      setIsLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isLoaded) return;
+
+    localStorage.setItem("cart", JSON.stringify(items));
+  }, [items, isLoaded]);
+
+  useEffect(() => {
     if (isCartOpen) closeMenu();
   }, [isCartOpen, closeMenu]);
+
+  const addToCart = useCallback(
+    async (cartItem: Omit<CartItem, "quantity">, quantity: number) => {
+      await new Promise<void>((resolve) =>
+        setTimeout(resolve, ADD_TO_CART_DELAY),
+      );
+
+      setItems((prev) => {
+        const existingCartItem = prev.find((item) => item.id === cartItem.id);
+
+        if (existingCartItem) {
+          return prev.map((item) =>
+            item.id === cartItem.id
+              ? { ...item, quantity: item.quantity + quantity }
+              : item,
+          );
+        }
+
+        return [...prev, { ...cartItem, quantity }];
+      });
+
+      setIsCartOpen(true);
+    },
+    [],
+  );
 
   const updateQuantity = useCallback((id: string, quantity: number) => {
     setItems((prev) =>
@@ -73,29 +99,9 @@ export default function CartProvider({ children }: { children: ReactNode }) {
     setItems([]);
   }, []);
 
-  const removeItem = useCallback(
-    async ({ id, name }: RemoveItemInput) => {
-      try {
-        const result = await removeCartItem({ itemId: id });
-
-        if (!result.ok) {
-          showError({
-            title: `Couldn't remove ${name}`,
-            details: result.error,
-          });
-          return;
-        }
-
-        setItems((prev) => prev.filter((item) => item.id !== id));
-      } catch {
-        showError({
-          title: `Couldn't remove ${name}`,
-          details: "Please try again.",
-        });
-      }
-    },
-    [showError],
-  );
+  const removeItem = useCallback((id: string) => {
+    setItems((prev) => prev.filter((item) => item.id !== id));
+  }, []);
 
   return (
     <CartContext.Provider
@@ -107,6 +113,7 @@ export default function CartProvider({ children }: { children: ReactNode }) {
         updateQuantity,
         closeCart,
         clearCart,
+        addToCart,
       }}
     >
       {children}

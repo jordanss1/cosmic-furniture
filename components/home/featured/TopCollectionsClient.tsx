@@ -241,6 +241,7 @@ const CollectionCard = ({
           </p>
           <Button
             href={href}
+            prefetch={true}
             variant="transparent"
             className="sub-heading flex w-fit gap-4 font-semibold whitespace-normal sm:whitespace-nowrap"
             variants={collectionButtonVariants}

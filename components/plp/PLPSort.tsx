@@ -1,19 +1,39 @@
 "use client";
 
-import { useQueryState, parseAsString } from "nuqs";
+import { useEffect, useTransition, useState } from "react";
+import { useQueryState, parseAsInteger, parseAsString } from "nuqs";
 import { useError } from "@/components/context/ErrorProvider";
 import type { Sort } from "@/types/plp";
 import { PLPDropdown, PLPOptionList, PLPOptionRow } from "./PLPDropdown";
 
+const FILTER_REQUEST_DELAY = 250;
+
 type PLPSortProps = {
   sort: Sort;
+  onPendingChange: (isPending: boolean) => void;
 };
 
-const PLPSort = ({ sort }: PLPSortProps) => {
+const PLPSort = ({ sort, onPendingChange }: PLPSortProps) => {
   const { showError } = useError();
+  const [isTransitionPending, startTransition] = useTransition();
+  const [isDelaying, setIsDelaying] = useState(false);
+  const isPending = isDelaying || isTransitionPending;
+
+  useEffect(() => {
+    onPendingChange(isPending);
+  }, [isPending, onPendingChange]);
+
+  useEffect(() => {
+    return () => onPendingChange(false);
+  }, [onPendingChange]);
+
   const [selected, setSelected] = useQueryState(
     "sort",
-    parseAsString.withOptions({ shallow: false }),
+    parseAsString.withOptions({ shallow: false, startTransition }),
+  );
+  const [, setPage] = useQueryState(
+    "p",
+    parseAsInteger.withOptions({ shallow: false, startTransition }),
   );
 
   const selectedSort = sort.find((option) => option.value === selected);
@@ -22,15 +42,26 @@ const PLPSort = ({ sort }: PLPSortProps) => {
     value: string,
     close: (restoreFocus?: boolean) => void,
   ) => {
+    if (isPending) return;
+
+    setIsDelaying(true);
+
     try {
-      await setSelected(value);
+      await new Promise<void>((resolve) =>
+        setTimeout(resolve, FILTER_REQUEST_DELAY),
+      );
+      const sortUpdate = setSelected(value);
+      const pageUpdate = setPage(null);
+      await Promise.all([sortUpdate, pageUpdate]);
       close(true);
     } catch (error) {
       console.error("Failed to update sort", error);
       showError({
-        title: "Couldn’t update sorting",
+        title: "Couldn't update sorting",
         details: "Something went wrong while sorting these products.",
       });
+    } finally {
+      setIsDelaying(false);
     }
   };
 
@@ -50,6 +81,7 @@ const PLPSort = ({ sort }: PLPSortProps) => {
               key={option.value}
               role="radio"
               selected={selected === option.value}
+              disabled={isPending}
               onSelect={() => {
                 void handleSelect(option.value, close);
               }}

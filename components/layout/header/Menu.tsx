@@ -1,13 +1,13 @@
-import { getCategoryLinks } from "@/lib/db/queries/category";
-import MenuClient from "./MenuClient";
-import { connection } from "next/server";
+import { getMenuLinks } from "@/lib/db/queries/category";
+import { deferDatabaseToRequest } from "@/lib/db/defer";
+import MenuLoader from "./MenuLoader";
 
 const Menu = async () => {
-  await connection();
-  const menuLinks = await getCategoryLinks();
+  await deferDatabaseToRequest();
+  const menuLinks = await getMenuLinks();
 
   return (
-    <MenuClient
+    <MenuLoader
       menuLinks={menuLinks.filter(
         (link) =>
           link.categorySlug !== "all-furniture" &&

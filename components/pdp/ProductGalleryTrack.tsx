@@ -22,6 +22,7 @@ type ProductGalleryTrackProps = {
   name?: string;
   className?: string;
   variant?: "main" | "benefit";
+  priority?: boolean;
 };
 
 const MotionImage = motion.create(Image);
@@ -33,6 +34,7 @@ const ProductGalleryTrack = ({
   name = "",
   className,
   variant = "main",
+  priority = false,
 }: ProductGalleryTrackProps) => {
   const { showError } = useError();
   const shouldReduceMotion = usePrefersReducedMotion();
@@ -158,7 +160,8 @@ const ProductGalleryTrack = ({
                   src={imageSrc}
                   width={useTallImage ? 585 : 777}
                   height={useTallImage ? 777 : 585}
-                  priority
+                  sizes="(min-width: 1024px) 65vw, 100vw"
+                  priority={priority && itemIndex === 0}
                   draggable={false}
                   onLoad={() =>
                     setLoadedImages((current) => ({

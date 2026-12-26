@@ -1,9 +1,9 @@
 import { getCategories } from "@/lib/db/queries/category";
 import NavLinksClient from "./NavLinksClient";
-import { connection } from "next/server";
+import { deferDatabaseToRequest } from "@/lib/db/defer";
 
 const NavLinks = async () => {
-  await connection();
+  await deferDatabaseToRequest();
   const navLinks = await getCategories();
 
   return <NavLinksClient navLinks={navLinks} />;

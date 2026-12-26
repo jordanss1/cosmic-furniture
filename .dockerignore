@@ -1,161 +1,127 @@
-############################################################
-
-# Production-ready .dockerignore for a Next.js (Vercel-style) app
-
-# Keeps Docker builds fast, lean, and free of development files.
-
-############################################################
-
 # Dependencies (installed inside Docker, never copied)
-
-node_modules/
-.pnpm-store/
+node_modules
+.pnpm-store
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
-lerna-debug.log\*
+lerna-debug.log*
 
-# Next.js build outputs (always generated during `next build`)
+# Next.js build outputs
+.next
+out
+dist
+build
+.vercel
 
-.next/
-out/
-dist/
-build/
-.vercel/
-
-# Tests and testing output (not needed in production images)
-
-coverage/
-.nyc*output/
-**tests**/
-**mocks**/
-jest/
-cypress/
-cypress/screenshots/
-cypress/videos/
-playwright-report/
-test-results/
-.vitest/
+# Tests and coverage
+coverage
+.nyc_output
+**/__tests__
+**/__mocks__
+jest
+cypress
+cypress/screenshots
+cypress/videos
+playwright-report
+test-results
+.vitest
 vitest.config.*
-jest.config._
-cypress.config._
-playwright.config.\_
-_.test._
-_.spec._
+jest.config.*
+cypress.config.*
+playwright.config.*
+**/*.test.*
+**/*.spec.*
 
 # Local development and editor files
-
-.git/
+.git
 .gitignore
 .gitattributes
-.vscode/
-.idea/
-_.swp
-_.swo
-_~
-_.log
+.vscode
+.idea
+**/*.swp
+**/*.swo
+**/*~
+**/*.log
 
-# Environment variables - keep credentials out of the build context.
-
-# Anything left in the context is loaded by `next build` and copied into
-
-# `.next/standalone`, so it ships inside the runner image. `.env.production` is
-
-# deliberately not listed: use it for non-secret build-time config, and pass
-
-# real secrets at run time with `docker run -e`. See the "Environment Variables"
-
-# section of README.md.
-
+# Environment variables and secrets - never copy into the build context
 .env
-.env\*.local
-.env.development
-.env.test
-.env.production.local
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!.env.*.example
+.secrets
+.secret
+.private
+**/*.secret
+**/*.secrets
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa
+id_rsa.*
+id_dsa
+id_ecdsa
+id_ed25519
+.npmrc
+.pypirc
+.netrc
+.htpasswd
+cookies.txt
+storageState*.json
+*.token
+*.session
 
-# Docker configuration files (not needed inside build context)
+# Local database/data files
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+dump.sql
+*.sql
+my.cnf
 
+# Docker, CI, docs, and tooling files not needed in the image
 Dockerfile*
 .dockerignore
 compose.yaml
 compose.yml
 docker-compose*.yaml
-docker-compose\*.yml
-
-# Documentation
-
-\*.md
-docs/
-
-# CI/CD configuration files
-
-.github/
+docker-compose*.yml
+.github
 .gitlab-ci.yml
 .travis.yml
-.circleci/
+.circleci
 Jenkinsfile
-
-# Cache directories and temporary data
-
-.cache/
-.parcel-cache/
-.eslintcache
-.stylelintcache
-.swc/
-.turbo/
-.tmp/
-.temp/
-
-# TypeScript build metadata
-
-\*.tsbuildinfo
-
-# Sensitive or unnecessary configuration files
-
-_.pem
+docs
+*.md
+AGENTS.md
+.agents
+**/*.tsbuildinfo
 .editorconfig
-.prettierrc_
-prettier.config._
-.eslintrc_
-eslint.config._
-.stylelintrc_
-stylelint.config._
-.babelrc_
-_.iml
-_.ipr
-\*.iws
-
-# OS-specific junk
-
-.DS*Store
-.*\*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
-Thumbs.db
-Desktop.ini
-
-# AI/ML tool metadata and configs
-
-.cursor/
+.prettierrc*
+prettier.config.*
+.eslintrc*
+eslint.config.*
+.stylelintrc*
+stylelint.config.*
+.babelrc*
+.cursor
 .cursorrules
-.copilot/
+.copilot
 .copilotignore
-.github/copilot/
-.gemini/
-.anthropic/
+.gemini
+.anthropic
 .kiro
 .claude
-AGENTS.md
-.agents/
-
-# AI-generated temp files
-
-_.aider_
-_.copilot_
-_.chatgpt_
-_.claude_
-_.gemini_
-_.openai_
-_.anthropic_
+**/*.aider*
+**/*.copilot*
+**/*.chatgpt*
+**/*.claude*
+**/*.gemini*
+**/*.openai*
+**/*.anthropic*

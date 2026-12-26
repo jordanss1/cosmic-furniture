@@ -8,18 +8,17 @@ export type CartItem = {
   max?: number;
 };
 
-export type RemoveItemInput = {
-  id: string;
-  name: string;
-};
-
 export type CartContextType = {
   isCartOpen: boolean;
   toggleCart: () => void;
   closeCart: () => void;
   items: CartItem[];
-  removeItem: (item: RemoveItemInput) => Promise<void>;
+  removeItem: (itemId: string) => void;
   updateQuantity: (itemId: string, quantity: number) => void;
+  addToCart: (
+    cartItem: Omit<CartItem, "quantity">,
+    quantity: number,
+  ) => Promise<void>;
   clearCart: () => void;
 };
 

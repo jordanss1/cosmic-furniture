@@ -1,9 +1,9 @@
 import { getProductsByNames } from "@/lib/db/queries/product";
 import DreammaxPromoClient from "./DreammaxPromoClient";
-import { connection } from "next/server";
+import { deferDatabaseToRequest } from "@/lib/db/defer";
 
 const DreammaxPromo = async () => {
-  await connection();
+  await deferDatabaseToRequest();
   const product = await getProductsByNames(["celestia dreammax"]);
 
   return <DreammaxPromoClient slug={product[0].slug} />;
