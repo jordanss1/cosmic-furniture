@@ -1,23 +1,16 @@
 import "server-only";
-import { connection } from "next/server";
+import { io } from "next/cache";
 
-const requiredDatabaseEnv = [
-  "DB_HOST",
-  "DB_USERNAME",
-  "DB_PASS",
-  "DB_NAME",
-] as const;
-
-export const hasDatabaseConfig = () =>
-  requiredDatabaseEnv.every((key) => Boolean(process.env[key]));
+export const isDatabasePrerenderEnabled = () =>
+  process.env.DB_PRERENDER === "true";
 
 /**
- * Keep CI builds without database credentials from running cached queries
- * during prerendering. When credentials are available, allow the cached query
- * to participate in static prerendering / ISR instead.
+ * When DB_PRERENDER is not explicitly enabled, keep database-backed content
+ * out of build-time prerendering. During requests, io() resolves immediately
+ * and the cached database queries run normally.
  */
 export const deferDatabaseToRequest = async () => {
-  if (!hasDatabaseConfig()) {
-    await connection();
+  if (!isDatabasePrerenderEnabled()) {
+    await io();
   }
 };
