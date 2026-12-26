@@ -14,8 +14,15 @@ const getDatabaseConfig = () => {
     }
   }
 
+  const port = Number(process.env.DB_PORT ?? "3306");
+
+  if (!Number.isInteger(port) || port <= 0 || port > 65535) {
+    throw new Error("Invalid DB_PORT environment variable");
+  }
+
   return {
     host: process.env.DB_HOST!,
+    port,
     user: process.env.DB_USERNAME!,
     password: process.env.DB_PASS!,
     database: process.env.DB_NAME!,
