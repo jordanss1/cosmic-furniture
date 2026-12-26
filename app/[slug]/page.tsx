@@ -6,9 +6,13 @@ import ErrorPage from "@/components/layout/ErrorPage";
 import ProductFallback from "@/components/pdp/ProductFallback";
 import ProductPage from "@/components/pdp/ProductPage";
 import PageFallback from "@/components/layout/PageFallback";
+import { hasDatabaseConfig } from "@/lib/db/defer";
 import { getPageBySlug } from "@/lib/db/queries/page";
-import { getCategoryPageBySlug } from "@/lib/db/queries/category";
-import { getProductBySlug } from "@/lib/db/queries/product";
+import {
+  getCategories,
+  getCategoryPageBySlug,
+} from "@/lib/db/queries/category";
+import { getProductBySlug, getSitemapProducts } from "@/lib/db/queries/product";
 import { capitalize, capitalizeWords } from "@/lib/utils";
 import type {
   CategoryPageBySlugReturn,
@@ -17,6 +21,38 @@ import type {
 import type { Metadata } from "next";
 
 type Props = PageProps<"/[slug]">;
+
+const STATIC_PARAMS_PLACEHOLDER = "__static-params-placeholder__";
+
+const normalizeSlug = (slug: string) => slug.replace(/^\/+|\/+$/g, "");
+
+export async function generateStaticParams(): Promise<{ slug: string }[]> {
+  const fallbackParams = [{ slug: STATIC_PARAMS_PLACEHOLDER }];
+
+  if (!hasDatabaseConfig()) return fallbackParams;
+
+  try {
+    const [categories, products] = await Promise.all([
+      getCategories(),
+      getSitemapProducts(),
+    ]);
+
+    const slugs = new Set<string>();
+
+    for (const { slug } of [...categories, ...products]) {
+      const normalizedSlug = normalizeSlug(slug);
+
+      if (normalizedSlug) slugs.add(normalizedSlug);
+    }
+
+    return slugs.size > 0
+      ? Array.from(slugs, (slug) => ({ slug }))
+      : fallbackParams;
+  } catch (error) {
+    console.error("Failed to generate static params", error);
+    return fallbackParams;
+  }
+}
 
 type SharedMetadataOptions = {
   metaTitle: string;
@@ -134,6 +170,8 @@ const buildProductMetadata = (product: ProductPageBySlugReturn): Metadata => {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
 
+  if (slug === STATIC_PARAMS_PLACEHOLDER) return {};
+
   try {
     const page = await getPageBySlug(slug);
 
@@ -174,6 +212,9 @@ const ProductContent = async ({ slug }: { slug: string }) => {
 
 const PageContent = async ({ params, searchParams }: Props) => {
   const { slug } = await params;
+
+  if (slug === STATIC_PARAMS_PLACEHOLDER) notFound();
+
   let category:
     Awaited<ReturnType<typeof getCategoryPageBySlug>>[number] | undefined;
 

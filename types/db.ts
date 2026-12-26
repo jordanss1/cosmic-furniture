@@ -86,4 +86,4 @@ export type PriceFacet = {
 
 export type FacetAndSortObj = ModelFacet &
   FeatureFacet &
-  PriceFacet & { sort?: Pick<SortOption, "value"> };
+  PriceFacet & { sort?: Pick<SortOption, "value">; page?: number | undefined };

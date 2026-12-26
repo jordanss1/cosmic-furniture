@@ -110,7 +110,7 @@ const DreammaxPromoBg = ({ hovered, activeLayer }: DreammaxPromoBgProps) => {
       aria-hidden="true"
       className="full-bleed-bg pointer-events-none overflow-hidden [content-visibility:auto]"
     >
-      <Image fill src={src} alt="" className="object-cover" />
+      <Image fill sizes="100vw" src={src} alt="" className="object-cover" />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-20 bg-linear-to-b from-black/0 from-60% via-[#09CAE5]/15 via-80% to-black/10"

@@ -11,6 +11,7 @@ import type { PDPProductBenefit } from "./pdp";
 import { PDPPromo } from "./promo";
 
 export type Product = {
+  id: number;
   name: string;
   slug: string;
   model: ProductModelObject;

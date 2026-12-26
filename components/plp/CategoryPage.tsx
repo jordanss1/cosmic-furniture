@@ -6,6 +6,12 @@ import ErrorPage from "@/components/layout/ErrorPage";
 import { CategoryPageBySlugReturn, FacetAndSortObj } from "@/types/db";
 import { capitalize } from "@/lib/utils";
 import {
+  MAX_CATEGORY_FILTER_VALUES,
+  MAX_CATEGORY_PAGE,
+  MAX_CATEGORY_PRICE,
+  sanitizeCategoryIds,
+} from "@/lib/plp-limits";
+import {
   getCategoryFacets,
   getCategoryProducts,
 } from "@/lib/db/queries/product";
@@ -25,13 +31,9 @@ const parseIdParam = (param: string | string[] | undefined) => {
     ? param.flatMap((value) => value.split(","))
     : param.split(",");
 
-  return [
-    ...new Set(
-      values
-        .map((value) => Number(value))
-        .filter((value) => Number.isInteger(value)),
-    ),
-  ];
+  return sanitizeCategoryIds([
+    ...new Set(values.slice(0, MAX_CATEGORY_FILTER_VALUES * 2).map(Number)),
+  ]);
 };
 
 const parseNumberParam = (param: string | string[] | undefined) => {
@@ -39,7 +41,19 @@ const parseNumberParam = (param: string | string[] | undefined) => {
 
   const value = Number(param);
 
-  return Number.isFinite(value) ? value : null;
+  if (!Number.isFinite(value)) return null;
+
+  return Math.min(Math.max(value, 0), MAX_CATEGORY_PRICE);
+};
+
+const parsePageParam = (param: string | string[] | undefined) => {
+  if (typeof param !== "string" || param.trim() === "") return 1;
+
+  const page = Number(param);
+
+  return Number.isInteger(page) && page > 0
+    ? Math.min(page, MAX_CATEGORY_PAGE)
+    : 1;
 };
 
 const getSelectedFilters = (
@@ -72,6 +86,8 @@ const getSelectedFilters = (
     };
   }
 
+  selectedFilters.page = parsePageParam(searchParams.p);
+
   return selectedFilters;
 };
 
@@ -81,12 +97,11 @@ const CategoryPage = async ({
   searchParams,
 }: CategoryPageProps) => {
   const { name, description, id } = category;
-  let facets: Awaited<ReturnType<typeof getCategoryFacets>>;
-  let products: Awaited<ReturnType<typeof getCategoryProducts>>;
+  let productsResult: Awaited<ReturnType<typeof getCategoryProducts>>;
 
   const params = await searchParams;
   const parsedFilters = getSelectedFilters(params);
-  facets = await getCategoryFacets(id, parsedFilters);
+  const facets = await getCategoryFacets(id, parsedFilters);
   const priceFacet = facets.find((facet) => facet.type === "range");
   const selectedFilters = { ...parsedFilters };
 
@@ -109,7 +124,7 @@ const CategoryPage = async ({
   }
 
   try {
-    products = await getCategoryProducts(id, selectedFilters);
+    productsResult = await getCategoryProducts(id, selectedFilters);
   } catch (error) {
     console.error("Failed to load category products", error);
 
@@ -121,6 +136,8 @@ const CategoryPage = async ({
       />
     );
   }
+
+  const { products, hasMore } = productsResult;
 
   const sortOptions: Sort = [
     {
@@ -153,6 +170,8 @@ const CategoryPage = async ({
           heading={capitalize(name)}
           description={description}
           products={products}
+          hasMoreProducts={hasMore}
+          page={selectedFilters.page ?? 1}
           breadCrumbs={breadCrumbs}
           facets={facets}
           sort={sortOptions}

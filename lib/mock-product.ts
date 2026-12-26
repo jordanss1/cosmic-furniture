@@ -38,6 +38,7 @@ const starthroneProductImages: ProductImages = {
 };
 
 export const mockProduct: Product = {
+  id: 1,
   name: "StarThrone Elite",
   slug: "/starthrone-elite",
   model: { id: 1, name: "starthrone", label: "StarThrone" },

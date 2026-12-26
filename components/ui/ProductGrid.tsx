@@ -39,6 +39,7 @@ const ProductGrid = ({ products, className }: ProductGridProps) => {
           className="max-w-140"
           key={product.slug + i}
           product={product}
+          priority={i < 3}
         />
       ))}
     </div>

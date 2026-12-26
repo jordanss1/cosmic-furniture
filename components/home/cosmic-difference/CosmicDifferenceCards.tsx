@@ -163,7 +163,13 @@ const CosmicDifferenceCards = ({
           />
           <div className="absolute inset-0 overflow-hidden rounded-[inherit]">
             <div className="relative z-20 h-full w-full bg-linear-to-l from-[#66666600] from-40% to-black/50 to-70%" />
-            <Image fill className="z-10 object-cover" src={cardSrcUrl} alt="" />
+            <Image
+              fill
+              sizes="(min-width: 1280px) 900px, 100vw"
+              className="z-10 object-cover"
+              src={cardSrcUrl}
+              alt=""
+            />
           </div>
         </CardShell>
       ),

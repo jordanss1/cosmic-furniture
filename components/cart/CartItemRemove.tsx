@@ -22,9 +22,7 @@ const CartItemRemove = ({
   const [isPending, startTransition] = useTransition();
 
   const handleRemove = () => {
-    startTransition(async () => {
-      await removeItem({ id: itemId, name: itemName });
-    });
+    removeItem(itemId);
   };
 
   return (

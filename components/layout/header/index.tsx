@@ -4,7 +4,6 @@ import HeaderClient from "./HeaderClient";
 import HeaderLogo from "./HeaderLogo";
 import MenuButton from "./MenuButton";
 import Menu from "./Menu";
-import MenuSkeleton from "./MenuSkeleton";
 import { Suspense } from "react";
 import NavLinks from "./NavLinks";
 import NavLinksSkeleton from "./NavLinksSkeleton";
@@ -14,7 +13,7 @@ const Header = () => {
     <header className="fixed top-0 left-0 z-150 w-full">
       <HeaderClient
         menu={
-          <Suspense fallback={<MenuSkeleton />}>
+          <Suspense>
             <Menu />
           </Suspense>
         }

@@ -1,9 +1,9 @@
 import { getProductsByNames } from "@/lib/db/queries/product";
 import TopCollectionsClient from "./TopCollectionsClient";
-import { connection } from "next/server";
+import { deferDatabaseToRequest } from "@/lib/db/defer";
 
 const TopCollections = async () => {
-  await connection();
+  await deferDatabaseToRequest();
   const products = await getProductsByNames([
     "StarThrone Nova",
     "Celestia Float",

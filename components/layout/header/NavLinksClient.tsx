@@ -3,7 +3,7 @@
 import AppLink from "@/components/ui/AppLink";
 import Icon from "@/components/ui/icon";
 import { useTransform } from "motion/react";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import * as motion from "motion/react-client";
 import { useHeader } from "../../context/HeaderContext";
 import { useMenu } from "../../context/MenuProvider";
@@ -19,14 +19,16 @@ type NavLinksClientProps = {
   navLinks: NavLinksReturn;
 };
 
+const emptySubscribe = () => () => {};
+
 const NavLinksClient = ({ navLinks }: NavLinksClientProps) => {
   const { textScale, iconScale } = useHeader();
   const { isMenuOpen, openMenu, closeMenu } = useMenu();
-  const [isHydrated, setIsHydrated] = useState(false);
-
-  useEffect(() => {
-    setIsHydrated(true);
-  }, []);
+  const isHydrated = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
 
   const iconCounterScale = useTransform<number, number>(
     [iconScale, textScale],
@@ -63,6 +65,7 @@ const NavLinksClient = ({ navLinks }: NavLinksClientProps) => {
             transition={navLinkColorTransition}
             className="link flex items-end group-focus-visible:text-cosmic-blue-1"
             href="/all-furniture"
+            prefetch={true}
             onPointerEnter={openMenu}
             onFocus={openMenu}
             onClick={closeMenu}
@@ -89,6 +92,7 @@ const NavLinksClient = ({ navLinks }: NavLinksClientProps) => {
             <AppLink
               className="link"
               href={formatHref(slug)}
+              prefetch={true}
               onClick={closeMenu}
             >
               <motion.span

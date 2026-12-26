@@ -28,6 +28,7 @@ export type PDPProductBenefit = {
 
 export type PDPProduct = Pick<
   Product,
+  | "id"
   | "name"
   | "slug"
   | "model"

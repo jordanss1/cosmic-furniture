@@ -20,6 +20,7 @@ const ProductPage = async ({ product }: ProductPageProps) => {
     similarProducts = await getSimilarProducts(
       product.model.id,
       category?.id ?? null,
+      product.id,
     );
   } catch (error) {
     console.error("Failed to load similar products", error);
@@ -55,7 +56,7 @@ const ProductPage = async ({ product }: ProductPageProps) => {
         <ProductDisplayPage
           similarProducts={similarProducts}
           breadCrumbs={breadCrumbs}
-          {...product}
+          product={product}
         />
       </main>
     </div>

@@ -8,24 +8,32 @@ import ProductPromo from "./ProductPromo";
 import BenefitSlide from "../ui/BenefitSlide";
 import ProductCarouselClient from "../ui/ProductCarouselClient";
 
-type ProductDisplayPageProps = PDPProduct & {
+type ProductDisplayPageProps = {
+  product: PDPProduct;
   breadCrumbs: BreadcrumbItem[];
   similarProducts: PLPProduct[];
 };
 
 const ProductDisplayPage = ({
-  name,
-  eyebrow,
-  longDescription,
-  price,
-  benefits,
-  images,
-  videos,
+  product,
   breadCrumbs,
-  badges,
-  promo,
+
   similarProducts,
 }: ProductDisplayPageProps) => {
+  const {
+    name,
+    eyebrow,
+    longDescription,
+    price,
+    videos,
+    images,
+    badges,
+    promo,
+    benefits,
+    id,
+    slug,
+  } = product;
+
   return (
     <div className="relative flex w-full min-w-0 flex-col">
       <section className="relative flex h-full flex-col gap-6 pb-32">
@@ -36,11 +44,14 @@ const ProductDisplayPage = ({
         <div className="z-20 flex flex-col gap-10 lg:flex-row lg:gap-6">
           <ProductGallery images={images} videos={videos} name={name} />
           <ProductDetails
+            id={id}
+            image={images[0].wide}
             name={name}
             eyebrow={eyebrow}
             longDescription={longDescription}
             price={price}
             benefits={benefits}
+            slug={slug}
             badges={badges}
           />
         </div>

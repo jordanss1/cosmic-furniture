@@ -40,6 +40,7 @@ const CosmicDifference = () => {
         <Image
           alt=""
           fill
+          sizes="100vw"
           className="z-10 w-full object-cover"
           src={`${process.env.MEDIA_URL}${bgSrc}`}
         />

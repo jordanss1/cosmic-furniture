@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import * as motion from "motion/react-client";
 import { useCart } from "../context/CartProvider";
-import { parsePrice } from "@/lib/price";
+import { calculateOrderTotals, ORDER_NUMBER_STORAGE_KEY } from "@/lib/order";
 import {
   cartCheckoutButtonVariants,
   cartDrawerTransition,
@@ -28,7 +28,6 @@ import { Fragment } from "react/jsx-runtime";
 import { useModalAccessibility } from "@/hooks/useModalAccessibility";
 
 const CHECKOUT_DELAY = 1000;
-const ORDER_NUMBER_STORAGE_KEY = "cosmic-order-number";
 
 const CartDrawerClient = () => {
   const router = useRouter();
@@ -40,13 +39,7 @@ const CartDrawerClient = () => {
     onClose: toggleCart,
   });
 
-  const subtotal = items.reduce(
-    (total, item) => total + parsePrice(item.price) * item.quantity,
-    0,
-  );
-  const shipping = 60;
-  const tax = subtotal * 0.2;
-  const total = subtotal + shipping + tax;
+  const { subtotal, shipping, tax, total } = calculateOrderTotals(items);
 
   useEffect(() => {
     return () => {
@@ -68,10 +61,6 @@ const CartDrawerClient = () => {
       } catch {}
 
       const params = new URLSearchParams({
-        subtotal: String(subtotal),
-        shipping: String(shipping),
-        tax: String(tax),
-        total: String(total),
         items: JSON.stringify(items),
       });
 

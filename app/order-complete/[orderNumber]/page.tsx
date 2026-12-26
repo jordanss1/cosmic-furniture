@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { z } from "zod";
 import OrderCompleteClient from "@/components/order/OrderCompleteClient";
+import { calculateOrderTotals, ORDER_NUMBER_PATTERN } from "@/lib/order";
 import type { CartItem } from "@/types/cart";
-import type { OrderTotals } from "@/types/order";
 
 export const instant = false;
 
@@ -20,37 +21,87 @@ type OrderCompletePageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-const toNumber = (value: string | string[] | undefined) => {
-  const raw = Array.isArray(value) ? value[0] : value;
-  if (!raw) return null;
+const MAX_ORDER_ITEMS = 50;
+const MAX_ORDER_ITEMS_JSON_LENGTH = 50_000;
+const MAX_ORDER_ITEM_PRICE = 1_000_000;
 
-  const parsed = Number(raw);
-  return Number.isFinite(parsed) ? parsed : null;
-};
+const cartItemSchema = z.object({
+  id: z.string().trim().min(1).max(100),
+  name: z.string().trim().min(1).max(250),
+  price: z
+    .string()
+    .trim()
+    .max(20)
+    .refine((value) => {
+      if (!/^\d{1,7}(?:\.\d{1,2})?$/.test(value)) return false;
+
+      const parsed = Number(value);
+
+      return Number.isFinite(parsed) && parsed <= MAX_ORDER_ITEM_PRICE;
+    }, "Invalid price"),
+  quantity: z.number().int().min(1).max(999),
+  image: z
+    .string()
+    .trim()
+    .max(500)
+    .refine(
+      (value) =>
+        value === "" ||
+        (value.startsWith("/") &&
+          !value.includes("..") &&
+          !value.includes("://")),
+      "Invalid image path",
+    ),
+  href: z
+    .string()
+    .trim()
+    .max(2048)
+    .refine(
+      (value) =>
+        value === "" || value.startsWith("/") || /^https?:\/\//.test(value),
+      "Invalid link",
+    ),
+  max: z.number().int().min(1).max(999).optional(),
+});
 
 const parseCartItems = (value: string | string[] | undefined): CartItem[] => {
   const raw = Array.isArray(value) ? value[0] : value;
-  if (!raw) return [];
+  if (!raw || raw.length > MAX_ORDER_ITEMS_JSON_LENGTH) return [];
+
+  let parsed: unknown;
 
   try {
-    const parsed = JSON.parse(raw);
-
-    if (!Array.isArray(parsed)) return [];
-
-    return parsed.filter(
-      (item): item is CartItem =>
-        typeof item === "object" &&
-        item !== null &&
-        typeof item.id === "string" &&
-        typeof item.name === "string" &&
-        typeof item.price === "string" &&
-        typeof item.quantity === "number" &&
-        typeof item.image === "string" &&
-        typeof item.href === "string",
-    );
+    parsed = JSON.parse(raw);
   } catch {
     return [];
   }
+
+  if (
+    !Array.isArray(parsed) ||
+    parsed.length === 0 ||
+    parsed.length > MAX_ORDER_ITEMS
+  ) {
+    return [];
+  }
+
+  const items: CartItem[] = [];
+
+  for (const entry of parsed) {
+    const result = cartItemSchema.safeParse(entry);
+
+    if (!result.success) return [];
+
+    const { max, ...item } = result.data;
+    const normalizedItem: CartItem = {
+      ...item,
+      price: String(Number(item.price)),
+      ...(max !== undefined ? { max } : {}),
+    };
+
+    items.push(normalizedItem);
+  }
+
+  return items;
 };
 
 export default async function OrderCompletePage({
@@ -59,21 +110,20 @@ export default async function OrderCompletePage({
 }: OrderCompletePageProps) {
   const [{ orderNumber }, query] = await Promise.all([params, searchParams]);
 
-  const subtotal = toNumber(query.subtotal);
-  const shipping = toNumber(query.shipping);
-  const tax = toNumber(query.tax);
-  const total = toNumber(query.total);
-
-  const totals: OrderTotals | null =
-    subtotal !== null && shipping !== null && tax !== null && total !== null
-      ? { subtotal, shipping, tax, total }
+  const safeOrderNumber = ORDER_NUMBER_PATTERN.test(orderNumber)
+    ? orderNumber
+    : null;
+  const queryItems = parseCartItems(query.items);
+  const totals =
+    safeOrderNumber && queryItems.length > 0
+      ? calculateOrderTotals(queryItems)
       : null;
 
   return (
     <OrderCompleteClient
-      orderNumber={orderNumber}
+      orderNumber={safeOrderNumber}
       totals={totals}
-      queryItems={parseCartItems(query.items)}
+      queryItems={totals ? queryItems : []}
     />
   );
 }

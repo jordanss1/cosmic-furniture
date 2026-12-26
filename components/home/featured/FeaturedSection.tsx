@@ -3,6 +3,10 @@ import TopCollections from "./TopCollections";
 import { Suspense } from "react";
 import ProductCarousel from "@/components/ui/ProductCarousel";
 import { getBestSellingProducts } from "@/lib/db/queries/product";
+import {
+  ProductCarouselSkeleton,
+  TopCollectionsSkeleton,
+} from "./FeaturedSkeletons";
 
 const FeaturedSection = () => {
   return (
@@ -25,12 +29,14 @@ const FeaturedSection = () => {
         />
         <div className="z-10 w-full">
           <ScrollRevealItem delay={0.1}>
-            <Suspense>
+            <Suspense fallback={<TopCollectionsSkeleton />}>
               <TopCollections />
             </Suspense>
           </ScrollRevealItem>
           <ScrollRevealItem delay={0.2} className="mt-32">
-            <Suspense>
+            <Suspense
+              fallback={<ProductCarouselSkeleton title="Bestsellers" />}
+            >
               <ProductCarousel
                 title="Bestsellers"
                 getProducts={getBestSellingProducts}

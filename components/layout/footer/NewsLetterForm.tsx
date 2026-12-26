@@ -37,6 +37,8 @@ const NewsLetterForm = () => {
         id="email"
         type="email"
         required
+        maxLength={320}
+        autoComplete="email"
         placeholder="Email"
         disabled={success}
         showButton={!success}

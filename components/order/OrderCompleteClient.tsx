@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import HeaderSpacer from "@/components/layout/header/HeaderSpacer";
 import Button from "@/components/ui/Button";
@@ -8,6 +8,7 @@ import Icon from "@/components/ui/icon";
 import Separator from "@/components/ui/Separator";
 import { useCart } from "@/components/context/CartProvider";
 import CartItem from "@/components/cart/CartItem";
+import { ORDER_NUMBER_STORAGE_KEY } from "@/lib/order";
 import type { CartItem as CartItemType } from "@/types/cart";
 import type { OrderTotals } from "@/types/order";
 import {
@@ -22,7 +23,8 @@ type OrderCompleteClientProps = {
   queryItems: CartItemType[];
 };
 
-const ORDER_NUMBER_STORAGE_KEY = "cosmic-order-number";
+const subscribeToSessionStorage = () => () => {};
+const getServerAuthorizationSnapshot = () => false;
 
 const OrderCompleteClient = ({
   orderNumber,
@@ -31,11 +33,23 @@ const OrderCompleteClient = ({
 }: OrderCompleteClientProps) => {
   const router = useRouter();
   const { items, clearCart } = useCart();
-  const [status, setStatus] = useState<"loading" | "ready" | "invalid">(
-    "loading",
-  );
-  const [orderItems, setOrderItems] = useState<CartItemType[]>([]);
   const initialContextItems = useRef(items);
+  const getAuthorizationSnapshot = useCallback(() => {
+    if (!orderNumber) return false;
+
+    try {
+      return (
+        window.sessionStorage.getItem(ORDER_NUMBER_STORAGE_KEY) === orderNumber
+      );
+    } catch {
+      return false;
+    }
+  }, [orderNumber]);
+  const isAuthorized = useSyncExternalStore(
+    subscribeToSessionStorage,
+    getAuthorizationSnapshot,
+    getServerAuthorizationSnapshot,
+  );
 
   useEffect(() => {
     let authorized = false;
@@ -49,8 +63,6 @@ const OrderCompleteClient = ({
     }
 
     if (!authorized || !orderNumber || !totals) {
-      setStatus("invalid");
-
       if (window.history.length > 1) {
         router.back();
       } else {
@@ -60,19 +72,15 @@ const OrderCompleteClient = ({
       return;
     }
 
-    const contextItems = initialContextItems.current;
-    setOrderItems(contextItems.length > 0 ? contextItems : queryItems);
-    setStatus("ready");
-
-    if (contextItems.length > 0) {
+    if (initialContextItems.current.length > 0) {
       clearCart();
     }
-  }, [orderNumber, router, totals, queryItems, clearCart]);
+  }, [orderNumber, router, totals, clearCart]);
 
-  if (status !== "ready" || !orderNumber || !totals) {
+  if (!isAuthorized || !orderNumber || !totals) {
     return (
       <main
-        aria-busy={status === "loading"}
+        aria-busy="true"
         className="flex min-h-svh flex-1 items-center justify-center bg-black font-sans text-cosmic-white-1"
       />
     );
@@ -148,7 +156,7 @@ const OrderCompleteClient = ({
                 <h3 className="body font-semibold">Shipping is underway</h3>
                 <p className="body text-cosmic-white-2">
                   Your pieces are being prepared for instantaneous interstellar
-                  dispatch. We'll send tracking details as soon as they leave
+                  dispatch. We’ll send tracking details as soon as they leave
                   our orbital warehouse, typically within 1 hour.
                 </p>
                 <p className="body mt-2 text-cosmic-white-2">
@@ -165,7 +173,7 @@ const OrderCompleteClient = ({
               aria-label="Order lines"
               className="flex flex-col divide-y divide-white/10"
             >
-              {orderItems.map((item) => (
+              {queryItems.map((item) => (
                 <CartItem key={item.id} item={item} readOnly />
               ))}
             </ul>

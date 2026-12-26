@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { connection } from "next/server";
+import { deferDatabaseToRequest } from "@/lib/db/defer";
 import { getCategories } from "@/lib/db/queries/category";
 import { getSitemapProducts } from "@/lib/db/queries/product";
 
@@ -7,7 +7,7 @@ const getSiteUrl = () =>
   (process.env.SITE_URL || "http://localhost:3000").replace(/\/$/, "");
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  await connection();
+  await deferDatabaseToRequest();
 
   const siteUrl = getSiteUrl();
 
