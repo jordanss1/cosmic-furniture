@@ -1,44 +1,72 @@
 # Cosmic Furniture
 
-A Next.js, ecommerce, furniture application with MySQL and Docker Compose.
+An ecommerce furniture site built with Next.js 16, MySQL, Drizzle ORM and Tailwind CSS. The project includes a ready-to-run Docker Compose setup, but you can also point it at your own MySQL database and media server.
 
 ## Requirements
 
-For local development:
-
 - Node.js 22+
 - npm
-- Docker Engine
-- Docker Compose
+- MySQL
+- Docker and Docker Compose (optional, for local containers)
 
-## Environment variables
+## Setup
 
-The MySQL container requires the following environment variables.
+Install dependencies:
 
-Create a `.env` file in the project root, alongside `compose.yml`:
-
-```env
-DB_PASS=your_database_password
-DB_ROOT_PASS=your_mysql_root_password
-DB_USERNAME=your_database_username
-DB_NAME=your_database_name
+```bash
+npm install
 ```
 
-| Variable       | Description                                |
-| -------------- | ------------------------------------------ |
-| `DB_PASS`      | Password for the application database user |
-| `DB_ROOT_PASS` | MySQL root password                        |
-| `DB_USERNAME`  | Username for the application database user |
-| `DB_NAME`      | Name for the database                      |
+Copy the example environment file and update it with your own values:
 
-## Run the application using Docker
+```bash
+cp .env.example .env
+```
 
-To run the application and MySQL together using Docker Compose:
+You’ll need:
+
+| Variable                       | What it’s for                                                     |
+| ------------------------------ | ----------------------------------------------------------------- |
+| `SITE_URL`                     | Public URL of the site, used for metadata and sitemap links       |
+| `MEDIA_URL`                    | Server-side URL for the media server that hosts images and videos |
+| `NEXT_PUBLIC_MEDIA_URL`        | Browser-side URL for images                                       |
+| `NEXT_PUBLIC_MEDIA_PUBLIC_URL` | Browser-side URL for videos and public media                      |
+| `DB_HOST`                      | Your MySQL hostname                                               |
+| `DB_PORT`                      | MySQL port, usually `3306`                                        |
+| `DB_USERNAME`                  | MySQL username                                                    |
+| `DB_PASS`                      | MySQL password                                                    |
+| `DB_NAME`                      | MySQL database name                                               |
+
+The app expects a MySQL database with the expected tables already present. If you’re using your own existing database, just point the `DB_*` variables at it. For fresh setups, you can import your schema/seed SQL or use Drizzle with `MIGRATION_DATABASE_URL`.
+
+The example values in `.env.example` are placeholders only. The media URLs must be reachable by both the Next.js server and the browser for images and videos to load.
+
+## Run locally
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+## Run with Docker Compose
+
+After filling in `.env`:
 
 ```bash
 docker compose up --watch
 ```
 
-This builds and starts the services defined in `compose.yml`.
+This starts the Next.js app, a MySQL container and a media container. If you already have your own MySQL server, point the `DB_*` variables at it instead.
 
-Your MySQL data should persist in the configured Docker volume when containers are stopped or removed.
+## Build and deploy notes
+
+```bash
+npm run build
+npm start
+```
+
+## Scripts
+
+- `npm run dev` — start the development server
+- `npm run build` — create a production build
