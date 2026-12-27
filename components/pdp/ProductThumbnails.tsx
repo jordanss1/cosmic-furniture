@@ -56,14 +56,9 @@ const Thumbnail = ({ item, index, isSelected, onSelect }: ThumbnailProps) => {
         />
       ) : (
         <>
-          <video
-            className="pointer-events-none aspect-73/54 h-auto w-24 rounded-md bg-black object-cover"
-            src={`${process.env.NEXT_PUBLIC_MEDIA_PUBLIC_URL}${item.src}`}
-            muted
-            playsInline
-            preload="metadata"
+          <div
             aria-hidden="true"
-            loop
+            className="pointer-events-none aspect-73/54 h-auto w-24 rounded-md bg-black"
           />
           <span
             aria-hidden="true"
@@ -193,7 +188,13 @@ const MobileThumbnails = ({
         onClick={() => emblaApi?.scrollPrev()}
         className="group pointer-events-auto absolute top-1/2 left-2.5 z-20 size-8 h-full w-1 -translate-x-1/2 -translate-y-1/2 rounded-l-none rounded-r-md bg-white/0 opacity-100 transition-all hover:bg-white/20 disabled:pointer-events-none disabled:opacity-0"
       >
-        <Icon name="chevron-left" strokeWidth={4} size={28} className="icon" />
+        <Icon
+          alt="Previous media"
+          name="chevron-left"
+          strokeWidth={4}
+          size={28}
+          className="icon"
+        />
       </Button>
 
       <Button
@@ -203,7 +204,12 @@ const MobileThumbnails = ({
         onClick={() => emblaApi?.scrollNext()}
         className="absolute top-1/2 right-2.5 z-20 size-8 h-full w-1 translate-x-1/2 -translate-y-1/2 rounded-none rounded-l-md rounded-r-none bg-white/0 transition-colors hover:bg-white/20 disabled:pointer-events-none disabled:opacity-0"
       >
-        <Icon name="chevron-right" size={28} className="icon" />
+        <Icon
+          alt="Next media"
+          name="chevron-right"
+          size={28}
+          className="icon"
+        />
       </Button>
     </div>
   );

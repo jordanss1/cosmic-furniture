@@ -85,12 +85,16 @@ const Button = (props: ButtonProps) => {
       prefetch?: boolean;
     };
 
+    const resolvedTabIndex = (linkProps.tabIndex ?? null) as unknown as
+      number | undefined;
+
     return (
       <MotionLink
         href={href}
         prefetch={prefetch}
         className={classes}
         {...linkProps}
+        tabIndex={resolvedTabIndex}
       >
         {children}
         {border}
@@ -99,9 +103,16 @@ const Button = (props: ButtonProps) => {
   }
 
   const { type = "button", ...buttonProps } = rest as HTMLMotionProps<"button">;
+  const resolvedTabIndex = (buttonProps.tabIndex ?? null) as unknown as
+    number | undefined;
 
   return (
-    <motion.button type={type} className={classes} {...buttonProps}>
+    <motion.button
+      type={type}
+      className={classes}
+      {...buttonProps}
+      tabIndex={resolvedTabIndex}
+    >
       {children}
       {border}
     </motion.button>

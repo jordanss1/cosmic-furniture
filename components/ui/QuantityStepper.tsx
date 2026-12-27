@@ -59,7 +59,7 @@ export default function QuantityStepper({
           "cursor-pointer text-cosmic-white-1 transition-colors duration-300 ease-out disabled:cursor-auto disabled:text-white/20"
         }
       >
-        <Icon name="minus" size={12} />
+        <Icon alt="Decrease quantity" name="minus" size={12} />
       </button>
 
       <AnimatePresence mode="popLayout">
@@ -90,7 +90,7 @@ export default function QuantityStepper({
         disabled={busy || atMax}
         aria-label={increaseLabel}
       >
-        <Icon name="plus" size={12} />
+        <Icon alt="Increase quantity" name="plus" size={12} />
       </button>
     </div>
   );

@@ -70,6 +70,9 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    inlineCss: true,
+  },
   turbopack: {
     rules: {
       "*.css": {
@@ -79,6 +82,7 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
+    minimumCacheTTL: 31536000,
     dangerouslyAllowLocalIP: process.env.NODE_ENV === "development",
     remotePatterns: [
       {

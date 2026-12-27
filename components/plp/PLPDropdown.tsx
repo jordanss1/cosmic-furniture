@@ -105,7 +105,7 @@ const PLPDropdown = ({
             "transition-colors duration-200",
             isModal
               ? "font-sans text-xl font-medium text-cosmic-white-1 group-hover:text-cosmic-blue-1"
-              : "facet-font group-hover:text-cosmic-blue-2",
+              : "facet-font group-hover:text-cosmic-blue-3",
           )}
         >
           {label}
@@ -118,7 +118,7 @@ const PLPDropdown = ({
             "transition-all duration-200",
             isModal
               ? "text-cosmic-white-1 group-hover:text-cosmic-blue-1"
-              : "text-sm text-cosmic-black-1 group-hover:text-cosmic-blue-2 sm:text-[16px]",
+              : "text-sm text-cosmic-black-1 group-hover:text-cosmic-blue-3 sm:text-[16px]",
             isOpen && "rotate-180",
           )}
         />
@@ -200,14 +200,15 @@ const PLPOptionRow = ({
           !isModal && "p-3",
           disabled
             ? "cursor-not-allowed opacity-40"
-            : "cursor-pointer hover:bg-cosmic-blue-1",
+            : isModal
+              ? "cursor-pointer hover:bg-cosmic-blue-3"
+              : "cursor-pointer hover:bg-cosmic-blue-1",
         )}
       >
         <span
           className={cn(
             "facet-font-sm font-normal whitespace-nowrap transition-colors duration-200",
             isModal && "text-cosmic-white-1",
-            !disabled && "group-hover:text-cosmic-white-1",
           )}
         >
           {children}

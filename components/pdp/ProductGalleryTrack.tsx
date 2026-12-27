@@ -128,6 +128,7 @@ const ProductGalleryTrack = ({
             const imageSrc = `${process.env.NEXT_PUBLIC_MEDIA_URL}${
               useTallImage ? item.src.tall : item.src.wide
             }`;
+            const isPriorityImage = priority && itemIndex === 0;
             const isLoaded = Boolean(loadedImages[imageSrc]);
 
             return (
@@ -140,7 +141,7 @@ const ProductGalleryTrack = ({
                     : "aspect-585/777 sm:aspect-777/549 lg:aspect-585/777",
                 )}
               >
-                {!isLoaded && (
+                {!isLoaded && !isPriorityImage && (
                   <div
                     aria-hidden="true"
                     className="absolute inset-0 animate-pulse rounded-md bg-cosmic-white-1/10 motion-reduce:animate-none"
@@ -150,7 +151,7 @@ const ProductGalleryTrack = ({
                   initial={false}
                   className={cn(
                     "h-full w-full rounded-md object-cover transition-opacity duration-300",
-                    isLoaded ? "opacity-100" : "opacity-0",
+                    isPriorityImage || isLoaded ? "opacity-100" : "opacity-0",
                   )}
                   alt={
                     name
@@ -161,7 +162,9 @@ const ProductGalleryTrack = ({
                   width={useTallImage ? 585 : 777}
                   height={useTallImage ? 777 : 585}
                   sizes="(min-width: 1024px) 65vw, 100vw"
-                  priority={priority && itemIndex === 0}
+                  loading={isPriorityImage ? "eager" : "lazy"}
+                  fetchPriority={isPriorityImage ? "high" : "auto"}
+                  preload={isPriorityImage}
                   draggable={false}
                   onLoad={() =>
                     setLoadedImages((current) => ({
@@ -181,15 +184,21 @@ const ProductGalleryTrack = ({
             );
           }
 
+          const isActiveVideo = itemIndex === activeIndex;
+
           return (
             <video
-              key={item.src}
-              src={`${process.env.NEXT_PUBLIC_MEDIA_PUBLIC_URL}${item.src}`}
-              controls
+              key={`${item.src}-${isActiveVideo ? "active" : "inactive"}`}
+              src={
+                isActiveVideo
+                  ? `${process.env.NEXT_PUBLIC_MEDIA_PUBLIC_URL}${item.src}`
+                  : undefined
+              }
+              controls={isActiveVideo}
               playsInline
-              autoPlay
+              autoPlay={isActiveVideo}
               muted
-              preload="metadata"
+              preload={isActiveVideo ? "metadata" : "none"}
               aria-label={name ? `${name} product video` : "Product video"}
               draggable={false}
               onError={() =>

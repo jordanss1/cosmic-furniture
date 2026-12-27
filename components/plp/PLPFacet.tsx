@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import type {
   Facet,
   FeatureFacet,
@@ -161,7 +168,8 @@ const CheckboxFacetOptions = ({
             <span
               className={cn(
                 "eyebrow ml-1.5 font-expletus text-sm transition-colors duration-200 sm:text-[16px]",
-                !isDisabled && "group-hover:text-cosmic-white-2",
+                !isModal && "text-cosmic-black-2",
+                !isDisabled && isModal && "group-hover:text-cosmic-white-2",
               )}
             >
               ({option.count})
@@ -219,6 +227,7 @@ const RangeFacetOptions = ({
   onPendingChange,
 }: RangeFacetOptionsProps) => {
   const { showError } = useError();
+  const rangeId = useId();
   const [isTransitionPending, startTransition] = useTransition();
   const [isDelaying, setIsDelaying] = useState(false);
   const isPending = isDelaying || isTransitionPending;
@@ -361,13 +370,16 @@ const RangeFacetOptions = ({
           }}
         />
 
+        <label htmlFor={`${rangeId}-min`} className="sr-only">
+          Minimum {facet.label}
+        </label>
         <input
+          id={`${rangeId}-min`}
           type="range"
           min={facet.min}
           max={facet.max}
           value={minPrice}
           disabled={isPending}
-          aria-label={`Minimum ${facet.label}`}
           aria-valuetext={formatPrice(minPrice)}
           onFocus={() => startInteraction("min")}
           onBlur={() => {
@@ -383,13 +395,16 @@ const RangeFacetOptions = ({
           style={{ zIndex: minProgress > 50 ? 30 : 20 }}
         />
 
+        <label htmlFor={`${rangeId}-max`} className="sr-only">
+          Maximum {facet.label}
+        </label>
         <input
+          id={`${rangeId}-max`}
           type="range"
           min={facet.min}
           max={facet.max}
           value={maxPrice}
           disabled={isPending}
-          aria-label={`Maximum ${facet.label}`}
           aria-valuetext={formatPrice(maxPrice)}
           onFocus={() => startInteraction("max")}
           onBlur={() => {

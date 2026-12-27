@@ -106,7 +106,7 @@ const CartDrawerClient = () => {
                 aria-label="Close cart"
                 className="rounded-md p-2"
               >
-                <Icon name="x" size={12} className="icon" />
+                <Icon alt="Close cart" name="x" size={12} className="icon" />
               </CircleIcon>
             </div>
           </div>

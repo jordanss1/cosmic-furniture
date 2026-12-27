@@ -130,7 +130,7 @@ export default function MobileMenuClient({ menuLinks }: MobileMenuClientProps) {
           aria-label="Close furniture menu"
           className="w-fit justify-self-end rounded-md p-2"
         >
-          <Icon name="x" size={12} className="icon" />
+          <Icon alt="Close mobile menu" name="x" size={12} className="icon" />
         </CircleIcon>
       </div>
 

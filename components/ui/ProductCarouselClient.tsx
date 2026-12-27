@@ -249,7 +249,12 @@ const ProductCarouselClient = ({
           disabled={!canScrollPrev}
           className="size-12 rounded-full p-0 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          <Icon name="chevron-left" size={60} className="text-cosmic-white-1" />
+          <Icon
+            alt="Previous products"
+            name="chevron-left"
+            size={60}
+            className="text-cosmic-white-1"
+          />
         </Button>
         <Button
           type="button"
@@ -260,7 +265,7 @@ const ProductCarouselClient = ({
           disabled={!canScrollNext}
           className="size-12 rotate-180 rounded-full p-0 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          <Icon name="chevron-left" size={60} />
+          <Icon alt="Next products" name="chevron-left" size={60} />
         </Button>
       </div>
     </section>

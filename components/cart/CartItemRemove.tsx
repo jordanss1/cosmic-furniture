@@ -40,11 +40,16 @@ const CartItemRemove = ({
     >
       {isPending ? (
         <>
-          <Icon name="trash" size={14} className="icon invisible" />
+          <Icon
+            alt="Remove item"
+            name="trash"
+            size={14}
+            className="icon invisible"
+          />
           <Spinner size={14} />
         </>
       ) : (
-        <Icon name="trash" size={14} className="icon" />
+        <Icon alt="Remove item" name="trash" size={14} className="icon" />
       )}
     </CircleIcon>
   );

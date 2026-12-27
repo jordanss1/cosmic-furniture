@@ -11,7 +11,8 @@ const HeroBackground = () => {
           style={{ transform: "translateY(-20.6667%)" }}
         >
           <Image
-            priority
+            loading="eager"
+            fetchPriority="high"
             fill
             sizes="100vw"
             className="object-cover object-right"
