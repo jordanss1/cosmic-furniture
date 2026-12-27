@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import * as motion from "motion/react-client";
 import {
@@ -22,9 +22,17 @@ type PLPFiltersProps = {
   onPendingChange: (isPending: boolean) => void;
 };
 
+const subscribeToClient = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
+
 const PLPFilters = ({ facets, onPendingChange }: PLPFiltersProps) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [isClient, setIsClient] = useState(false);
+  const isClient = useSyncExternalStore(
+    subscribeToClient,
+    getClientSnapshot,
+    getServerSnapshot,
+  );
 
   const modalRef = useModalAccessibility<HTMLDivElement>({
     isOpen,
@@ -33,8 +41,6 @@ const PLPFilters = ({ facets, onPendingChange }: PLPFiltersProps) => {
   });
 
   useEffect(() => {
-    setIsClient(true);
-
     const mediaQuery = window.matchMedia(`(min-width: ${BREAKPOINTS.sm}px)`);
 
     const handleChange = (event: MediaQueryListEvent) => {
@@ -76,10 +82,11 @@ const PLPFilters = ({ facets, onPendingChange }: PLPFiltersProps) => {
         className="group absolute top-1/2 left-0 flex -translate-y-1/2 items-center p-0 sm:hidden"
       >
         <Icon
+          alt="Open filters"
           size={28}
           strokeWidth={2.5}
           name="filter"
-          className="text-cosmic-black-1 transition-colors duration-200 group-hover:text-cosmic-blue-2"
+          className="text-cosmic-black-1 transition-colors duration-200 group-hover:text-cosmic-blue-3"
         />
       </Button>
 
@@ -126,7 +133,12 @@ const PLPFilters = ({ facets, onPendingChange }: PLPFiltersProps) => {
                   aria-label="Close filters"
                   className="w-fit rounded-md p-2"
                 >
-                  <Icon name="x" size={12} className="icon" />
+                  <Icon
+                    alt="Close filters"
+                    name="x"
+                    size={12}
+                    className="icon"
+                  />
                 </CircleIcon>
               </div>
 

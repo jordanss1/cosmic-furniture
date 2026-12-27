@@ -29,9 +29,11 @@ const NewsLetterForm = () => {
       <h3 id="newsletter-heading" className="eyebrow">
         SUBSCRIBE TO OUR NEWSLETTER
       </h3>
+      <label htmlFor="email" className="sr-only">
+        Email address
+      </label>
       <TextInput
         error={state.status === "error" ? state.message : ""}
-        aria-labelledby="newsletter-heading"
         className="w-full overflow-hidden p-2 text-sm"
         name="email"
         id="email"
@@ -62,9 +64,6 @@ const NewsLetterForm = () => {
         }}
         success={<SuccessCheck key={2} />}
       />
-      <label htmlFor="email" className="sr-only">
-        Email address
-      </label>
     </form>
   );
 };

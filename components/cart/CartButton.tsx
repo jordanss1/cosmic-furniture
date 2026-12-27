@@ -21,6 +21,7 @@ const CartButton = () => {
       className="group"
     >
       <Icon
+        alt={isCartOpen ? "Close cart" : "Open cart"}
         style={{ width: btnLogoSize, height: btnLogoSize }}
         className="icon"
         name="basket"

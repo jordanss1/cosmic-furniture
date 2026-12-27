@@ -15,6 +15,7 @@ import {
   getCategoryFacets,
   getCategoryProducts,
 } from "@/lib/db/queries/product";
+import JsonLd from "../seo/JsonLd";
 
 type SearchParams = PageProps<"/[slug]">["searchParams"];
 
@@ -161,10 +162,49 @@ const CategoryPage = async ({
     },
   ];
 
+  const siteUrl = process.env.SITE_URL;
+
+  const JsonLdData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${siteUrl}/${slug}#webpage`,
+        name: category.name,
+        description: category.description,
+        url: `${siteUrl}/${slug}`,
+        isPartOf: {
+          "@id": `${siteUrl}/#website`,
+        },
+        breadcrumb: {
+          "@id": `${siteUrl}/${slug}#breadcrumb`,
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${siteUrl}/${slug}#breadcrumb`,
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: siteUrl,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: category.name,
+            item: `${siteUrl}/${slug}`,
+          },
+        ],
+      },
+    ],
+  };
+
   return (
     <div className="flex flex-1 flex-col items-center justify-center bg-black font-sans">
       <HeaderSpacer />
-
+      <JsonLd data={JsonLdData} />
       <main className="container-site flex w-full flex-1 flex-col items-center justify-between py-20 sm:items-start sm:py-36">
         <ProductListingPage
           heading={capitalize(name)}

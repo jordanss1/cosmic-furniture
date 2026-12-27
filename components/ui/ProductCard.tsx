@@ -46,7 +46,8 @@ const ProductCard = ({
               className="scale-105 object-cover object-center"
               src={src}
               alt=""
-              priority={priority}
+              loading={priority ? "eager" : "lazy"}
+              fetchPriority={priority ? "high" : "auto"}
             />
           </div>
           <div className="flex flex-1 flex-col items-center justify-between gap-4 rounded-b-lg bg-[#0E0E0E] p-3 text-center xs:p-5 sm:gap-6">

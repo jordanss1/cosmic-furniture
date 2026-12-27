@@ -282,7 +282,8 @@ const PromoChair = ({
             className="relative"
           >
             <Image
-              priority
+              loading="eager"
+              fetchPriority={name === "starthrone-elite" ? "high" : "auto"}
               width={444}
               height={401}
               className={cn(
@@ -329,7 +330,7 @@ const PromoChair = ({
               aria-label="Close preview"
               className="absolute top-3 right-3 z-10 p-2 lg:hidden"
             >
-              <Icon name="x" size={12} className="icon" />
+              <Icon alt="Close preview" name="x" size={12} className="icon" />
             </CircleIcon>
             <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-8">
               <Image

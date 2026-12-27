@@ -20,6 +20,7 @@ const MenuButton = () => {
       className="group lg:hidden"
     >
       <Icon
+        alt={isMenuOpen ? "Close furniture menu" : "Open furniture menu"}
         className="icon"
         name="hamburger"
         style={{ width: btnLogoSize, height: btnLogoSize }}

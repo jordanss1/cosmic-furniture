@@ -55,7 +55,7 @@ const ErrorToast = () => {
               onClick={clearError}
               className="shrink-0 rounded-md p-2"
             >
-              <Icon name="x" size={12} className="icon" />
+              <Icon alt="Dismiss error" name="x" size={12} className="icon" />
             </CircleIcon>
           </div>
         </motion.div>

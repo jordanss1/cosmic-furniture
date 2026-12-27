@@ -5,6 +5,7 @@ import { BreadcrumbItem } from "@/types/breadcrumb";
 import { capitalize } from "@/lib/utils";
 import { getSimilarProducts } from "@/lib/db/queries/product";
 import type { PLPProduct } from "@/types/product";
+import JsonLd from "../seo/JsonLd";
 
 type ProductPageProps = { product: PDPProduct };
 
@@ -45,10 +46,32 @@ const ProductPage = async ({ product }: ProductPageProps) => {
     },
   ];
 
+  const siteUrl = process.env.SITE_URL!;
+  const mediaUrl = process.env.MEDIA_URL!;
+
+  const productJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "@id": `${siteUrl}/${product.slug}#product`,
+    name: product.name,
+    description: product.metaDescription,
+    image: product.images.map((image) => `${mediaUrl}${image.wide}`),
+    brand: {
+      "@type": "Brand",
+      name: "Cosmic Furniture",
+    },
+    offers: {
+      "@type": "Offer",
+      url: `${siteUrl}/${product.slug}`,
+      priceCurrency: "GBP",
+      price: String(product.price),
+    },
+  };
+
   return (
     <div className="flex flex-1 flex-col items-center justify-center bg-black font-sans">
       <HeaderSpacer />
-
+      <JsonLd data={productJsonLd} />
       <main
         aria-labelledby="product-heading"
         className="container-site-pdp flex w-full flex-1 flex-col items-center justify-between py-6 sm:items-start"

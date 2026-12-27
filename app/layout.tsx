@@ -3,6 +3,7 @@ import "./globals.css";
 import { exo2, expletusSans } from "./fonts";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
+import MediaPreconnect from "@/components/seo/MediaPreconnect";
 import CartProvider from "@/components/context/CartProvider";
 import ErrorProvider from "@/components/context/ErrorProvider";
 import MenuProvider from "@/components/context/MenuProvider";
@@ -62,6 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`h-full overflow-x-clip antialiased ${exo2.variable} ${expletusSans.variable}`}
     >
       <body className="flex min-h-full flex-col overflow-x-hidden">
+        <MediaPreconnect />
         <ErrorProvider>
           <MenuProvider>
             <OverlayProvider>
