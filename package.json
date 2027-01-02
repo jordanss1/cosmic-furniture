@@ -19,12 +19,12 @@
     "embla-carousel-react": "^8.6.0",
     "motion": "^14.14.0",
     "mysql2": "^3.27.0",
-    "next": "16.4.6",
+    "next": "16.5.3",
     "nuqs": "^2.10.3",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "react-use-measure": "^2.1.7",
-    "tailwind-merge": "^3.7.1",
+    "tailwind-merge": "^3.7.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
